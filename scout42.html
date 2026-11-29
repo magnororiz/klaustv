@@ -1537,7 +1537,7 @@ async function kt_listarMontados(){
   if(atual && KT_MONTADOS.some(j=>j.id===atual)) sel.value=atual;
 }
 function kt_temNumeros(){ return Object.keys(stats).some(k=>['pts','reb','ast','stl','blk','to','foul','twoMiss','threeMiss','ftMiss'].some(c=>+stats[k][c])); }
-const KT_ZERO={pts:0,twoMade:0,twoMiss:0,threeMade:0,threeMiss:0,ftMade:0,ftMiss:0,reb:0,ast:0,stl:0,blk:0,to:0,foul:0,eff:0};
+const KT_ZERO={pts:0,twoMade:0,twoMiss:0,threeMade:0,threeMiss:0,ftMade:0,ftMiss:0,reb:0,oreb:0,dreb:0,ast:0,stl:0,blk:0,to:0,foul:0,eff:0};
 let KT_STATS_SALVOS={}, KT_INFO={A:[],B:[]}, KT_RASC_PREM=null;
 function kt_e(x){ return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function kt_curtoNome(n){ const w=String(n||'').trim().split(/\s+/).filter(Boolean); return w.length>1? w[0]+' '+w[w.length-1] : (w[0]||''); }
@@ -2285,7 +2285,7 @@ html.k42Ed .team .table{outline:2px dashed #ffd54f;outline-offset:2px}
 </style>
 <script>
 (function(){
-const CHUTE=[['two','twoMade','twoMiss'],['three','threeMade','threeMiss'],['ft','ftMade','ftMiss']], SIMPLES=['reb','ast','stl','blk','to','foul'];
+const CHUTE=[['two','twoMade','twoMiss'],['three','threeMade','threeMiss'],['ft','ftMade','ftMiss']], SIMPLES=['ast','stl','blk','to','foul'];
 let ED=false;
 // botões de layout alinhados com o 1º botão (+2 ✔) e o botão amarelo embaixo deles
 function alinha(){ document.querySelectorAll('.laySeg40').forEach(g=>{
@@ -2305,6 +2305,9 @@ function abreCampos(){ ['A','B'].forEach(t=>linhas(t).forEach(i=>{ const k=t+'-'
     td.innerHTML=`<input class="k42In" type="number" min="0" inputmode="numeric" title="certos" value="${s[mk]}"><span class="k42Bar">/</span><input class="k42In" type="number" min="0" inputmode="numeric" title="tentados" value="${s[mk]+s[ms]}">`;
     const [a,b]=td.querySelectorAll('input'); const muda=()=>{ let c=n0(a.value), tt=n0(b.value); if(tt<c){ tt=c; } s[mk]=c; s[ms]=tt-c; recalc(k); };
     a.oninput=muda; b.oninput=muda; b.onchange=()=>{ if(n0(b.value)<n0(a.value)) b.value=a.value; }; }
+  { const td=document.getElementById('reb-'+k); if(td){ const o0=Math.min(+s.oreb||0,+s.reb||0);   // rebote: ofensivo / defensivo, REB = soma
+    td.innerHTML=`<span class="k42Bar" style="font-size:9px">O</span><input class="k42In" type="number" min="0" inputmode="numeric" title="ofensivos" value="${o0}"><span class="k42Bar" style="font-size:9px">D</span><input class="k42In" type="number" min="0" inputmode="numeric" title="defensivos" value="${Math.max(0,(+s.reb||0)-o0)}">`;
+    const [a,b]=td.querySelectorAll('input'); const muda=()=>{ s.oreb=n0(a.value); s.dreb=n0(b.value); s.reb=s.oreb+s.dreb; recalc(k); }; a.oninput=muda; b.oninput=muda; } }
   for(const f of SIMPLES){ const td=document.getElementById(f+'-'+k); if(!td) continue; td.innerHTML=`<input class="k42In" type="number" min="0" inputmode="numeric" value="${s[f]}">`;
     const a=td.querySelector('input'); a.oninput=()=>{ s[f]=n0(a.value); recalc(k); }; }
   td0(t,i); })); }
@@ -2335,6 +2338,55 @@ window.k42Editar=function(){
   } };
 // abriu outro jogo com a edição ligada: fecha a edição antes
 if(typeof kt_abrirMontado==='function'){ const o=kt_abrirMontado; window.kt_abrirMontado=kt_abrirMontado=async function(){ if(ED) k42Editar(); return o.apply(this,arguments); }; }
+})();
+</script>
+
+
+<!-- ===== Scout 4.2 · REBOTE OFENSIVO OU DEFENSIVO (Magno, 29/11/2026) =====
+ Como no 4.1: o REB fica separado em ofensivo (OREB) e defensivo (DREB), e o REB é a soma dos dois.
+ REB+ pergunta: ofensivo ou defensivo? · REB− só pergunta se o jogador tiver dos dois tipos; senão tira do tipo que ele tem.
+ Na tabela, embaixo do total, aparece O (ofensivos) e D (defensivos). No EDITA ESTAT., o REB vira dois campos: O e D. -->
+<style>
+#k42Reb{position:fixed;z-index:9200;display:none;background:#0b1424;border:2px solid #2ee66b;border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.75);font:700 13px Arial;color:#fff;text-align:center}
+#k42Reb.on{display:block}
+#k42Reb .tt{margin-bottom:7px;white-space:nowrap}
+#k42Reb button{font:800 13px Arial;border:0;border-radius:7px;padding:9px 12px;margin:0 3px;cursor:pointer;color:#fff}
+#k42Reb .of{background:linear-gradient(180deg,#ff8a3d,#e85d04)}
+#k42Reb .df{background:linear-gradient(180deg,#3aa0ff,#1567c9)}
+#k42Reb .x{background:#555;padding:9px 10px}
+.k42od{display:block;font-size:9px;font-weight:700;opacity:.8;white-space:nowrap;line-height:1.1}
+</style>
+<script>
+(function(){
+const box=document.createElement('div'); box.id='k42Reb'; document.body.appendChild(box);
+let ATUAL=null;
+const fecha=()=>{ box.classList.remove('on'); ATUAL=null; };
+window.k42FechaReb=fecha;
+const nome=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i], c=kt_linha(t,i); return '#'+(c?c.cells[0].textContent.trim():i)+' '+(inf?inf.nome:('Jogador '+i)); };
+// O e D embaixo do total do REB na tabela
+if(typeof atualizarLinha==='function'){ const o=atualizarLinha; window.atualizarLinha=atualizarLinha=function(k){ const r=o.apply(this,arguments); const s=stats[k], td=document.getElementById('reb-'+k);
+  if(s&&td&&!td.querySelector('input')&&+s.reb>0&&((+s.oreb||0)+(+s.dreb||0))>0) td.innerHTML=s.reb+'<span class="k42od">O '+(+s.oreb||0)+' · D '+(+s.dreb||0)+'</span>'; return r; }; }
+// marca: usa o addOther normal (respeita ⭐/🧪, segunda tela, jogo travado) e só depois separa o tipo
+function marca(t,i,v,tipo){ const k=t+'-'+i, s=stats[k], antes=+s.reb||0; addOther(t,'reb',v); if((+s.reb||0)===antes) return;
+  const c=tipo==='o'?'oreb':'dreb'; s[c]=Math.max(0,(+s[c]||0)+v); atualizarLinha(k);
+  if(typeof kt_msg==='function') kt_msg((v>0?'➕ ':'➖ ')+'Rebote '+(tipo==='o'?'ofensivo':'defensivo')+' · '+nome(t,i)); }
+function pergunta(b,t,i,v){ ATUAL={t,i,v};
+  box.innerHTML=`<div class="tt">${v>0?'Rebote':'Tirar rebote'} · ${nome(t,i)}</div><button type="button" class="of">OFENSIVO</button><button type="button" class="df">DEFENSIVO</button><button type="button" class="x" title="Fechar (Esc)">✕</button>`;
+  const [bo,bd,bx]=box.querySelectorAll('button'); bo.onclick=e=>{ e.stopPropagation(); fecha(); marca(t,i,v,'o'); }; bd.onclick=e=>{ e.stopPropagation(); fecha(); marca(t,i,v,'d'); }; bx.onclick=e=>{ e.stopPropagation(); fecha(); };
+  box.classList.add('on'); const q=b.getBoundingClientRect(), bw=box.offsetWidth, bh=box.offsetHeight;
+  let tp=q.top-bh-8; if(tp<4) tp=q.bottom+8; box.style.left=Math.max(4,Math.min(innerWidth-bw-4,q.left+q.width/2-bw/2))+'px'; box.style.top=Math.max(4,Math.min(innerHeight-bh-4,tp))+'px'; }
+document.addEventListener('click',e=>{
+  if(box.classList.contains('on')&&!box.contains(e.target)) fecha();
+  const b=e.target.closest('button[onclick]'); if(!b) return; const m=(b.getAttribute('onclick')||'').match(/^addOther\((.+?),'reb',(-?1)\)/); if(!m) return;
+  let t=m[1].trim(); t=t==='kt2T()'?kt2T():t.replace(/'/g,''); const v=+m[2];
+  if(t!==selectedTeam||!selectedPlayer) return;   // sem jogador escolhido: segue o aviso normal
+  if(document.documentElement.classList.contains('k42Ed')) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const s=stats[t+'-'+selectedPlayer]||{}, o=+s.oreb||0, d=+s.dreb||0;
+  if(v<0){ if(o>0&&d>0) return pergunta(b,t,selectedPlayer,-1); if(o>0) return marca(t,selectedPlayer,-1,'o'); if(d>0) return marca(t,selectedPlayer,-1,'d'); addOther(t,'reb',-1); return; }   // jogo antigo sem o tipo: só tira do total
+  pergunta(b,t,selectedPlayer,1);
+},true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('on')) fecha(); });
 })();
 </script>
 
