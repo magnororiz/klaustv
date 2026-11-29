@@ -2162,8 +2162,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
 .k42St.on{border-color:#2ee66b;background:#2ee66b;box-shadow:0 0 6px #2ee66b}
 .k42St.pend{animation:k42pisca .5s ease-in-out infinite alternate}
 @keyframes k42pisca{from{box-shadow:0 0 0 2px #4fc3f7}to{box-shadow:0 0 0 5px #4fc3f7,0 0 12px #4fc3f7}}
-@keyframes k42aura{from{box-shadow:inset 0 0 0 2px #2ee66b,0 0 4px 1px rgba(46,230,107,.5)}to{box-shadow:inset 0 0 0 2px #7dffab,0 0 12px 3px rgba(46,230,107,.9)}}
-td.k42Quadra{animation:k42aura 1s ease-in-out infinite alternate;border-radius:4px;position:relative;z-index:1}
+/* aura na cor do time (Magno, 29/11/2026): esfumaçada, sem linha sólida, "respirando" devagar como um halo; pequena para não cobrir o nome de cima e de baixo */
+#tableA{--k42c:#4fc3f7}#tableB{--k42c:#ff9f43}
+@keyframes k42aura{
+ 0%{box-shadow:inset 0 0 7px 1px color-mix(in srgb,var(--k42c) 55%,transparent),inset 0 0 16px 3px color-mix(in srgb,var(--k42c) 22%,transparent),0 0 5px 0 color-mix(in srgb,var(--k42c) 35%,transparent)}
+ 100%{box-shadow:inset 0 0 10px 2px color-mix(in srgb,var(--k42c) 80%,transparent),inset 0 0 22px 5px color-mix(in srgb,var(--k42c) 35%,transparent),0 0 8px 1px color-mix(in srgb,var(--k42c) 55%,transparent)}}
+td.k42Quadra{animation:k42aura 2.2s ease-in-out infinite alternate;border-radius:8px;position:relative;z-index:1}
 td.k42Pend{box-shadow:inset 0 0 0 2px #4fc3f7!important}
 td.k42Pend::after{content:attr(data-k42);position:absolute;right:3px;top:2px;font:700 9px Arial;letter-spacing:.5px;background:#4fc3f7;color:#000;padding:0 4px;border-radius:3px}
 </style>
@@ -2181,7 +2185,12 @@ const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.
 function avisa(m){ if(typeof kt_msg==='function') kt_msg(m); }
 function bloqueado(){ return (typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO); }
 window.k42LanceALance=()=>ler('ll',[]);
-window.k42Desenha=function(){ const Q=emQuadra();
+// cor da aura = cor do time (escudo/uniforme do banco da FBERJ); se for escura demais (ex.: preto), usa a 2ª cor
+function corTime(t){ try{ const j=(typeof KT_MONTADOS!=='undefined'&&KT_JOGO_ID)?KT_MONTADOS.find(x=>x.id===KT_JOGO_ID):null, tm=j&&j.meta&&j.meta['time'+t];
+  if(!tm||j.meta.avulso||typeof kt_cores!=='function') return t==='A'?'#4fc3f7':'#ff9f43';
+  const lum=c=>{ const h=String(c||'').replace('#',''); if(h.length<6) return 1; const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255); return .2126*r+.7152*g+.0722*b; };
+  const [c1,c2]=kt_cores(tm.sigla); return lum(c1)<.12?(lum(c2)<.12?'#ffffff':c2):c1; }catch(e){ return t==='A'?'#4fc3f7':'#ff9f43'; } }
+window.k42Desenha=function(){ const Q=emQuadra(); ['A','B'].forEach(t=>{ const tb=document.getElementById('table'+t); if(tb) tb.style.setProperty('--k42c',corTime(t)); });
   ['A','B'].forEach(t=>{ const rs=document.querySelectorAll('#table'+t+' tr');
     for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue; const td=r.cells[1]; let b=td.querySelector('.k42St');
       if(!tem({t,i})){ if(b) b.remove(); td.classList.remove('k42Quadra','k42Pend'); continue; }
