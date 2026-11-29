@@ -2151,5 +2151,69 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
 })();
 </script>
 
+<!-- ===== Scout 4.2 · STATUS EM QUADRA (Magno, 29/11/2026) =====
+ Bolinha de status ao lado do nome dos 12 jogadores de cada time.
+ Antes do jogo começar (nenhum número marcado ainda): liga e desliga à vontade, no máximo 5 por time.
+ Depois do 1º número marcado: toda mudança é SUBSTITUIÇÃO — toca na bolinha de quem está no banco (fica piscando "ENTRA")
+ e depois na de quem está em quadra (ou o contrário). A troca vai para o lance a lance (guardado neste computador).
+ Tocar de novo na mesma bolinha cancela. Os 5 em quadra ganham uma aura verde em volta do nome; a ordem continua pela camisa. -->
+<style>
+.k42St{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid #8fa3c8;background:#0b1424;box-sizing:border-box;vertical-align:middle;margin-right:7px;cursor:pointer;flex:0 0 auto}
+.k42St.on{border-color:#2ee66b;background:#2ee66b;box-shadow:0 0 6px #2ee66b}
+.k42St.pend{animation:k42pisca .5s ease-in-out infinite alternate}
+@keyframes k42pisca{from{box-shadow:0 0 0 2px #4fc3f7}to{box-shadow:0 0 0 5px #4fc3f7,0 0 12px #4fc3f7}}
+@keyframes k42aura{from{box-shadow:inset 0 0 0 2px #2ee66b,0 0 4px 1px rgba(46,230,107,.5)}to{box-shadow:inset 0 0 0 2px #7dffab,0 0 12px 3px rgba(46,230,107,.9)}}
+td.k42Quadra{animation:k42aura 1s ease-in-out infinite alternate;border-radius:4px;position:relative;z-index:1}
+td.k42Pend{box-shadow:inset 0 0 0 2px #4fc3f7!important}
+td.k42Pend::after{content:attr(data-k42);position:absolute;right:3px;top:2px;font:700 9px Arial;letter-spacing:.5px;background:#4fc3f7;color:#000;padding:0 4px;border-radius:3px}
+</style>
+<script>
+(function(){
+const chave=p=>'kt42_'+p+'_'+(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'semjogo')+'_'+(typeof KT_ZERADO!=='undefined'?KT_ZERADO:0);   // zerou o teste = começa limpo
+const ler=(p,d)=>{ try{ return JSON.parse(localStorage.getItem(chave(p))||'null')||d; }catch(e){ return d; } };
+const grava=(p,v)=>{ try{ localStorage.setItem(chave(p),JSON.stringify(v)); }catch(e){} };
+let PEND=null;   // {t,i,dentro}
+const emQuadra=()=>ler('quadra',{A:[],B:[]});
+const tem=i=>{ const inf=(typeof KT_INFO!=='undefined'&&KT_INFO[i.t])?KT_INFO[i.t][i.i]:undefined; return !(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID)||!!inf; };
+const nomeDe=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]; const c=document.querySelectorAll('#table'+t+' tr')[i]; const cam=c?c.cells[0].innerText.trim():i; return '#'+cam+' '+(inf?inf.nome:('Jogador '+i)); };
+const comecou=()=>Object.values(stats).some(s=>Object.values(s||{}).some(v=>+v));
+const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.trim():'Time '+t; };
+function avisa(m){ if(typeof kt_msg==='function') kt_msg(m); }
+function bloqueado(){ return (typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO); }
+window.k42LanceALance=()=>ler('ll',[]);
+window.k42Desenha=function(){ const Q=emQuadra();
+  ['A','B'].forEach(t=>{ const rs=document.querySelectorAll('#table'+t+' tr');
+    for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue; const td=r.cells[1]; let b=td.querySelector('.k42St');
+      if(!tem({t,i})){ if(b) b.remove(); td.classList.remove('k42Quadra','k42Pend'); continue; }
+      if(!b){ b=document.createElement('i'); b.className='k42St'; b.onclick=e=>{ e.stopPropagation(); clica(t,i); }; td.insertBefore(b,td.firstChild); }
+      const on=Q[t].includes(i), pd=PEND&&PEND.t===t&&PEND.i===i;
+      b.classList.toggle('on',on); b.classList.toggle('pend',!!pd); b.title=comecou()?'Substituição: toque no jogador do banco e no de quadra':'Toque para colocar ou tirar da quadra (até 5)';
+      td.classList.toggle('k42Quadra',on); td.classList.toggle('k42Pend',!!pd); if(pd) td.dataset.k42=PEND.dentro?'SAI':'ENTRA'; } }); };
+function clica(t,i){
+  if(bloqueado()) return avisa('Este jogo está só para leitura · status não muda aqui');
+  const Q=emQuadra(), dentro=Q[t].includes(i);
+  if(!comecou()){   // antes do jogo: liga e desliga
+    if(dentro) Q[t]=Q[t].filter(x=>x!==i); else { if(Q[t].length>=5) return avisa(`⚠️ ${tit(t)} já tem 5 em quadra · tire um antes`); Q[t].push(i); }
+    grava('quadra',Q); PEND=null; k42Desenha(); return; }
+  // jogo começou: substituição
+  if(PEND&&PEND.t===t&&PEND.i===i){ PEND=null; k42Desenha(); return avisa('Substituição cancelada'); }
+  if(PEND&&PEND.t===t&&PEND.dentro!==dentro){
+    const sai=dentro?i:PEND.i, entra=dentro?PEND.i:i; Q[t]=Q[t].filter(x=>x!==sai); Q[t].push(entra); grava('quadra',Q);
+    const ll=ler('ll',[]); ll.push({tipo:'sub',t,sai,entra,txt:`🔁 ${tit(t)} · Sai ${nomeDe(t,sai)} · Entra ${nomeDe(t,entra)}`,ts:Date.now()}); grava('ll',ll);
+    PEND=null; k42Desenha(); return avisa(ll[ll.length-1].txt); }
+  if(!dentro&&Q[t].length<5){   // time com menos de 5 em quadra (ex.: saiu por 5 faltas): só entra
+    Q[t].push(i); grava('quadra',Q); const ll=ler('ll',[]); ll.push({tipo:'entra',t,entra:i,txt:`➕ ${tit(t)} · Entra ${nomeDe(t,i)}`,ts:Date.now()}); grava('ll',ll);
+    PEND=null; k42Desenha(); return avisa(ll[ll.length-1].txt); }
+  PEND={t,i,dentro}; k42Desenha();
+  avisa(dentro?`🔁 ${nomeDe(t,i)} vai SAIR · toque agora no jogador do banco que entra`:`🔁 ${nomeDe(t,i)} vai ENTRAR · toque agora no jogador em quadra que sai`); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&PEND){ PEND=null; k42Desenha(); } });
+// redesenha quando um jogo é aberto (os nomes da tabela são reescritos) e quando o 1º número é marcado
+if(typeof kt_abrirMontado==='function'){ const o=kt_abrirMontado; window.kt_abrirMontado=kt_abrirMontado=async function(){ PEND=null; const r=await o.apply(this,arguments); k42Desenha(); return r; }; }
+new MutationObserver(()=>{ clearTimeout(window.__k42t); window.__k42t=setTimeout(k42Desenha,60); }).observe(document.getElementById('tableA'),{childList:true,subtree:true,characterData:true});
+new MutationObserver(()=>{ clearTimeout(window.__k42t); window.__k42t=setTimeout(k42Desenha,60); }).observe(document.getElementById('tableB'),{childList:true,subtree:true,characterData:true});
+k42Desenha();
+})();
+</script>
+
 </body>
 </html>
