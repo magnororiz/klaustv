@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<!--ktTrava--><style>html.ktTravado body{visibility:hidden;}/*ktMenuCSS*/
+html,body{overflow-x:hidden;}
+body{padding-top:0 !important;}
+.ktMenu{position:relative;width:100vw;left:50%;margin-left:-50vw;height:150px;margin-bottom:18px;overflow:hidden;
+  background:linear-gradient(90deg,#0d1a33 0%,#0a1428 45%,#1d0f0a 100%);
+  font-family:'Oswald','Arial Narrow',Arial,sans-serif;text-align:left;}
+.ktMenu canvas{position:absolute;inset:0;width:100%;height:100%;}
+.ktMenu .cristo{position:absolute;left:0;top:0;height:150px;width:auto;z-index:4;-webkit-mask-image:linear-gradient(90deg,#000 80%,rgba(0,0,0,.35));mask-image:linear-gradient(90deg,#000 85%,rgba(0,0,0,.4));}
+.ktMenu .bola{position:absolute;right:14px;top:6px;height:136px;width:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));z-index:4;}
+.ktMenu .bola.logoKT{height:142px;top:3px;right:10px;}
+.ktMenu .miolo{position:absolute;left:0;right:0;top:0;bottom:38px;z-index:2;display:flex;align-items:center;justify-content:center;}
+.ktMenu .marca{font-weight:700;font-size:34px;letter-spacing:3px;color:#fff;text-transform:uppercase;white-space:nowrap;text-decoration:none;text-shadow:0 2px 10px rgba(0,0,0,.7);}
+.ktMenu .marca span{color:#1e90ff;}
+.ktMenu .marca{text-align:center;line-height:1;}
+.ktMenu .marca small{display:block;font-family:'Barlow',Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:4px;color:#ffd54f;margin-top:6px;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.ktFaixa a.vivo:before{content:'';width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:7px;box-shadow:0 0 6px #ff3b30;animation:ktPisca 1.2s infinite;}
+@keyframes ktPisca{50%{opacity:.3;}}
+.ktFaixa{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;display:flex;align-items:stretch;gap:4px;padding-left:170px;
+  background:linear-gradient(90deg,rgba(30,91,216,0) 0,rgba(30,91,216,0) 100px,rgba(30,91,216,.95) 170px,rgba(30,91,216,.95) calc(100% - 170px),rgba(30,91,216,0) calc(100% - 70px));
+  border-top:1px solid rgba(255,255,255,.12);}
+.ktFaixa a{display:flex;align-items:center;padding:0 16px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:3px solid transparent;transition:.15s;}
+.ktFaixa a:hover{background:rgba(255,255,255,.12);}
+.ktFaixa a.soDono{display:none;}
+html.ktDono .ktFaixa a.soDono{display:flex;}
+.ktFaixa a.ativo{border-bottom-color:#ffd54f;color:#ffd54f;background:rgba(255,255,255,.16);box-shadow:inset 0 -3px 0 #ffd54f;}
+.ktFaixa{overflow-x:auto;scrollbar-width:none;}
+.ktFaixa a{white-space:nowrap;}
+.ktFaixa{padding-right:150px;}
+@media(min-width:821px){.ktFaixa a{padding:0 11px;font-size:14px;letter-spacing:1px;}}
+@media(min-width:821px) and (max-width:1180px){.ktFaixa a{padding:0 8px;font-size:12.5px;letter-spacing:.5px;}}
+@media(max-width:820px){.ktFaixa{padding-right:110px;}}
+@media(max-width:480px){.ktFaixa{padding-right:80px;}}
+@media(max-width:820px){.ktMenu .marca small{font-size:9px;letter-spacing:2px;margin-top:4px;}.ktMenu{height:130px;}.ktMenu .cristo{height:130px;}.ktMenu .bola{height:112px;right:8px;top:4px;}.ktMenu .marca{font-size:24px;}
+  .ktFaixa{padding-left:100px;height:34px;}.ktMenu .miolo{bottom:34px;}.ktFaixa a{font-size:12px;padding:0 9px;letter-spacing:1px;}}
+@media(max-width:480px){.ktMenu .bola{height:82px !important;top:6px !important;right:6px !important;}.ktMenu .miolo{padding-right:80px;}.ktFaixa{padding-left:76px;}.ktFaixa a{padding:0 6px;font-size:11px;}.ktMenu .cristo{height:120px;}}
+/*fim*/</style>
+<script>
+(function(){
+ var d=document.documentElement; d.classList.add('ktTravado');
+ var pag=location.pathname.split('/').pop()||'index.html';
+ function fora(){ location.replace('index.html?voltar='+encodeURIComponent(pag)); }
+ var tok=''; try{ tok=localStorage.getItem('klaustv_token_v1')||''; }catch(e){}
+ if(!tok){ fora(); return; }
+ try{ var ok=sessionStorage.getItem('kt_ok'); if(ok && ok.split('|')[0]===tok && Date.now()<+ok.split('|')[1]){ var pf=localStorage.getItem('klaustv_perfil'); if(pag==='usuarios.html' && pf!=='Dono'){ location.replace('index.html'); return; } if(pf==='Dono') d.classList.add('ktDono'); d.classList.remove('ktTravado'); return; } }catch(e){}
+ fetch('https://script.google.com/macros/s/AKfycbxJBusZKcHRLpV9_qG4Gs6_8b37Dp5lj5OSXXXdcMRNrRnrO_K1sLo3MiQQ_wEjDx-S/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'eu',token:tok})})
+  .then(function(r){return r.json();}).then(function(r){
+   if(r.ok && !r.usuario.trocarSenha){ try{ localStorage.setItem('klaustv_perfil',r.usuario.perfil); sessionStorage.setItem('kt_ok',tok+'|'+(Date.now()+10*60*1000)); }catch(e){}
+     if(pag==='usuarios.html' && r.usuario.perfil!=='Dono'){ location.replace('index.html'); return; }
+     if(r.usuario.perfil==='Dono') d.classList.add('ktDono'); d.classList.remove('ktTravado'); }
+   else { try{ if(!r.ok) localStorage.removeItem('klaustv_token_v1'); }catch(e){} fora(); }
+  }).catch(function(){ if(pag==='usuarios.html'){ fora(); return; } d.classList.remove('ktTravado'); });
+})();
+</script><!--/ktTrava-->
+<meta charset="UTF-8">
+<title>Klaus TV · Scout 4.2</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#0b0b0b;
+    color:#fff;
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    color:#1e90ff;
+    margin-bottom:20px;
+}
+
+/* 🔥 TIMES LADO A LADO */
+.container{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+    flex-wrap:nowrap;
+}
+
+/* 🔥 CARD DOS TIMES */
+.team{
+    border:2px solid #1e90ff;
+    padding:10px;
+    border-radius:15px;
+    width:49%;
+    background:#101826;
+    box-shadow:0 0 20px rgba(30,144,255,0.2);
+    overflow-x:auto;
+}
+
+.teamTitle{
+    font-size:24px;
+    font-weight:900;
+    outline:none;
+    margin-bottom:10px;
+}
+
+.score{
+    font-size:42px;
+    font-weight:bold;
+    color:#ffd54f;
+    margin-bottom:15px;
+}
+
+/* 🔥 TABELA */
+.table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+.table th{
+    background:#1e90ff;
+    color:#fff;
+    font-size:10px;
+    padding:5px;
+}
+
+.table td{
+    border:1px solid #444;
+    padding:4px;
+    font-size:12px;
+}
+
+.table tr:nth-child(even){
+    background:#17263d;
+}
+
+.selected{
+    background:#ffd54f !important;
+    color:#000;
+    font-weight:bold;
+}
+
+/* 🔥 BOTÕES */
+.buttons{
+    margin-top:15px;
+}
+
+button{
+    margin:3px;
+    padding:6px;
+    border:none;
+    border-radius:8px;
+    background:#1e90ff;
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:10px;
+}
+
+button:hover{
+    background:#0f6fd1;
+}
+
+.topButtons{
+    margin-bottom:20px;
+}
+
+hr{
+    border:1px solid #2c3e50;
+    margin:10px 0;
+}
+
+/* 🔥 PRÉ-JOGOS SALVOS 3.4 */
+.savedGamesPanel{
+    margin:0 auto 20px auto;
+    padding:10px;
+    border:2px solid #1e90ff;
+    border-radius:12px;
+    background:#101826;
+    max-width:900px;
+}
+
+.savedGamesPanel strong{
+    display:block;
+    color:#1e90ff;
+    margin-bottom:8px;
+    font-size:15px;
+}
+
+.savedGamesPanel select{
+    margin:3px;
+    padding:6px;
+    border:none;
+    border-radius:8px;
+    background:#fff;
+    color:#000;
+    font-size:11px;
+    max-width:420px;
+}
+
+.historyPanel{
+    border-color:#ffd54f;
+}
+
+.historyPanel strong{
+    color:#ffd54f;
+}
+
+/* 🔥 RESPONSIVO */
+@media(max-width:1100px){
+
+.container{
+    flex-wrap:wrap;
+}
+
+.team{
+    width:100%;
+}
+
+}
+
+
+/*ktJMcss*/
+.ktJM{box-sizing:border-box;width:100%;max-width:none;margin:6px 0 16px;padding:12px 14px;border:2px solid #ffd54f;border-radius:12px;background:#101826;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center;}
+.ktJM label{color:#ffd54f;font-weight:700;font-size:15px;}
+.ktJogoVer{display:flex;align-items:center;gap:10px;min-width:0}.ktJogoVer #ktSelJogo{flex:1}.ktJM .ktJogoVer #ktOficial{flex:0 0 150px;width:150px !important;margin:0;padding:9px 6px;font-size:14px;border-radius:8px;background:#5d6b7c;color:#fff;border:2px solid transparent;white-space:nowrap}
+.ktJM .ktJogoVer #ktOficial.lig{background:linear-gradient(180deg,#ffd54f,#f0a500);color:#1b1300;border-color:#fff3c4;box-shadow:0 0 10px rgba(255,213,79,.55)}
+.ktJM .ktJogoVer #ktOficial.outro{background:#7a3b00;color:#ffd08a;border-color:#ffb74d}
+.ktJM .ktJogoVer #ktOficial:disabled{opacity:.45;cursor:default}
+#ktFaixaOficial{display:none;grid-column:1/-1;text-align:center;border-radius:8px;padding:6px;font-weight:800;font-size:13px;background:#2b1d00;border:1px solid #ffb74d;color:#ffd08a}
+html.ktAviso #ktFaixaOficial{display:block}
+#ktFaixaOficial.teste{border:2px dashed #ffd54f;background:#3a3000;color:#ffe58a}
+.ktJM .ktJogoVer #ktTeste{flex:0 0 112px;width:112px;margin:0;padding:9px 6px;font-size:14px;border-radius:8px;background:#3d4654;color:#fff;border:2px solid transparent;white-space:nowrap}
+.ktJM .ktJogoVer #ktTeste.on{background:repeating-linear-gradient(135deg,#ffd54f 0 10px,#1b1300 10px 20px);color:#fff;border-color:#ffd54f;text-shadow:0 0 3px #000,0 0 3px #000}
+.ktJM .ktJogoVer #ktTeste:disabled{opacity:.45;cursor:default}
+.ktJM #ktFaixaTeste{display:none;grid-column:1/-1;text-align:center;border-radius:8px;padding:6px;font-weight:800;font-size:13px;background:#3a3000;border:2px dashed #ffd54f;color:#ffe58a}
+html.ktTeste .ktJM #ktFaixaTeste{display:block}
+#ktFaixaOficial button{margin-left:10px;padding:4px 12px;font-size:13px;width:auto;background:#f0a500;color:#1b1300}
+.ktJM select{flex:1;min-width:260px;max-width:600px;padding:9px;border-radius:8px;border:none;font-size:14px;}
+.ktJM label{min-width:170px;text-align:right;}
+.ktJM button{width:230px;font-size:13px;padding:9px 10px;}
+.ktJM .ktBtSalvar{background:#27ae60;}
+.ktBtPar{display:flex;gap:6px;width:230px;}
+.ktJM .ktBtPar button{width:auto;flex:1 1 0;padding:9px 4px;font-size:13px;}
+.ktJM .ktBtFim{background:#8e44ad;}
+@media(max-width:800px){.ktBtPar{width:100%;}}
+html.ktLeitura .ktBtFim,html.ktJogoTravado .ktBtFim{opacity:.35;pointer-events:none;filter:grayscale(.6);}
+.ktJM{position:relative;}
+.ktJM .ktModo{position:absolute;top:-13px;right:14px;width:auto !important;padding:3px 10px !important;font-size:11px !important;border-radius:20px;background:#1f9a55;border:1px solid #43c97b;box-shadow:none;z-index:2;}
+html.ktLeitura .ktJM .ktModo{background:#c77700;border-color:#ffb74d;}
+html.ktLeitura .team .buttons button,html.ktLeitura .ktQ input,html.ktLeitura #ktDataJogo,html.ktLeitura .ktBtSalvar,html.ktLeitura .ktPremL select,html.ktLeitura .ktPremL button,html.ktLeitura .ktPrem>button,html.ktLeitura #ktSelJogo,html.ktLeitura .ktBtExcluir,html.ktLeitura .ktJM button[onclick^="kt_editarAnterior"],html.ktLeitura .ktAntBt button{opacity:.35;pointer-events:none;filter:grayscale(.6);}
+html.ktDesligado .team .buttons button,html.ktDesligado .ktQ input,html.ktDesligado .ktBtSalvar,html.ktDesligado .ktBtFim,html.ktDesligado .ktQck,html.ktDesligado .ktQed{opacity:.35;pointer-events:none;filter:grayscale(.6);}
+html.ktJogoTravado .team .buttons button,html.ktJogoTravado .ktQ input,html.ktJogoTravado .ktBtSalvar,html.ktJogoTravado .ktPremL select,html.ktJogoTravado .ktPremL button,html.ktJogoTravado .ktPrem>button{opacity:.35;pointer-events:none;filter:grayscale(.6);}
+.ktAntSel{display:flex;gap:6px;min-width:0;}.ktAntSel select{min-width:0;}.ktAntSel #ktSelAntCat{flex:0 0 110px;}.ktAntSel #ktSelAnt{flex:1;}
+#ktFaixaTrava{display:none;grid-column:1/-1;text-align:center;border-radius:8px;padding:6px;font-weight:800;font-size:13px;}
+#ktFaixaTrava.on{display:block;background:#2b1010;border:1px solid #e57373;color:#ffcdd2;}#ktFaixaTrava.ed{display:block;background:#10261a;border:1px solid #66bb6a;color:#c8e6c9;}
+#ktFaixaTrava button{margin-left:10px;padding:4px 12px;font-size:13px;width:auto;}
+#ktFaixaLeitura{display:none;grid-column:1/-1;text-align:center;background:#3a2600;border:1px solid #ffb74d;color:#ffd08a;border-radius:8px;padding:6px;font-weight:800;font-size:13px;letter-spacing:.5px;}
+html.ktLeitura #ktFaixaLeitura{display:block;}
+html.ktLeitura .team{border-color:#c77700 !important;}
+.ktJM .ktData{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;text-align:left;font-size:11px;color:#9fb3c8;font-weight:700;}
+.ktJM .ktData input{padding:6px;border-radius:8px;border:none;font-size:13px;width:100%;box-sizing:border-box;}
+.ktJM .ktBtExcluir{background:#c0392b;width:150px;justify-self:end;}
+.ktJM{display:grid !important;grid-template-columns:auto minmax(0,1fr) 230px;}
+.ktJM select{max-width:none !important;width:100%;min-width:0 !important;}
+@media(max-width:800px){.ktJM{grid-template-columns:1fr;}.ktJM label{text-align:left;}.ktJM button{width:100%;}.ktJM .ktBtExcluir{justify-self:stretch;width:100%;margin-top:14px;}}
+.ktCab{display:flex;align-items:center;justify-content:center;gap:16px;}
+.ktEsc{height:78px;max-width:100px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));}
+.ktCabTx{text-align:center;}
+.ktTopo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;}
+.ktTopo .ktCab{justify-content:flex-start;gap:12px;}
+.ktTopo .ktEsc{height:74px;}
+.ktTopo .ktCabTx{text-align:left;}
+.ktTopo .teamTitle{font-size:17px;margin:0;line-height:1.1;}
+.ktTopo .score{font-size:40px;margin:0;line-height:1;}
+.ktQ input[readonly]{background:#e9eef4;color:#1b2533;}
+.ktQ input.ktQcur{box-shadow:0 0 0 2px #e8590c;}
+html.ktLeitura .ktQck,html.ktLeitura .ktQed,html.ktJogoTravado .ktQck,html.ktJogoTravado .ktQed{opacity:.35;pointer-events:none;}
+.ktQf{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;color:#9fb3c8;text-transform:lowercase;}
+.ktQck{width:18px;height:18px;min-width:0;border-radius:4px;border:2px solid #9fb3c8;background:transparent;padding:0;margin:0;cursor:pointer;color:#fff;font-size:12px;line-height:14px;font-weight:900;}
+.ktQck.on{background:#1f9d55;border-color:#1f9d55;cursor:default;}
+.ktQck.prox{border-color:#e8590c;box-shadow:0 0 0 2px rgba(232,89,12,.4);}
+.ktQck:disabled:not(.on){opacity:.3;cursor:default;}
+.ktQck.on.reab{cursor:pointer;box-shadow:0 0 0 2px #ffd54f;}
+.ktQedL{display:flex;flex-direction:column;align-items:center;gap:2px;}.ktQedTx{font-weight:700;font-size:12px;color:#cfd8e3;}.ktQf small{font-size:10px;}
+.ktQed{width:34px;height:31px;min-width:0;border-radius:7px;border:1px solid #2c3e50;background:#7f8c8d;color:#fff;padding:0;margin:0;cursor:pointer;font-size:15px;}
+.ktQed.on{background:#ffd54f;}
+.ktQ{display:grid;grid-template-columns:auto repeat(5,50px) 38px;gap:4px 11px;flex:1;justify-content:end;padding-right:22px;align-items:end;font-size:12px;color:#cfd8e3;}
+.ktQ span{grid-column:1;grid-row:1 / span 2;align-self:center;text-align:right;line-height:1.25;margin-right:4px;}
+@media(max-width:520px){.ktTopo{flex-wrap:wrap;justify-content:center;}}
+.ktQ span{font-weight:800;color:#ffd54f;text-transform:uppercase;letter-spacing:1px;font-size:12px;}
+.ktQ label{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;}
+.ktQ input{width:56px;box-sizing:border-box;padding:6px 4px;border-radius:7px;border:1px solid #2c3e50;text-align:center;font-size:15px;font-weight:800;}
+.ktCabTx .teamTitle{margin:0 0 2px;}
+.ktJMsep{flex-basis:100%;height:0;}
+.ktJMmsg{grid-column:1/-1;text-align:center;font-size:12.5px;color:#9fb3c8;min-height:0;}
+.ktJMmsg:empty{display:none;}
+#ktAnterior{max-width:1400px;margin:22px auto 0;}
+.ktAntCab{border:2px solid #9fb3c8;border-radius:12px;background:#101826;padding:10px 14px;text-align:center;color:#ffd54f;font-weight:700;font-size:15px;}
+.ktAntCab small{display:block;color:#9fb3c8;font-weight:400;font-size:12.5px;margin-top:2px;}
+.ktAntGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+@media(max-width:900px){.ktAntGrid{grid-template-columns:1fr;}}
+.ktAntBox{border:2px solid #2c3e50;border-radius:12px;background:#0b1220;padding:8px;overflow-x:auto;}
+.ktAntBox h3{margin:4px 0 8px;text-align:center;color:#fff;}
+.ktAntBox table{width:100%;border-collapse:collapse;font-size:12px;}
+.ktAntBox th{background:#1e90ff;color:#fff;padding:5px 3px;}
+.ktAntBox td{border:1px solid #2c3e50;padding:4px 3px;text-align:center;color:#fff;}
+.ktAntBox .ktAp{display:block;font-size:10.5px;font-weight:600;color:#ffd54f;line-height:1.1;}
+.ktAntBox td.l{text-align:left;}
+.ktAntBox tr.tot td{background:#0d3b66;font-weight:700;}
+.ktAntBox input{width:30px;padding:2px;border-radius:4px;border:1px solid #ffd54f;text-align:center;font-size:12px;}
+.ktAntBt{text-align:center;margin-top:10px;}
+.ktAntBt button{font-size:14px;padding:10px 20px;background:#27ae60;}
+.ktFim{text-align:center;margin:26px auto 10px;}
+.ktFim{max-width:none;width:100%;box-sizing:border-box;margin:26px 0 10px;}
+.ktPrem{box-sizing:border-box;width:100%;}
+.ktPrem{border:2px solid #ffd54f;border-radius:12px;background:#101826;padding:12px 14px;text-align:left;}
+.ktPremTit{color:#ffd54f;font-weight:700;font-size:16px;text-align:center;margin-bottom:8px;}
+.ktPremCab,.ktPremL{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 40px;gap:8px;align-items:center;}
+.ktPremCab{font-size:11px;color:#9fb3c8;text-transform:uppercase;margin-bottom:4px;}
+.ktPremL{margin-bottom:6px;}.ktPremD{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 40px;gap:8px;align-items:center;margin-bottom:6px;}.ktPremD span{padding:8px;border-radius:8px;background:#fff8e1;color:#5d4300;font-size:13px;font-weight:700;}.ktPremD small{font-size:11px;color:#8a6d00;text-align:center;}
+.ktPremL .ktLixo{background:#fff;border:1px solid #ccc;padding:5px 0;width:38px;display:flex;align-items:center;justify-content:center;}
+.ktPremL .ktLixo:hover{background:#ffe0e0;}
+.ktPremL select{width:100%;padding:8px;border-radius:8px;border:none;font-size:13px;}
+.ktFimBt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+.ktFimBt button{font-size:15px;padding:12px 18px;width:280px;max-width:46%;}
+@media(max-width:560px){.ktFimBt button{max-width:100%;width:100%;}}
+#ktSumula{position:absolute;left:-10000px;top:0;}
+/*fimJM*/
+/*ktBtCss*/
+.team .buttons{display:grid;grid-template-columns:repeat(4,minmax(0,108px));gap:6px;justify-content:center;margin-top:16px;}
+.team .buttons br{display:none;}
+.team .buttons hr{grid-column:1/-1;width:100%;border:none;border-top:1px solid #2c3e50;margin:3px 0;}
+.team .buttons button{margin:0;width:100%;height:31px;font-size:13px;font-weight:800;letter-spacing:.3px;color:#fff;border-radius:9px;
+  border:1px solid rgba(255,255,255,.18);border-bottom:4px solid rgba(0,0,0,.35);
+  box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 1px rgba(0,0,0,.4);transition:transform .06s,filter .15s;}
+.team .buttons button:hover{filter:brightness(1.12);}
+.team .buttons button:active{transform:translateY(3px);border-bottom-width:1px;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);}
+.team .buttons button[onclick^="addMade"]{background:linear-gradient(180deg,#43c97b,#1f9a55);}
+.team .buttons button[onclick^="removeMade"]{background:linear-gradient(180deg,#2a7d52,#175a37);}
+.team .buttons button[onclick^="addMiss"]{background:linear-gradient(180deg,#f0625d,#c0352f);}
+.team .buttons button[onclick^="removeMiss"]{background:linear-gradient(180deg,#9b3430,#6e1f1c);}
+.team .buttons button[onclick^="addOther"][onclick$=",1)"]{background:linear-gradient(180deg,#3aa0ff,#1567c9);}
+.team .buttons button[onclick^="addOther"][onclick$=",-1)"]{background:linear-gradient(180deg,#235a96,#173c66);}
+.team .table td{white-space:nowrap;}
+.team .table td:nth-child(2){white-space:normal;line-height:1.15;}
+.team .table .ktAp{display:block;font-size:10.5px;font-weight:600;color:#ffd54f;line-height:1.1;}
+.team .table tr.selected .ktAp{color:#5a4300;}
+.team tr[onclick]{cursor:pointer;user-select:none;}
+/*fimBt*/
+/*ktFooterCSS*/
+.ktFooter{position:relative;width:100vw;left:50%;margin-left:-50vw;margin-top:40px;margin-bottom:-16px;color:#c9d4e2;font-family:'Barlow',Arial,sans-serif;font-size:14px;text-align:left;
+  background:linear-gradient(180deg,#0a1428 0%,#070d1b 100%);border-top:3px solid #1e5bd8;}
+.ktFooter .lema{font-family:'Oswald','Arial Narrow',Arial;text-align:center;font-size:24px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:22px 16px 18px 16px;
+  background:linear-gradient(90deg,rgba(30,91,216,0) 0%,rgba(30,91,216,.25) 50%,rgba(30,91,216,0) 100%);border-bottom:1px solid rgba(255,255,255,.06);}
+.ktFooter .lema span{color:#ffd54f;}
+.ktFooter .wrap{max-width:1200px;margin:0 auto;padding:26px 20px 10px 20px;display:grid;grid-template-columns:1.25fr .8fr 1.1fr 1.5fr;gap:28px;}
+@media(max-width:980px){.ktFooter .wrap{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.ktFooter .wrap{grid-template-columns:1fr;}.ktFooter .lema{font-size:18px;letter-spacing:2px;}}
+.ktFooter h4{font-family:'Oswald','Arial Narrow',Arial;color:#fff;margin:0 0 12px 0;font-size:16px;letter-spacing:2px;text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid #1e5bd8;display:inline-block;}
+.ktFooter a{color:#e6edf5;text-decoration:none;transition:.15s;}
+.ktFooter a:hover{color:#ffd54f;}
+.ktFooter .marca{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.ktFooter .marca img{width:56px;height:56px;border-radius:50%;background:#132039;border:2px solid #1e5bd8;object-fit:cover;}
+.ktFooter .marca b{font-family:'Oswald','Arial Narrow',Arial;font-size:24px;letter-spacing:2px;color:#fff;display:block;line-height:1;}
+.ktFooter .marca b span{color:#1e90ff;}
+.ktFooter .marca small{display:block;font-size:11px;letter-spacing:2px;color:#ffd54f;text-transform:uppercase;margin-top:4px;}
+.ktFooter .sobre{line-height:1.55;color:#aebbd0;margin:0 0 14px 0;}
+.ktFooter .redes{display:flex;gap:8px;}
+.ktFooter .redes a{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#132039;border:1px solid #24406b;font-size:17px;}
+.ktFooter .redes a:hover{background:#1e5bd8;border-color:#1e5bd8;}
+.ktFooter ul{list-style:none;margin:0;padding:0;}
+.ktFooter li{margin:0 0 9px 0;}
+.ktFooter li a:before{content:'›';color:#1e90ff;font-weight:800;margin-right:8px;}
+.ktFooter .ct{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.ktFooter .ct i{font-style:normal;width:30px;height:30px;border-radius:8px;background:#132039;display:flex;align-items:center;justify-content:center;flex:0 0 30px;}
+.ktFooter .patro{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#132039,#0f1a2e);border:1px solid #24406b;border-radius:12px;padding:10px 12px;margin-top:6px;}
+.ktFooter .patro b{display:block;color:#ffd54f;font-family:'Oswald','Arial Narrow',Arial;letter-spacing:1px;font-size:15px;}
+.ktFooter .patro small{color:#aebbd0;}
+.ktFooter .local{font-size:13px;color:#fff;margin:-4px 0 8px 0;}
+.ktFooter .mapa{width:100%;height:190px;border:0;border-radius:12px;background:#101826;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+.ktFooter .copy{border-top:1px solid rgba(255,255,255,.06);text-align:center;color:#6f819a;font-size:12px;padding:14px 16px 18px 16px;margin-top:14px;letter-spacing:.5px;}
+.ktFooter .copy b{color:#9fb3c8;font-weight:600;}
+/*fimF*/</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="favicon-180.png">
+<style>/*ktHamb: menu ☰ para quem está logado; Classificação, Blog e Calendários vão para ele (Magno, 23/11/2026)*/.ktFaixa .ktHamb{display:none;align-items:center;padding:0 12px;color:#ffd54f;font-size:20px;font-weight:700;cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;}html.ktLog .ktFaixa .ktHamb{display:flex;}html.ktLog .ktFaixa a.naHamb{display:none!important;}.ktFaixa .ktHamb:hover,.ktFaixa .ktHamb.on{background:rgba(255,255,255,.12);}.ktFaixa .ktHamb.ativo{color:#ffd54f;box-shadow:inset 0 -3px 0 #ffd54f;background:rgba(255,255,255,.16);}#ktHambM{position:fixed;z-index:9999;min-width:210px;background:#0e1f3d;border:1px solid #2c4a80;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.55);padding:6px;display:none;}#ktHambM.on{display:block;}#ktHambM a{display:block;padding:10px 14px;color:#fff;text-decoration:none;font:600 14px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;border-radius:8px;}#ktHambM a:hover{background:rgba(255,255,255,.1);}#ktHambM a.ativo{color:#ffd54f;background:rgba(255,213,79,.12);}</style>
+<style>/* botões de layout 1 · 2 no cantinho do Time A, igual ao Scout 4.1 (Magno, 27/11/2026) */
+.team .buttons{position:relative}
+.laySeg40{position:absolute;left:0;top:50%;transform:translateY(-50%);width:36px;margin-left:max(2px,calc((50% - 2 * 108px - 9px) / 2 - 18px))}
+.laySeg40 small{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:3px;font:700 9px Arial;letter-spacing:.6px;color:#8fb8ff;white-space:nowrap}
+.laySeg40 .lsB{display:flex;flex-direction:column;border:1px solid #4fc3f7;border-radius:6px;overflow:hidden}
+.laySeg40 b{height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:700 15px Arial;background:#1a2233;color:#8a97b0;border-bottom:1px solid #2c3a55;user-select:none}
+.laySeg40 b:last-child{border-bottom:none}.laySeg40 b.on{background:#4fc3f7;color:#000}
+@media(max-width:640px){.laySeg40{position:relative;top:auto;transform:none;margin:14px auto 4px!important;grid-column:1/-1;width:150px}.laySeg40 .lsB{flex-direction:row;height:30px}.laySeg40 b{flex:1;height:auto;border-bottom:none;border-right:1px solid #2c3a55}.laySeg40 b:last-child{border-right:none}}
+</style>
+<style>/* layout 2 do Scout 4.0 (Magno, 27/11/2026) */
+.team.kt2{display:none;width:100%;margin:14px 0 0;box-sizing:border-box}
+.kt2Tit{text-align:center;color:#8fb8ff;font-weight:800;font-size:13px;margin:2px 0 -6px}
+html.lay40-2 .team.kt2,html.lay40-3 .team.kt2{display:block}
+.ktTeclas1{margin-top:14px}
+html.lay40-2 #ktTeclas1,html.lay40-3 #ktTeclas1{display:none}
+/* layout 3: teclas à esquerda, ao lado dos botões de layout; o lado direito fica livre para o futuro (quadra, lance a lance…) */
+html.lay40-3 #ktTeclas2 .buttons{justify-content:start}
+html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
+/* botões 1 · 2 no mesmo lugar do layout 1 (cantinho do Time A): o Time A ocupa 49% da largura quando os times estão lado a lado */
+#ktTeclas2 .laySeg40{margin-left:max(2px,calc(12.25% - 133.5px))}
+@media(max-width:1100px){.team.kt2{width:100%}#ktTeclas2 .laySeg40{margin-left:max(2px,calc((50% - 2 * 108px - 9px) / 2 - 18px))}}
+</style>
+</head>
+
+<body>
+<!--ktMenu-->
+<header class="ktMenu">
+<canvas id="ktMenuCanvas"></canvas>
+<img class="cristo" src="cristo.png" alt="Cristo Redentor">
+<img class="bola" src="bola.png" alt="Bola de basquete">
+<div class="miolo"><a class="marca" href="index.html">Klaus <span>TV</span><small>Basket RJ Stats PRO 4.2</small></a></div>
+<style>/*ktFaixa11*/@media(min-width:821px){.ktFaixa{padding-left:118px!important;padding-right:162px!important;gap:0!important;}.ktFaixa a{font-size:clamp(10px,calc((100vw - 300px) / 96),15px)!important;padding:0 .42em!important;letter-spacing:.2px!important;}}/*ktFaixa12: menu cabe inteiro entre o Cristo e a logo (Magno, 20/11/2026)*//*ktParc*/.ktFooter .parc{margin-top:18px;}.ktFooter .parcLista{display:flex;flex-wrap:nowrap;gap:6px;}.ktFooter .parcLista a.patro{flex:1 1 0;min-width:0;display:flex !important;align-items:center;justify-content:center;margin-top:0;padding:8px 9px;display:block;text-align:center;}.ktFooter .parcLista a.patro b{font-size:12.5px;line-height:1.15;letter-spacing:.5px;}.ktFooter .parcLista a.patro small{display:none;}.ktFaixa a.soLog,.ktFooter li.soLog{display:none;}html.ktLog .ktFaixa a.soLog{display:flex;}html.ktLog .ktFooter li.soLog{display:list-item;}.ktFaixa a.ktLogin .on{display:none;}html.ktLog .ktFaixa a.ktLogin .on{display:inline;}html.ktLog .ktFaixa a.ktLogin .off{display:none;}.ktFaixa a.ktLogin{color:#ffd54f;}.ktFooter a.patro{margin-top:8px;}.ktFooter a.patro:hover{border-color:#ffd54f;}@media(min-width:821px){.ktFaixa a{padding:0 8px;font-size:13px;letter-spacing:.5px;}}@media(min-width:821px) and (max-width:1300px){.ktFaixa a{padding:0 6px;font-size:11.5px;letter-spacing:0;}}</style><script>/*ktLog*/try{if(localStorage.getItem('klaustv_token_v1')){document.documentElement.classList.add('ktLog');if(localStorage.getItem('klaustv_perfil')==='Dono')document.documentElement.classList.add('ktDono');}}catch(e){}</script><nav class="ktFaixa"><a href="index.html" class="">Início</a><a href="bancodados.html" class="soLog " title="Banco de dados">B.Dados</a><a href="montar-jogo.html" class="soLog ">Montar Jogo</a><a href="escalacao.html" class="soLog " target="_blank" title="Abre numa guia nova">Escalação</a><a href="placar.html" class="soLog " target="_blank" title="Abre numa guia nova">Placar</a><a href="scout.html" class="soLog ">Scout 4.0</a><a href="scout41.html" class="soLog ">Scout 4.1</a><a href="scout42.html" class="soLog ativo">Scout 4.2</a><a href="atletas.html" class="">Atletas</a><a href="cestinhas.html" class="naHamb ">Cestinhas</a><a href="sumulas.html" class="">Súmulas</a><a href="classificacao.html" class="naHamb ">Classificação</a><a href="usuarios.html" class="soDono">Usuários</a><a href="https://klauschagas.blogspot.com/" class="ext naHamb" target="_blank" rel="noopener">Blog</a><a href="calendario.html" class="naHamb ">Calendários</a><a href="aovivo.html" class="vivo" target="ktAoVivo" title="Abre numa segunda janela; o Scout continua aberto">Estatísticas ao vivo</a><button type="button" class="ktHamb" title="Mais páginas" aria-label="Mais páginas">☰</button><a href="index.html?login=1" class="ktLogin" onclick="if(window.kt_abrirLogin){kt_abrirLogin();return false;}"><span class="off">🔑 Login</span><span class="on">👤 Minha conta</span></a></nav><script>/*ktHamb*/(function(){ var nav=document.querySelector('.ktFaixa'); if(!nav) return; var b=nav.querySelector('.ktHamb'); if(!b) return;
+  var m=document.createElement('div'); m.id='ktHambM'; nav.querySelectorAll('a.naHamb').forEach(function(a){ var c=a.cloneNode(true); c.classList.remove('naHamb'); m.appendChild(c); if(a.classList.contains('ativo')) b.classList.add('ativo'); }); document.body.appendChild(m);
+  function fecha(){ m.classList.remove('on'); b.classList.remove('on'); }
+  b.addEventListener('click',function(e){ e.stopPropagation(); if(m.classList.contains('on')) return fecha(); var r=b.getBoundingClientRect(); m.classList.add('on'); b.classList.add('on');
+    var l=Math.min(r.left, window.innerWidth-m.offsetWidth-8); m.style.left=Math.max(8,l)+'px'; m.style.top=(r.bottom+4)+'px'; });
+  document.addEventListener('click',function(e){ if(!m.contains(e.target)) fecha(); }); window.addEventListener('scroll',fecha,{passive:true}); window.addEventListener('resize',fecha); })();</script>
+</header>
+<script>
+(function(){
+ const cv=document.getElementById('ktMenuCanvas'); if(!cv) return;
+ function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t));}
+ const pedra=[222,228,238], laranja=[205,88,40], creme=[240,232,218];
+ function desenhar(){
+  const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  cv.width=r.width*dpr; cv.height=r.height*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const W=r.width,H=r.height; let seed=7; const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
+  const ini=Math.min(125,W*0.16), fim=W-Math.min(150,W*0.22);
+  const g=c.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(222,228,238,0.10)'); g.addColorStop(0.5,'rgba(180,150,120,0.06)'); g.addColorStop(1,'rgba(205,88,40,0.20)');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  const n=Math.round(W*0.9);
+  for(let i=0;i<n;i++){
+   const t=rnd(); const x=ini+(fim-ini)*t;
+   const dens=Math.max(1-t*1.6,0)+Math.max(t*1.6-0.6,0)+0.25; if(rnd()>dens) continue;
+   const y=H*0.5+(rnd()-0.5)*H*(0.35+0.6*Math.abs(t-0.5));
+   const alvo=(rnd()<0.3)?creme:laranja; const col=mix(pedra,alvo,Math.min(1,Math.max(0,(t-0.15)/0.75)));
+   const a=0.25+0.55*(Math.abs(t-0.5)*1.6); const s=0.6+rnd()*2.2*(1-Math.abs(t-0.5));
+   c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${Math.min(a,0.85)})`;
+   c.beginPath(); c.arc(x,y,s,0,Math.PI*2); c.fill();
+  }
+ }
+ desenhar(); let tm; window.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(desenhar,150);});
+})();
+</script>
+<!--/ktMenu-->
+
+
+<!--ktJogoMontado--><div class="ktJM"><button type="button" id="ktModo" class="ktModo" onclick="kt_trocarModoTela()" title="Trocar entre marcar o jogo e só acompanhar (segunda tela)">✏️ Marcando</button>
+<label for="ktSelJogo">🏀 Jogo montado</label>
+<div class="ktJogoVer"><select id="ktSelJogo" onchange="kt_abrirMontado(this.value)"><option value="">Carregando jogos montados…</option></select><button type="button" id="ktOficial" class="ktOficial" data-v="4.0" onclick="kt_ofClique()" title="⭐ Scout oficial deste jogo: liga e desliga">⭐ Liga</button><button type="button" id="ktTeste" class="ktTeste" onclick="kt_testeClique()" title="🧪 Modo teste: liga para testar; ao desligar, este jogo volta zerado">🧪 Teste</button></div>
+<div class="ktBtPar"><button type="button" class="ktBtSalvar" onclick="kt_salvarAndamento()" title="Grava o jogo na planilha agora">Salvar jogo</button><button type="button" class="ktBtFim" onclick="kt_finalizar(this)" title="Encerra o jogo: o Ao vivo para de atualizar e mostra JOGO FINALIZADO">Finalizar jogo</button></div>
+<input type="hidden" id="ktDataJogo">
+<label for="ktSelAnt">📚 Jogos anteriores</label>
+<span class="ktAntSel"><select id="ktSelAntCat" onchange="kt_listarAnteriores()"><option value="">Categoria</option></select><select id="ktSelAnt" onchange="kt_verAnterior(this.value)"><option value="">Carregando jogos encerrados…</option></select></span>
+<button type="button" onclick="kt_editarAnterior()">✏️ Editar</button>
+<div id="ktFaixaTrava"></div>
+<div id="ktFaixaOficial"></div>
+<div id="ktFaixaLeitura">👁️ SEGUNDA TELA — só leitura · acompanhando o que o outro computador marca</div>
+<div id="ktJMmsg" class="ktJMmsg"></div>
+</div><!--/ktJogoMontado-->
+
+
+<div class="container">
+
+<!-- ================= TIME A ================= -->
+<div class="team">
+
+<div class="ktTopo"><div class="ktCab"><img id="ktEscA" class="ktEsc" alt="" style="display:none" onerror="this.style.display='none'"><div class="ktCabTx"><h2 class="teamTitle" id="titleA">Time A</h2><div class="score" id="scoreA">0</div></div></div><div class="ktQ"><span>Placar<br>parcial</span><label>1º Q<input type="number" min="0" inputmode="numeric" id="ktQA1" oninput="kt_qMudou()"></label><label>2º Q<input type="number" min="0" inputmode="numeric" id="ktQA2" oninput="kt_qMudou()"></label><label>3º Q<input type="number" min="0" inputmode="numeric" id="ktQA3" oninput="kt_qMudou()"></label><label>4º Q<input type="number" min="0" inputmode="numeric" id="ktQA4" oninput="kt_qMudou()"></label><label title="Prorrogação (overtime)">OT<input type="number" min="0" inputmode="numeric" id="ktQA5" oninput="kt_qMudou()"></label></div></div>
+
+<table class="table" id="tableA"></table>
+
+
+</div>
+
+<!-- ================= TIME B ================= -->
+<div class="team">
+
+<div class="ktTopo"><div class="ktCab"><img id="ktEscB" class="ktEsc" alt="" style="display:none" onerror="this.style.display='none'"><div class="ktCabTx"><h2 class="teamTitle" id="titleB">Time B</h2><div class="score" id="scoreB">0</div></div></div><div class="ktQ"><span>Placar<br>parcial</span><label>1º Q<input type="number" min="0" inputmode="numeric" id="ktQB1" oninput="kt_qMudou()"></label><label>2º Q<input type="number" min="0" inputmode="numeric" id="ktQB2" oninput="kt_qMudou()"></label><label>3º Q<input type="number" min="0" inputmode="numeric" id="ktQB3" oninput="kt_qMudou()"></label><label>4º Q<input type="number" min="0" inputmode="numeric" id="ktQB4" oninput="kt_qMudou()"></label><label title="Prorrogação (overtime)">OT<input type="number" min="0" inputmode="numeric" id="ktQB5" oninput="kt_qMudou()"></label></div></div>
+
+<table class="table" id="tableB"></table>
+
+
+</div>
+
+</div>
+
+<!-- ===== LAYOUT 1: teclas de cada time num retângulo próprio, embaixo do box score do time, na mesma altura dos layouts 2 e 3 · Magno, 27/11/2026 ===== -->
+<div class="container ktTeclas1" id="ktTeclas1">
+<div class="team kt1"><div class="kt2Tit">Teclas do Time A</div>
+<div class="buttons">
+<div class="laySeg40" title="Layout da tela do Scout"><small>LAYOUT</small><div class="lsB"><b class="on" onclick="kt_layout40(1)" title="Layout 1">1</b><b onclick="kt_layout40(2)" title="Layout 2">2</b><b onclick="kt_layout40(3)" title="Layout 3">3</b></div></div>
+
+<button onclick="addMade('A','2')">+2 ✔</button>
+<button onclick="removeMade('A','2')">-2 ✔</button>
+
+<button onclick="addMiss('A','2')">2 ✖</button>
+<button onclick="removeMiss('A','2')">-2 ✖</button>
+
+<br>
+
+<button onclick="addMade('A','3')">+3 ✔</button>
+<button onclick="removeMade('A','3')">-3 ✔</button>
+
+<button onclick="addMiss('A','3')">3 ✖</button>
+<button onclick="removeMiss('A','3')">-3 ✖</button>
+
+<br>
+
+<button onclick="addMade('A','1')">LL ✔</button>
+<button onclick="removeMade('A','1')">-LL ✔</button>
+
+<button onclick="addMiss('A','1')">LL ✖</button>
+<button onclick="removeMiss('A','1')">-LL ✖</button>
+
+<hr>
+
+<button onclick="addOther('A','reb',1)">REB+</button>
+<button onclick="addOther('A','reb',-1)">REB-</button>
+
+<button onclick="addOther('A','ast',1)">AST+</button>
+<button onclick="addOther('A','ast',-1)">AST-</button>
+
+<button onclick="addOther('A','stl',1)">STL+</button>
+<button onclick="addOther('A','stl',-1)">STL-</button>
+
+<button onclick="addOther('A','blk',1)">BLK+</button>
+<button onclick="addOther('A','blk',-1)">BLK-</button>
+
+<button onclick="addOther('A','to',1)">TO+</button>
+<button onclick="addOther('A','to',-1)">TO-</button>
+
+<button onclick="addOther('A','foul',1)">F+</button>
+<button onclick="addOther('A','foul',-1)">F-</button>
+
+</div>
+</div>
+<div class="team kt1"><div class="kt2Tit">Teclas do Time B</div>
+<div class="buttons">
+
+<button onclick="addMade('B','2')">+2 ✔</button>
+<button onclick="removeMade('B','2')">-2 ✔</button>
+
+<button onclick="addMiss('B','2')">2 ✖</button>
+<button onclick="removeMiss('B','2')">-2 ✖</button>
+
+<br>
+
+<button onclick="addMade('B','3')">+3 ✔</button>
+<button onclick="removeMade('B','3')">-3 ✔</button>
+
+<button onclick="addMiss('B','3')">3 ✖</button>
+<button onclick="removeMiss('B','3')">-3 ✖</button>
+
+<br>
+
+<button onclick="addMade('B','1')">LL ✔</button>
+<button onclick="removeMade('B','1')">-LL ✔</button>
+
+<button onclick="addMiss('B','1')">LL ✖</button>
+<button onclick="removeMiss('B','1')">-LL ✖</button>
+
+<hr>
+
+<button onclick="addOther('B','reb',1)">REB+</button>
+<button onclick="addOther('B','reb',-1)">REB-</button>
+
+<button onclick="addOther('B','ast',1)">AST+</button>
+<button onclick="addOther('B','ast',-1)">AST-</button>
+
+<button onclick="addOther('B','stl',1)">STL+</button>
+<button onclick="addOther('B','stl',-1)">STL-</button>
+
+<button onclick="addOther('B','blk',1)">BLK+</button>
+<button onclick="addOther('B','blk',-1)">BLK-</button>
+
+<button onclick="addOther('B','to',1)">TO+</button>
+<button onclick="addOther('B','to',-1)">TO-</button>
+
+<button onclick="addOther('B','foul',1)">F+</button>
+<button onclick="addOther('B','foul',-1)">F-</button>
+
+</div>
+</div>
+</div>
+<!-- ===== LAYOUT 2: um conjunto só de teclas no meio, vale para o jogador selecionado (Time A ou Time B) · Magno, 27/11/2026 ===== -->
+<div class="team kt2" id="ktTeclas2"><div class="kt2Tit">Teclas dos dois times · clique primeiro no jogador (Time A ou Time B)</div>
+<div class="buttons">
+<div class="laySeg40" title="Layout da tela do Scout"><small>LAYOUT</small><div class="lsB"><b class="on" onclick="kt_layout40(1)" title="Layout 1">1</b><b onclick="kt_layout40(2)" title="Layout 2">2</b><b onclick="kt_layout40(3)" title="Layout 3">3</b></div></div>
+
+<button onclick="addMade(kt2T(),'2')">+2 ✔</button>
+<button onclick="removeMade(kt2T(),'2')">-2 ✔</button>
+
+<button onclick="addMiss(kt2T(),'2')">2 ✖</button>
+<button onclick="removeMiss(kt2T(),'2')">-2 ✖</button>
+
+<br>
+
+<button onclick="addMade(kt2T(),'3')">+3 ✔</button>
+<button onclick="removeMade(kt2T(),'3')">-3 ✔</button>
+
+<button onclick="addMiss(kt2T(),'3')">3 ✖</button>
+<button onclick="removeMiss(kt2T(),'3')">-3 ✖</button>
+
+<br>
+
+<button onclick="addMade(kt2T(),'1')">LL ✔</button>
+<button onclick="removeMade(kt2T(),'1')">-LL ✔</button>
+
+<button onclick="addMiss(kt2T(),'1')">LL ✖</button>
+<button onclick="removeMiss(kt2T(),'1')">-LL ✖</button>
+
+<hr>
+
+<button onclick="addOther(kt2T(),'reb',1)">REB+</button>
+<button onclick="addOther(kt2T(),'reb',-1)">REB-</button>
+
+<button onclick="addOther(kt2T(),'ast',1)">AST+</button>
+<button onclick="addOther(kt2T(),'ast',-1)">AST-</button>
+
+<button onclick="addOther(kt2T(),'stl',1)">STL+</button>
+<button onclick="addOther(kt2T(),'stl',-1)">STL-</button>
+
+<button onclick="addOther(kt2T(),'blk',1)">BLK+</button>
+<button onclick="addOther(kt2T(),'blk',-1)">BLK-</button>
+
+<button onclick="addOther(kt2T(),'to',1)">TO+</button>
+<button onclick="addOther(kt2T(),'to',-1)">TO-</button>
+
+<button onclick="addOther(kt2T(),'foul',1)">F+</button>
+<button onclick="addOther(kt2T(),'foul',-1)">F-</button>
+
+</div>
+</div>
+
+
+<script>
+
+let selectedPlayer = null;
+let selectedTeam = null;
+let stats = {};
+
+function criarTabela(team){
+
+let table = document.getElementById('table'+team);
+
+let html = `
+<tr>
+<th>Camisa</th>
+<th>Nome</th>
+<th>PTS</th>
+<th>2PT</th>
+<th>3PT</th>
+<th>LL</th>
+<th>REB</th>
+<th>AST</th>
+<th>STL</th>
+<th>BLK</th>
+<th>TO</th>
+<th>F</th>
+<th>EFF</th>
+</tr>
+`;
+
+for(let i=1;i<=12;i++){
+
+let key = team+'-'+i;
+
+stats[key]={
+pts:0,
+
+twoMade:0,
+twoMiss:0,
+
+threeMade:0,
+threeMiss:0,
+
+ftMade:0,
+ftMiss:0,
+
+reb:0,
+ast:0,
+stl:0,
+blk:0,
+to:0,
+foul:0,
+eff:0
+};
+
+html += `
+<tr onclick="selectPlayer('${team}',${i},this)">
+
+<td>${i}</td>
+
+<td>Jogador ${i}</td>
+
+<td id="pts-${key}">0</td>
+
+<td id="two-${key}">0/0 (0%)</td>
+
+<td id="three-${key}">0/0 (0%)</td>
+
+<td id="ft-${key}">0/0 (0%)</td>
+
+<td id="reb-${key}">0</td>
+
+<td id="ast-${key}">0</td>
+
+<td id="stl-${key}">0</td>
+
+<td id="blk-${key}">0</td>
+
+<td id="to-${key}">0</td>
+
+<td id="foul-${key}">0</td>
+
+<td id="eff-${key}">0</td>
+
+</tr>
+`;
+}
+
+html += `
+<tr style="background:#0d3b66;font-weight:bold;color:#fff;">
+<td colspan="2">TOTAL</td>
+<td id="teamPts-${team}">0</td>
+<td id="teamTwo-${team}">0/0 (0%)</td>
+<td id="teamThree-${team}">0/0 (0%)</td>
+<td id="teamFt-${team}">0/0 (0%)</td>
+<td id="teamReb-${team}">0</td>
+<td id="teamAst-${team}">0</td>
+<td id="teamStl-${team}">0</td>
+<td id="teamBlk-${team}">0</td>
+<td id="teamTo-${team}">0</td>
+<td id="teamFoul-${team}">0</td>
+<td id="teamEff-${team}">0</td>
+</tr>
+`;
+
+table.innerHTML = html;
+}
+
+criarTabela('A');
+criarTabela('B');
+
+function selectPlayer(team,num,row){
+
+document.querySelectorAll('tr').forEach(r=>{
+r.classList.remove('selected');
+});
+
+row.classList.add('selected');
+
+selectedPlayer = num;
+selectedTeam = team;
+}
+
+function key(){
+return selectedTeam+'-'+selectedPlayer;
+}
+
+function atualizarLinha(k){
+
+document.getElementById('pts-'+k).innerText = stats[k].pts;
+
+let twoTotal = stats[k].twoMade + stats[k].twoMiss;
+let threeTotal = stats[k].threeMade + stats[k].threeMiss;
+let ftTotal = stats[k].ftMade + stats[k].ftMiss;
+
+let twoPct = twoTotal ? Math.round((stats[k].twoMade/twoTotal)*100) : 0;
+let threePct = threeTotal ? Math.round((stats[k].threeMade/threeTotal)*100) : 0;
+let ftPct = ftTotal ? Math.round((stats[k].ftMade/ftTotal)*100) : 0;
+
+document.getElementById('two-'+k).innerText =
+`${stats[k].twoMade}/${twoTotal} (${twoPct}%)`;
+
+document.getElementById('three-'+k).innerText =
+`${stats[k].threeMade}/${threeTotal} (${threePct}%)`;
+
+document.getElementById('ft-'+k).innerText =
+`${stats[k].ftMade}/${ftTotal} (${ftPct}%)`;
+
+document.getElementById('reb-'+k).innerText = stats[k].reb;
+document.getElementById('ast-'+k).innerText = stats[k].ast;
+document.getElementById('stl-'+k).innerText = stats[k].stl;
+document.getElementById('blk-'+k).innerText = stats[k].blk;
+document.getElementById('to-'+k).innerText = stats[k].to;
+document.getElementById('foul-'+k).innerText = stats[k].foul;
+
+calcularEficiencia(k);
+
+let team = k.split('-')[0];
+atualizarTotaisEquipe(team);
+}
+
+function calcularEficiencia(k){
+
+stats[k].eff =
+
+(
+stats[k].pts +
+stats[k].reb +
+stats[k].ast +
+stats[k].blk +
+stats[k].stl
+)
+
+-
+
+(
+stats[k].twoMiss +
+stats[k].threeMiss +
+stats[k].ftMiss +
+stats[k].to
+);
+
+document.getElementById('eff-'+k).innerText = stats[k].eff;
+}
+
+function atualizarTotaisEquipe(team){
+
+let pts=0;
+let twoMade=0;
+let twoMiss=0;
+let threeMade=0;
+let threeMiss=0;
+let ftMade=0;
+let ftMiss=0;
+
+let reb=0;
+let ast=0;
+let stl=0;
+let blk=0;
+let to=0;
+let foul=0;
+let eff=0;
+
+for(let i=1;i<=12;i++){
+
+let s = stats[team+'-'+i];
+
+pts += s.pts;
+
+twoMade += s.twoMade;
+twoMiss += s.twoMiss;
+
+threeMade += s.threeMade;
+threeMiss += s.threeMiss;
+
+ftMade += s.ftMade;
+ftMiss += s.ftMiss;
+
+reb += s.reb;
+ast += s.ast;
+stl += s.stl;
+blk += s.blk;
+to += s.to;
+foul += s.foul;
+eff += s.eff;
+
+}
+
+let twoTotal = twoMade + twoMiss;
+let threeTotal = threeMade + threeMiss;
+let ftTotal = ftMade + ftMiss;
+
+let twoPct = twoTotal ? Math.round(twoMade*100/twoTotal) : 0;
+let threePct = threeTotal ? Math.round(threeMade*100/threeTotal) : 0;
+let ftPct = ftTotal ? Math.round(ftMade*100/ftTotal) : 0;
+
+document.getElementById('teamPts-'+team).innerText = pts;
+
+document.getElementById('teamTwo-'+team).innerText =
+`${twoMade}/${twoTotal} (${twoPct}%)`;
+
+document.getElementById('teamThree-'+team).innerText =
+`${threeMade}/${threeTotal} (${threePct}%)`;
+
+document.getElementById('teamFt-'+team).innerText =
+`${ftMade}/${ftTotal} (${ftPct}%)`;
+
+document.getElementById('teamReb-'+team).innerText = reb;
+document.getElementById('teamAst-'+team).innerText = ast;
+document.getElementById('teamStl-'+team).innerText = stl;
+document.getElementById('teamBlk-'+team).innerText = blk;
+document.getElementById('teamTo-'+team).innerText = to;
+document.getElementById('teamFoul-'+team).innerText = foul;
+document.getElementById('teamEff-'+team).innerText = eff;
+
+}
+function addMade(team,type){
+
+if(team!==selectedTeam){
+return alert('Selecione um jogador');
+}
+
+let k = key();
+
+if(type==='2'){
+stats[k].pts += 2;
+stats[k].twoMade += 1;
+document.getElementById('score'+team).innerText =
+parseInt(document.getElementById('score'+team).innerText)+2;
+}
+
+if(type==='3'){
+stats[k].pts += 3;
+stats[k].threeMade += 1;
+document.getElementById('score'+team).innerText =
+parseInt(document.getElementById('score'+team).innerText)+3;
+}
+
+if(type==='1'){
+stats[k].pts += 1;
+stats[k].ftMade += 1;
+document.getElementById('score'+team).innerText =
+parseInt(document.getElementById('score'+team).innerText)+1;
+}
+
+atualizarLinha(k);
+}
+
+function addMiss(team,type){
+
+if(team!==selectedTeam){
+return alert('Selecione um jogador');
+}
+
+let k = key();
+
+if(type==='2'){
+stats[k].twoMiss += 1;
+}
+
+if(type==='3'){
+stats[k].threeMiss += 1;
+}
+
+if(type==='1'){
+stats[k].ftMiss += 1;
+}
+
+atualizarLinha(k);
+}
+
+function removeMade(team,type){
+
+if(team!==selectedTeam){
+return alert('Selecione um jogador');
+}
+
+let k = key();
+
+if(type==='2' && stats[k].twoMade > 0){
+
+stats[k].twoMade--;
+stats[k].pts -= 2;
+
+document.getElementById('score'+team).innerText =
+Math.max(
+0,
+parseInt(document.getElementById('score'+team).innerText)-2
+);
+
+}
+
+if(type==='3' && stats[k].threeMade > 0){
+
+stats[k].threeMade--;
+stats[k].pts -= 3;
+
+document.getElementById('score'+team).innerText =
+Math.max(
+0,
+parseInt(document.getElementById('score'+team).innerText)-3
+);
+
+}
+
+if(type==='1' && stats[k].ftMade > 0){
+
+stats[k].ftMade--;
+stats[k].pts -= 1;
+
+document.getElementById('score'+team).innerText =
+Math.max(
+0,
+parseInt(document.getElementById('score'+team).innerText)-1
+);
+
+}
+
+if(stats[k].pts < 0){
+stats[k].pts = 0;
+}
+
+atualizarLinha(k);
+
+}
+
+function removeMiss(team,type){
+
+if(team!==selectedTeam){
+return alert('Selecione um jogador');
+}
+
+let k = key();
+
+if(type==='2' && stats[k].twoMiss > 0){
+stats[k].twoMiss--;
+}
+
+if(type==='3' && stats[k].threeMiss > 0){
+stats[k].threeMiss--;
+}
+
+if(type==='1' && stats[k].ftMiss > 0){
+stats[k].ftMiss--;
+}
+
+atualizarLinha(k);
+
+}
+
+function addOther(team,stat,val){
+
+if(team!==selectedTeam){
+return alert('Selecione um jogador');
+}
+
+let k = key();
+
+stats[k][stat]+=val;
+
+if(stats[k][stat]<0){
+stats[k][stat]=0;
+}
+
+atualizarLinha(k);
+}
+
+/* =========================================================
+   HISTÓRICO COMPLETO DE JOGOS - VERSÃO 3.5
+   ========================================================= */
+
+const HISTORICO_STORAGE_KEY = 'basketRJStatsPRO_35_historico';
+let jogoHistoricoEmEdicaoId = null;
+
+function obterHistoricoJogos(){
+    try{
+        const dados = localStorage.getItem(HISTORICO_STORAGE_KEY);
+        return dados ? JSON.parse(dados) : [];
+    }catch(e){
+        alert('Não foi possível acessar o histórico neste navegador.');
+        return [];
+    }
+}
+
+function capturarEstadoTime(team){
+    const jogadores = [];
+
+    for(let i=1;i<=12;i++){
+        const k = team+'-'+i;
+        const row = document.querySelector('#table'+team+' tr:nth-child('+(i+1)+')');
+        const celulas = row.querySelectorAll('td');
+
+        jogadores.push({
+            numero: celulas[0].innerText.trim(),
+            nome: celulas[1].innerText.trim(),
+            stats: {...stats[k]}
+        });
+    }
+
+    return {
+        title: document.getElementById('title'+team).innerText.trim(),
+        score: parseInt(document.getElementById('score'+team).innerText) || 0,
+        jogadores: jogadores
+    };
+}
+
+function capturarJogoAtual(){
+    return {
+        titleA: document.getElementById('titleA').innerText.trim(),
+        titleB: document.getElementById('titleB').innerText.trim(),
+        timeA: capturarEstadoTime('A'),
+        timeB: capturarEstadoTime('B')
+    };
+}
+
+function formatarDataHistorico(iso){
+    const d = new Date(iso);
+    return d.toLocaleString('pt-BR', {
+        dateStyle:'short',
+        timeStyle:'short'
+    });
+}
+
+function salvarJogoHistorico(){
+    const nome = prompt(
+        'Digite um nome para este jogo:\n\nEx.: Flamengo x Botafogo - Sub-14'
+    );
+
+    if(nome === null) return;
+
+    const nomeLimpo = nome.trim();
+
+    if(!nomeLimpo){
+        alert('Digite um nome para o jogo.');
+        return;
+    }
+
+    const historico = obterHistoricoJogos();
+    const jogo = {
+        id: 'J'+Date.now().toString(),
+        nome: nomeLimpo,
+        data: new Date().toISOString(),
+        ...capturarJogoAtual()
+    };
+
+    historico.push(jogo);
+
+    try{
+        localStorage.setItem(HISTORICO_STORAGE_KEY, JSON.stringify(historico));
+    }catch(e){
+        alert('Não foi possível salvar o jogo. O armazenamento do navegador pode estar indisponível.');
+        return;
+    }
+
+    jogoHistoricoEmEdicaoId = jogo.id;
+    atualizarListaHistorico(jogo.id);
+    mostrarBotaoSalvarAlteracoes();
+    alert('Jogo salvo no histórico com sucesso!');
+}
+
+function salvarAlteracoesHistorico(){
+    if(!jogoHistoricoEmEdicaoId){
+        alert('Abra um jogo do histórico para editar.');
+        return;
+    }
+
+    const historico = obterHistoricoJogos();
+    const indice = historico.findIndex(item => item.id === jogoHistoricoEmEdicaoId);
+
+    if(indice === -1){
+        alert('O jogo que estava sendo editado não foi encontrado.');
+        return;
+    }
+
+    historico[indice] = {
+        ...historico[indice],
+        ...capturarJogoAtual(),
+        ultimaEdicao: new Date().toISOString()
+    };
+
+    try{
+        localStorage.setItem(HISTORICO_STORAGE_KEY, JSON.stringify(historico));
+    }catch(e){
+        alert('Não foi possível salvar as alterações.');
+        return;
+    }
+
+    atualizarListaHistorico(jogoHistoricoEmEdicaoId);
+    alert('Alterações salvas no histórico!');
+}
+
+function atualizarListaHistorico(selecionarId=''){
+    const select = document.getElementById('historyGamesSelect');
+    if(!select) return;
+
+    const historico = obterHistoricoJogos();
+
+    select.innerHTML = '<option value="">📚 Selecione um jogo salvo</option>';
+
+    historico.slice().reverse().forEach(jogo => {
+        const option = document.createElement('option');
+        option.value = jogo.id;
+
+        const placar =
+            (jogo.timeA?.score ?? 0) + ' x ' +
+            (jogo.timeB?.score ?? 0);
+
+        option.textContent =
+            jogo.nome + ' — ' + placar + ' — ' +
+            formatarDataHistorico(jogo.data);
+
+        if(jogo.id === selecionarId){
+            option.selected = true;
+        }
+
+        select.appendChild(option);
+    });
+}
+
+function carregarJogoHistorico(){
+    const select = document.getElementById('historyGamesSelect');
+    const id = select.value;
+
+    if(!id){
+        alert('Selecione um jogo salvo no histórico.');
+        return;
+    }
+
+    const historico = obterHistoricoJogos();
+    const jogo = historico.find(item => item.id === id);
+
+    if(!jogo){
+        alert('Jogo não encontrado.');
+        atualizarListaHistorico();
+        return;
+    }
+
+    if(!confirm(
+        'Abrir "'+jogo.nome+'"?\n\n' +
+        'O jogo será carregado com todas as estatísticas e poderá ser corrigido.'
+    )){
+        return;
+    }
+
+    carregarEstadoTime('A', jogo.timeA);
+    carregarEstadoTime('B', jogo.timeB);
+
+    document.getElementById('titleA').innerText =
+        jogo.timeA?.title ?? jogo.titleA ?? 'Time A';
+
+    document.getElementById('titleB').innerText =
+        jogo.timeB?.title ?? jogo.titleB ?? 'Time B';
+
+    document.getElementById('scoreA').innerText = jogo.timeA?.score ?? 0;
+    document.getElementById('scoreB').innerText = jogo.timeB?.score ?? 0;
+
+    jogoHistoricoEmEdicaoId = jogo.id;
+
+    selectedPlayer = null;
+    selectedTeam = null;
+
+    document.querySelectorAll('.selected').forEach(r=>{
+        r.classList.remove('selected');
+    });
+
+    atualizarTodasAsLinhas();
+    atualizarListaHistorico(jogo.id);
+    mostrarBotaoSalvarAlteracoes();
+
+    alert('Jogo carregado. Faça as correções normalmente e depois clique em "💾 Salvar alterações".');
+}
+
+function carregarEstadoTime(team, estadoTime){
+    if(!estadoTime) return;
+
+    const jogadores = estadoTime.jogadores || [];
+
+    for(let i=1;i<=12;i++){
+        const jogador = jogadores[i-1];
+        const k = team+'-'+i;
+
+        if(!jogador) continue;
+
+        const row = document.querySelector('#table'+team+' tr:nth-child('+(i+1)+')');
+        const celulas = row.querySelectorAll('td');
+
+        celulas[0].innerText = jogador.numero ?? i;
+        celulas[1].innerText = jogador.nome ?? ('Jogador '+i);
+
+        stats[k] = {
+            pts:0,
+            twoMade:0,
+            twoMiss:0,
+            threeMade:0,
+            threeMiss:0,
+            ftMade:0,
+            ftMiss:0,
+            reb:0,
+            ast:0,
+            stl:0,
+            blk:0,
+            to:0,
+            foul:0,
+            eff:0,
+            ...(jogador.stats || {})
+        };
+    }
+}
+
+function atualizarTodasAsLinhas(){
+    for(let team of ['A','B']){
+        for(let i=1;i<=12;i++){
+            atualizarLinha(team+'-'+i);
+        }
+        atualizarTotaisEquipe(team);
+    }
+}
+
+function mostrarBotaoSalvarAlteracoes(){
+    const botao = document.getElementById('saveHistoryChangesButton');
+    if(botao) botao.style.display = 'inline-block';
+}
+
+function ocultarBotaoSalvarAlteracoes(){
+    const botao = document.getElementById('saveHistoryChangesButton');
+    if(botao) botao.style.display = 'none';
+}
+
+function novoJogoHistorico(){
+    if(!confirm(
+        'Iniciar uma nova partida?\n\n' +
+        'Os jogos já salvos no histórico não serão apagados.'
+    )){
+        return;
+    }
+
+    jogoHistoricoEmEdicaoId = null;
+    ocultarBotaoSalvarAlteracoes();
+    location.reload();
+}
+
+function excluirJogoHistorico(){
+    const select = document.getElementById('historyGamesSelect');
+    const id = select.value;
+
+    if(!id){
+        alert('Selecione um jogo salvo.');
+        return;
+    }
+
+    const historico = obterHistoricoJogos();
+    const jogo = historico.find(item => item.id === id);
+
+    if(!jogo){
+        atualizarListaHistorico();
+        return;
+    }
+
+    if(!confirm('Excluir definitivamente "'+jogo.nome+'"?')){
+        return;
+    }
+
+    const atualizados = historico.filter(item => item.id !== id);
+
+    try{
+        localStorage.setItem(HISTORICO_STORAGE_KEY, JSON.stringify(atualizados));
+    }catch(e){
+        alert('Não foi possível atualizar o histórico.');
+        return;
+    }
+
+    if(jogoHistoricoEmEdicaoId === id){
+        jogoHistoricoEmEdicaoId = null;
+        ocultarBotaoSalvarAlteracoes();
+    }
+
+    atualizarListaHistorico();
+}
+
+
+function novoJogo(){
+
+if(confirm('Deseja iniciar novo jogo?')){
+location.reload();
+}
+
+}
+
+/* 🔥 PDF LIMPO PROFISSIONAL */
+
+function gerarPDF(){
+
+document.querySelectorAll('.selected').forEach(r=>{
+    r.classList.remove('selected');
+});
+
+let win = null; try{ win = window.open('','PRINT'); }catch(e){ win = null; }
+
+let style = `
+<style>
+
+@page{
+    size:A4;
+    margin:8mm;
+}
+
+body{
+    font-family:"Times New Roman", Times, serif;
+    padding:15px;
+    color:#000;
+    background:#fff;
+}
+
+h2{
+    text-align:center;
+    color:#0D3B66;
+    margin-bottom:20px;
+}
+
+h3{
+    text-align:center;
+    margin-top:10px;
+    margin-bottom:0;
+    padding:4px;
+    background:#0D3B66;
+    color:#fff;
+    border:1px solid #000;
+    font-size:18px;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:12px;
+    border:2px solid #0D3B66;
+}
+
+th{
+    background:#5DADE2;
+    color:#fff;
+    border:1px solid #000;
+    padding:7px 4px;
+    font-size:12px;
+    font-weight:bold;
+    text-align:center;
+    vertical-align:middle;
+}
+
+td{
+    border:1px solid #000;
+    padding:2px;
+    font-size:12px;
+    text-align:center;
+    vertical-align:middle;
+    background:#fff;
+}
+
+tr{
+    background:#fff;
+}
+
+.selected td{
+    background:#fff !important;
+    color:#000 !important;
+    font-weight:normal !important;
+}
+
+
+tr:last-child td{
+    background:#0D3B66;
+    color:#fff;
+    font-weight:bold;
+}
+
+</style>
+`;
+
+let html = `
+<html>
+
+<head>
+<title>BoxScore Basket RJ</title>
+${style}
+</head>
+
+<body>
+
+<h2>🏀 Basket RJ Stats PRO</h2>
+
+<h3>${document.getElementById('titleA').innerText}</h3>
+${document.getElementById('tableA').outerHTML}
+
+<h3>${document.getElementById('titleB').innerText}</h3>
+${document.getElementById('tableB').outerHTML}
+
+</body>
+</html>
+`;
+
+if(win){
+    win.document.write(html);
+    win.document.close();
+    setTimeout(()=>{ try{ win.focus(); win.print(); }catch(e){} }, 400);
+}else{
+    let fr = document.getElementById('kt_printFrame');
+    if(!fr){ fr = document.createElement('iframe'); fr.id='kt_printFrame'; fr.style.cssText='position:absolute;width:0;height:0;border:0;left:-9999px;'; document.body.appendChild(fr); }
+    fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+    setTimeout(()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){} }, 400);
+}
+
+}
+
+</script>
+
+
+
+<!--ktFimJogo--><div id="ktAnterior"></div><div class="ktFim">
+<div class="ktPrem"><div class="ktPremTit">🏆 Destaques do jogo</div>
+<div class="ktPremCab"><span>Prêmio</span><span>Jogador</span><span></span></div>
+<div id="ktPremLista"></div>
+<button type="button" onclick="kt_premLinha()">➕ Adicionar prêmio</button></div>
+<div class="ktFimBt"><button type="button" onclick="kt_exportar('pdf')">📄 Baixar PDF do jogo</button><button type="button" onclick="kt_exportar('img')">🖼️ Baixar imagem para WhatsApp</button></div>
+<div id="ktSumula"></div><script src="sumula.js"></script>
+</div><!--/ktFimJogo-->
+<!--ktJMjs--><script>
+const KT_API_SC='https://script.google.com/macros/s/AKfycbxJBusZKcHRLpV9_qG4Gs6_8b37Dp5lj5OSXXXdcMRNrRnrO_K1sLo3MiQQ_wEjDx-S/exec';
+const KT_CURTO={"BSA": "Basquete S.A.", "BFR": "Botafogo", "CRF": "Flamengo", "CFCSN": "Funcionários", "FFC": "Fluminense", "TTC": "Tijuca", "NBC": "Niterói", "CCL": "Leopoldinense", "IG": "Iguaba Grande", "ABIG": "Jequiá", "ACEAR": "Irajá", "CESC": "Suzano Costa", "EEPZ": "Passo Zero", "IDEC": "IDEC", "ITDA": "Atitude", "KE": "K. Esportes", "MB": "Mesquita", "JTC": "Jacarepaguá", "TKA": "Team Klun", "ASPCM": "Municipal", "CK": "Carioca King's", "IB": "Itaipu", "NBR": "NBR Campos"};
+let KT_MONTADOS=[], KT_REGS={A:[],B:[]}, KT_JOGO_ID=null;
+function kt_tokSc(){ try{ return localStorage.getItem('klaustv_token_v1')||''; }catch(e){ return ''; } }
+async function kt_apiSc(d){ try{ const r=await fetch(KT_API_SC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:kt_tokSc()},d))}); return await r.json(); }catch(e){ return {ok:false,erro:'Sem conexão com a planilha.'}; } }
+const KT_CON=['da','de','do','das','dos','e',"d'"];
+function kt_abrev(n){ const w=String(n||'').trim().split(/\s+/); const core=w.map((x,i)=>KT_CON.includes(x.toLowerCase())?-1:i).filter(i=>i>=0); const c=core.length; let ab=[];
+  if(c>=5) ab=core.slice(1,c-2); else if(c===4) ab=[core[2]]; else if(c===3) ab=[core[1]];
+  ab.forEach(i=>{ w[i]=w[i].charAt(0).toUpperCase()+'.'; }); return w.join(' '); }
+function kt_nomeTime(t){ return t.avulso? (t.nome||t.sigla) : (KT_CURTO[t.sigla]||t.nome||t.sigla); }
+function kt_rotuloJM(j){ const d=String(j.dataHora||''); const dt=d.slice(8,10)+'/'+d.slice(5,7)+(d.length>11?' '+d.slice(11,16):'');
+  const m=j.meta||{}; const a=m.timeA||{}, b=m.timeB||{};
+  return dt+' · '+(j.categoria||'')+' · '+kt_nomeTime(Object.assign({avulso:m.avulso},a))+' x '+kt_nomeTime(Object.assign({avulso:m.avulso},b))+(j.jogoFed?' · Jogo '+j.jogoFed:'')+(m.avulso?' · avulso':'')+(j.status==='FINAL'?' · finalizado':''); }
+async function kt_listarMontados(){
+  const sel=document.getElementById('ktSelJogo'); const atual=sel.value;
+  let r=await kt_apiSc({acao:'listarJogos'});
+  if(r.ok){ try{ localStorage.setItem('kt_montados_cache',JSON.stringify(r.jogos||[])); }catch(e){} }
+  else { let c=null; try{ c=JSON.parse(localStorage.getItem('kt_montados_cache')||'null'); }catch(e){}
+    if(c){ r={ok:true,jogos:c}; kt_msg('⚠️ Sem internet: usando a última lista de jogos guardada neste computador. Os números continuam sendo guardados aqui.'); }
+    else { sel.innerHTML='<option value="">Não foi possível carregar: '+(r.erro||'tente de novo')+'</option>'; return; } }
+  const hoje=new Date(); const h=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+  KT_MONTADOS=(r.jogos||[]).map(j=>Object.assign(j,{dataHora:String(j.dataHora||'').replace(' ','T').slice(0,16)})).filter(j=>(j.meta||{}).timeA&&(j.meta||{}).timeB);
+  let aberto=KT_JOGO_ID||atual; if(!aberto){ try{ const a=JSON.parse(localStorage.getItem('kt_scout_atual')||'null'); if(a&&Date.now()-a.ts<KT_RASC_H) aberto=a.id; }catch(e){} }
+  const ativos=KT_MONTADOS.filter(j=>!kt_encerrado(j)||j.id===aberto).sort((x,y)=>y.dataHora.localeCompare(x.dataHora));
+  const op=j=>'<option value="'+j.id+'">'+kt_rotuloJM(j).replace(/</g,'&lt;')+'</option>';
+  sel.innerHTML='<option value="">'+(ativos.length?'— jogos ao vivo e em breve ('+ativos.length+') —':'Nenhum jogo ao vivo ou em breve')+'</option>'+ativos.map(op).join('');
+  kt_listarAnteriores();
+  if(atual && KT_MONTADOS.some(j=>j.id===atual)) sel.value=atual;
+}
+function kt_temNumeros(){ return Object.keys(stats).some(k=>['pts','reb','ast','stl','blk','to','foul','twoMiss','threeMiss','ftMiss'].some(c=>+stats[k][c])); }
+const KT_ZERO={pts:0,twoMade:0,twoMiss:0,threeMade:0,threeMiss:0,ftMade:0,ftMiss:0,reb:0,ast:0,stl:0,blk:0,to:0,foul:0,eff:0};
+let KT_STATS_SALVOS={}, KT_INFO={A:[],B:[]}, KT_RASC_PREM=null;
+function kt_e(x){ return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function kt_curtoNome(n){ const w=String(n||'').trim().split(/\s+/).filter(Boolean); return w.length>1? w[0]+' '+w[w.length-1] : (w[0]||''); }
+const KT_RASC_H=8*3600*1000;
+function kt_rascLer(id){ try{ const r=JSON.parse(localStorage.getItem('kt_rasc_'+id)||'null'); return (r&&Date.now()-r.ts<KT_RASC_H&&r.ts>(typeof KT_ZERADO!=='undefined'?KT_ZERADO:0))?r:null; }catch(e){ return null; } }
+let kt_rascT=null;
+let KT_SUJO=false, KT_ENVIANDO=false;
+function kt_rascSalvar(){ if(!KT_JOGO_ID || (typeof KT_LEITURA!=='undefined' && KT_LEITURA)) return; KT_SUJO=true; kt_envioRapido(); clearTimeout(kt_rascT); kt_rascT=setTimeout(()=>{ try{
+  const prem=[...document.querySelectorAll('.ktPremL')].filter(l=>!l.dataset.extra).map(l=>[l.querySelector('.pP').value,l.querySelector('.pJ').value,l.querySelector('.pJ').dataset.manual||'']);
+  localStorage.setItem('kt_rasc_'+KT_JOGO_ID,JSON.stringify({ts:Date.now(),stats:kt_statsDaTela(),prem,dataHora:document.getElementById('ktDataJogo').value}));
+  localStorage.setItem('kt_scout_atual',JSON.stringify({id:KT_JOGO_ID,ts:Date.now()})); }catch(e){} },120); }
+async function kt_restaurar(){ try{ const a=JSON.parse(localStorage.getItem('kt_scout_atual')||'null'); if(!a||Date.now()-a.ts>KT_RASC_H) return;
+  if(!KT_MONTADOS.some(j=>j.id===a.id)) return; const sel=document.getElementById('ktSelJogo'); sel.value=a.id; await kt_abrirMontado(a.id,true); }catch(e){} }
+function kt_dataMudou(){ kt_rascSalvar(); if(KT_JOGO_ID) kt_msg('Data do jogo alterada — vai para a planilha e o Ao vivo em alguns segundos.'); }
+function kt_qMudou(){ kt_rascSalvar(); if(KT_JOGO_ID) kt_msg('Placar por quarto alterado — vai para o Ao vivo em alguns segundos.'); }
+function kt_bolaLetra(l,c){ return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="'+c+'" stroke="#fff" stroke-width="5"/><text x="50" y="68" font-family="Arial Black,Arial" font-weight="900" font-size="52" fill="#fff" text-anchor="middle">'+l+'</text></svg>'); }
+function kt_msg(t){ document.getElementById('ktJMmsg').textContent=t||''; }
+async function kt_abrirMontado(id,restaurando){
+  if(!id) return;
+  if(KT_JOGO_ID && KT_JOGO_ID!==id && KT_SUJO){ await kt_enviarAuto(); }
+  let j=KT_MONTADOS.find(x=>x.id===id); if(!j) return;
+  KT_QLOAD=true; kt_msg('Abrindo o jogo…');
+  const r=await kt_apiSc({acao:'aoVivoJogo',id});
+  let st={};
+  if(r.ok && r.jogo){ j=Object.assign({},j,{meta:r.jogo.meta||j.meta,ginasio:r.jogo.ginasio||j.ginasio,status:r.jogo.status}); st=r.jogo.stats||{}; }
+  KT_OFICIAL=(r.ok&&r.jogo&&r.jogo.oficial)||''; KT_TESTE=!!(r.ok&&r.jogo&&r.jogo.teste); KT_ZERADO=+((r.ok&&r.jogo&&r.jogo.zerado)||0);
+  KT_STATS_SALVOS=st;
+  ['A','B'].forEach(t=>{ const pq=((st.periodos||{})[t])||[]; for(let q=1;q<=5;q++){ const v=pq[q-1]; document.getElementById('ktQ'+t+q).value=(v===undefined||v===null||v==='')?'':v; } });
+  const m=j.meta||{};
+  ['A','B'].forEach(t=>{
+    const tm=m['time'+t]||{}; const atl=(tm.atletas||[]).slice(0,12).slice().sort((x,y)=>{ const nx=parseInt(x.numero,10), ny=parseInt(y.numero,10); const vx=isNaN(nx)?9999:nx, vy=isNaN(ny)?9999:ny; return vx-vy || String(x.nome||'').localeCompare(String(y.nome||''),'pt-BR'); });
+    document.getElementById('title'+t).innerText=kt_nomeTime(Object.assign({avulso:m.avulso},tm));
+    { const im=document.getElementById('ktEsc'+t); im.style.display=''; im.src=m.avulso?(tm.escudo||kt_bolaLetra(t,t==='A'?'#1e5bd8':'#e8590c')):('escudos/'+encodeURIComponent(tm.sigla||'')+'.png'); }
+    const linhas=document.querySelectorAll('#table'+t+' tr'); KT_REGS[t]=[]; KT_INFO[t]=[];
+    for(let i=1;i<=12;i++){ const a=atl[i-1]; const c=linhas[i].querySelectorAll('td'); const k=t+'-'+i;
+      c[0].innerText=a?(a.numero||''):'';
+      const nc=a?kt_curtoNome(a.nome):''; c[1].innerHTML=a?(kt_e(nc)+(a.apelido?'<span class="ktAp">'+kt_e(a.apelido)+'</span>':'')):'';
+      KT_INFO[t][i]=a?{nome:nc,apelido:a.apelido||''}:null;
+      KT_REGS[t][i]=a?a.reg:null;
+      stats[k]=Object.assign({},KT_ZERO,(a&&st[t]&&st[t][a.reg])||{});
+    }
+  });
+  document.getElementById('ktDataJogo').value=String(j.dataHora||'').slice(0,16);
+  const rasc=(typeof KT_LEITURA!=='undefined'&&KT_LEITURA)?null:kt_rascLer(id);
+  if(rasc && rasc.stats){ ['A','B'].forEach(t=>{ for(let i=1;i<=12;i++){ const reg=KT_REGS[t][i]; const v=reg&&rasc.stats[t]&&rasc.stats[t][reg]; if(v) stats[t+'-'+i]=Object.assign({},KT_ZERO,v); } const pq=((rasc.stats.periodos||{})[t])||[]; for(let q=1;q<=5;q++){ const v=pq[q-1]; document.getElementById('ktQ'+t+q).value=(v===undefined||v===null)?'':v; } }); }
+  if(typeof atualizarTodasAsLinhas==='function') atualizarTodasAsLinhas();
+  KT_JOGO_ID=id;
+  if(!(typeof KT_LEITURA!=='undefined'&&KT_LEITURA)) kt_apiSc({acao:'placarDefinir',id}); // placar do OBS passa a mostrar este jogo (Magno, 23/11/2026)
+  try{ localStorage.setItem('kt_scout_atual',JSON.stringify({id,ts:Date.now()})); }catch(e){}
+  kt_msg(rasc?(restaurando?'🔄 Jogo recuperado depois de atualizar a página — os números da tela foram mantidos.':'🔄 Números da tela recuperados deste aparelho.'):((st.A||st.B)?'Jogo aberto com os números salvos na planilha.':''));
+  KT_RASC_PREM=(rasc&&rasc.prem)||kt_premDaPlanilha(st.prem)||null;
+  KT_SUJO=!!rasc;
+  if(KT_LEITURA){ KT_SUJO=false; kt_lerLoop(); } else if(!KT_DONO_TS){ const ed=st.editor; KT_DONO_TS=(ed&&ed.dev===KT_DEV)?(+ed.ts||Date.now()):Date.now(); }
+  kt_listarAnteriores(j);
+  KT_TRAVADO=kt_encerrado(j) && !rasc; KT_SNAP=null; kt_pintarTrava(); kt_ofPintar();
+  KT_QEDIT=false; kt_qCarregar((rasc&&rasc.stats&&rasc.stats.qFech!==undefined)?rasc.stats.qFech:st.qFech);
+  document.querySelectorAll('.ktPremL').forEach(l=>{ if(typeof kt_premOpcoes==='function') kt_premOpcoes(l); });
+  if(KT_RASC_PREM){ const ls=document.getElementById('ktPremLista'); ls.innerHTML=''; KT_RASC_PREM.forEach(([pv,jv,man])=>{ kt_premLinha(+pv||0); const l=ls.lastElementChild; l.querySelector('.pP').value=pv; kt_premOpcoes(l); if(man==='1'){ l.querySelector('.pJ').value=jv; l.querySelector('.pJ').dataset.manual='1'; } else kt_premOpcoes(l); }); KT_RASC_PREM=null; }
+  if(typeof kt_premAuto==='function') kt_premAuto();
+}
+function kt_statsDaTela(){
+  const out={A:{},B:{}};
+  ['A','B'].forEach(t=>{ for(let i=1;i<=12;i++){ const reg=KT_REGS[t][i]; if(!reg) continue; const s=stats[t+'-'+i]||{}; const o={}; Object.keys(KT_ZERO).forEach(c=>o[c]=+s[c]||0); out[t][reg]=o; } });
+  out.editor={dev:KT_DEV,ts:KT_DONO_TS||Date.now()};
+  out.periodos={A:[],B:[]};
+  ['A','B'].forEach(t=>{ for(let q=1;q<=5;q++){ const v=document.getElementById('ktQ'+t+q).value; out.periodos[t].push(v===''?null:Math.max(0,parseInt(v)||0)); } });
+  out.qFech=KT_QF;
+  try{ const nomes=kt_premNomes(); out.prem=[...document.querySelectorAll('.ktPremL')].filter(l=>!l.dataset.extra).map(l=>{ const pv=l.querySelector('.pP').value; const k=l.querySelector('.pJ').value; const mt=/^([AB])-(\d+)$/.exec(k); return [pv,k,l.querySelector('.pJ').dataset.manual||'',nomes[+pv]||'',mt?(KT_REGS[mt[1]][+mt[2]]||''):'']; }); }catch(e){}
+  return out;
+}
+/* envio logo depois do clique (Magno, 23/11/2026): o placar do OBS mostra o ponto em 2 a 5 s; os 8 s continuam como reserva */
+let KT_RAPIDO_T=null; function kt_envioRapido(){ clearTimeout(KT_RAPIDO_T); KT_RAPIDO_T=setTimeout(kt_enviarAuto,700); }
+async function kt_enviarAuto(){
+  if(typeof KT_LEITURA!=='undefined' && KT_LEITURA) return;
+  if(!KT_JOGO_ID || !KT_SUJO || KT_ENVIANDO) return;
+  if(kt_desligado()||KT_ZERANDO) return;   // ⭐ scout desligado (ou zerando o teste): não grava nem transmite
+  KT_ENVIANDO=true; KT_SUJO=false; const id=KT_JOGO_ID;
+  const st=kt_statsDaTela(); const dh='';
+  const r=await kt_apiSc({acao:'salvarStats',id,stats:st});
+  KT_ENVIANDO=false;
+  if(r.ok && KT_SUJO) kt_envioRapido(); // mudou de novo enquanto enviava
+  if(r.ok && id===KT_JOGO_ID){ KT_STATS_SALVOS=st; kt_msg('📡 Enviado ao Ao vivo às '+new Date().toLocaleTimeString('pt-BR')+(r.placar?' · placar '+r.placar[0]+' x '+r.placar[1]:'')); }
+  else if(!r.ok && r.desligado){ KT_SUJO=true; KT_OFICIAL=r.oficial||''; kt_ofPintar(); kt_msg('⚠️ '+r.erro); }
+  else if(!r.ok){ KT_SUJO=true; kt_msg('⚠️ Sem conexão com a planilha — os números estão guardados neste computador e serão enviados quando a conexão voltar.'); }
+}
+setInterval(kt_enviarAuto,8000);
+/* ---------- Segunda tela (só leitura) e dono da marcação ---------- */
+let KT_LEITURA=false, KT_DONO_TS=0;
+const KT_DEV=(()=>{ try{ let d=localStorage.getItem('kt_dev'); if(!d){ d='D'+Math.random().toString(36).slice(2,10); localStorage.setItem('kt_dev',d); } return d; }catch(e){ return 'D0'; } })();
+function kt_pintarModo(){ document.documentElement.classList.toggle('ktLeitura',KT_LEITURA); const b=document.getElementById('ktModo'); b.textContent=KT_LEITURA?'👁️ Segunda tela':'✏️ Marcando'; b.title=KT_LEITURA?'Só leitura. Clique para assumir a marcação neste computador.':'Este computador está marcando. Clique para virar segunda tela (só leitura).'; }
+function kt_aplicarRemoto(st){
+  if(!st) return; ['A','B'].forEach(t=>{ for(let i=1;i<=12;i++){ const reg=KT_REGS[t][i]; if(!reg) continue; stats[t+'-'+i]=Object.assign({},KT_ZERO,(st[t]&&st[t][reg])||{}); }
+    const pq=((st.periodos||{})[t])||[]; for(let q=1;q<=5;q++){ const v=pq[q-1]; const el=document.getElementById('ktQ'+t+q); if(el!==document.activeElement) el.value=(v===undefined||v===null)?'':v; } });
+  if(st.qFech!==undefined) KT_QF=+st.qFech||0;
+  const was=KT_LEITURA; atualizarTodasAsLinhas(); kt_qPintar(); }
+async function kt_buscarRemoto(){ if(!KT_JOGO_ID) return null; const r=await kt_apiSc({acao:'aoVivoJogo',id:KT_JOGO_ID}); return (r.ok&&r.jogo)?r.jogo:null; }
+async function kt_trocarModoTela(){
+  if(!KT_LEITURA){ // virar segunda tela
+    if(KT_SUJO) await kt_enviarAuto();
+    KT_LEITURA=true; try{ localStorage.setItem('kt_leitura','1'); }catch(e){} kt_pintarModo(); kt_msg('👁️ Este computador agora só acompanha. Para voltar a marcar, clique em "Segunda tela".'); kt_lerLoop();
+  } else { // assumir a marcação
+    kt_msg('Buscando a versão mais nova do jogo…');
+    const j=await kt_buscarRemoto(); if(j){ KT_LEITURA=false; kt_aplicarRemoto(j.stats||{}); if(j.dataHora) document.getElementById('ktDataJogo').value=String(j.dataHora).slice(0,16); }
+    KT_LEITURA=false; try{ localStorage.removeItem('kt_leitura'); }catch(e){} KT_DONO_TS=Date.now(); kt_pintarModo();
+    KT_SUJO=true; await kt_enviarAuto(); kt_msg('✏️ Este computador assumiu a marcação do jogo.');
+  } }
+let kt_lerT=null;
+async function kt_lerLoop(){ clearTimeout(kt_lerT); if(!KT_LEITURA) return;
+  if(!document.hidden && KT_JOGO_ID){ const j=await kt_buscarRemoto(); if(j && KT_LEITURA){ kt_aplicarRemoto(j.stats||{}); if(j.dataHora) document.getElementById('ktDataJogo').value=String(j.dataHora).slice(0,16); kt_msg('👁️ Atualizado às '+new Date().toLocaleTimeString('pt-BR')); } }
+  kt_lerT=setTimeout(kt_lerLoop,5000); }
+// quem marca confere a cada 10 s se outro computador assumiu
+setInterval(async()=>{ if(KT_LEITURA||!KT_JOGO_ID||!KT_DONO_TS) return; const j=await kt_buscarRemoto(); const ed=j&&j.stats&&j.stats.editor;
+  if(ed && ed.dev!==KT_DEV && +ed.ts>KT_DONO_TS){ KT_LEITURA=true; try{ localStorage.setItem('kt_leitura','1'); }catch(e){} kt_pintarModo(); kt_msg('👁️ Outro computador assumiu a marcação. Esta tela virou segunda tela (só leitura).'); kt_lerLoop(); } },10000);
+['addMade','addMiss','removeMade','removeMiss','addOther'].forEach(n=>{ const f=window[n]; if(typeof f==='function') window[n]=function(){ if(KT_LEITURA||KT_TRAVADO) return; if(kt_desligado()){ kt_ofAviso(); return; } return f.apply(this,arguments); }; });
+try{ if(localStorage.getItem('kt_leitura')==='1'){ KT_LEITURA=true; } }catch(e){}
+kt_pintarModo();
+async function kt_salvarAndamento(){
+  if(!KT_JOGO_ID) return alert('Escolha primeiro o jogo montado.');
+  if(kt_desligado()) return kt_ofAviso(true);
+  kt_msg('Salvando na planilha…');
+  const st=kt_statsDaTela();
+  const dh=''; KT_SUJO=false;
+  const r=await kt_apiSc({acao:'salvarStats',id:KT_JOGO_ID,stats:st});
+  if(!r.ok) KT_SUJO=true;
+  if(r.ok){ KT_STATS_SALVOS=st; const jm=KT_MONTADOS.find(x=>x.id===KT_JOGO_ID); if(jm&&dh&&jm.dataHora!==dh){ jm.dataHora=dh; const o=document.querySelector('#ktSelJogo option[value="'+KT_JOGO_ID+'"]'); if(o) o.textContent=kt_rotuloJM(jm); } kt_msg('✅ Jogo salvo na planilha às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(r.placar?' · placar '+r.placar[0]+' x '+r.placar[1]:'')+'.'); }
+  else { kt_msg(''); alert('Não foi possível salvar: '+(r.erro||'tente de novo')); }
+}
+
+/* ---------- Placar por quarto automático ----------
+   Quarto em andamento = placar total do time − soma dos quartos já fechados.
+   O botão "Fim do Xº quarto" trava aquele quarto; "Editar quartos" libera para corrigir à mão. */
+var KT_QF=0, KT_QEDIT=false, KT_QLOAD=false;
+const kt_qNome=q=>q===5?'OT (prorrogação)':q+'º quarto';
+function kt_qTotal(t){ let p=0; for(let i=1;i<=12;i++){ if(!KT_REGS[t]||!KT_REGS[t][i]) continue; p+=(+((stats[t+'-'+i]||{}).pts)||0); } return p; }
+function kt_qVal(t,q){ return parseInt(document.getElementById('ktQ'+t+q).value)||0; }
+function kt_qCarregar(qf){
+  if(qf===undefined||qf===null){ // jogo de antes deste recurso: se já tem quarto digitado, fica tudo como está
+    let tem=false; ['A','B'].forEach(t=>{ for(let q=1;q<=5;q++) if(document.getElementById('ktQ'+t+q).value!=='') tem=true; });
+    KT_QF=tem?5:0;
+  } else KT_QF=Math.max(0,Math.min(5,+qf||0));
+  KT_QLOAD=false; kt_qAuto(); kt_qPintar(); }
+function kt_qAuto(){
+  if(!KT_JOGO_ID || KT_QLOAD || KT_LEITURA || KT_TRAVADO || KT_QEDIT || KT_QF>=5) return;
+  let mudou=false;
+  ['A','B'].forEach(t=>{ let fech=0; for(let q=1;q<=KT_QF;q++) fech+=kt_qVal(t,q);
+    let cur=String(Math.max(0,kt_qTotal(t)-fech)); if(KT_QF===4 && cur==='0') cur=''; // OT só aparece se houver pontos na prorrogação
+    for(let q=KT_QF+1;q<=5;q++){ const el=document.getElementById('ktQ'+t+q); const v=(q===KT_QF+1)?cur:''; if(el.value!==v){ el.value=v; mudou=true; } } });
+  if(mudou) kt_rascSalvar(); }
+function kt_qPintar(){
+  document.querySelectorAll('.ktQ').forEach(box=>{ const inp=box.querySelector('input[id^="ktQ"]'); if(!inp) return; const t=inp.id.charAt(3);
+    if(!box.dataset.qok){ box.dataset.qok='1';
+      box.insertAdjacentHTML('beforeend','<div class="ktQedL"><b class="ktQedTx">editar</b><button type="button" class="ktQed" onclick="kt_qEditar(!KT_QEDIT)"></button></div>');
+      for(let q=1;q<=5;q++) box.insertAdjacentHTML('beforeend','<div class="ktQf"><small>fim</small><button type="button" class="ktQck" data-q="'+q+'" onclick="kt_qClique('+q+')"></button></div>'); }
+    box.querySelectorAll('.ktQck').forEach(b=>{ const q=+b.dataset.q, fech=q<=KT_QF, prox=!KT_QEDIT&&q===KT_QF+1, reab=KT_QEDIT&&q===KT_QF&&q>0;
+      b.className='ktQck'+(fech?' on':'')+(prox?' prox':'')+(reab?' reab':''); b.textContent=fech?'✓':'';
+      b.disabled=!(prox||reab);
+      b.title=fech?(reab?'Clique para reabrir: '+kt_qNome(q):kt_qNome(q)+' fechado e travado'):(prox?'Clique no fim do(a) '+kt_qNome(q)+' para travar o placar':'');
+    });
+    const ed=box.querySelector('.ktQed'); ed.textContent=KT_QEDIT?'🔒':'✏️'; ed.classList.toggle('on',KT_QEDIT); ed.title=KT_QEDIT?'Travar os quartos de novo':'Editar os quartos à mão';
+    box.querySelector('.ktQedTx').textContent=KT_QEDIT?'travar':'editar';
+    for(let q=1;q<=5;q++){ const el=document.getElementById('ktQ'+t+q); el.readOnly=!KT_QEDIT; el.classList.toggle('ktQcur',!KT_QEDIT&&q===KT_QF+1); }
+  });
+}
+function kt_qClique(q){ if(KT_QEDIT){ if(q===KT_QF) kt_qReabrir(); } else if(q===KT_QF+1) kt_qFechar(q); }
+function kt_qFechar(q){
+  if(q!==KT_QF+1||KT_QEDIT) return; kt_qAuto();
+  const a=kt_qVal('A',q), b=kt_qVal('B',q);
+  if(!confirm(`Encerrar ${q===5?'a prorrogação (OT)':'o '+q+'º quarto'}?\n\nPlacar ${q===5?'da prorrogação':'do quarto'}: ${document.getElementById('titleA').innerText} ${a} x ${b} ${document.getElementById('titleB').innerText}\n\nDepois de encerrado, ele fica travado (só muda pelo ✏️ editar).`)) return;
+  KT_QF=q; kt_rascSalvar(); kt_qAuto(); kt_qPintar();
+  kt_msg(q<4?`✅ ${q}º quarto travado (${a} x ${b}). Agora os pontos vão para o ${q+1}º quarto.`:(q===4?`✅ 4º quarto travado (${a} x ${b}). Se houver prorrogação, os pontos vão para o OT.`:`✅ Prorrogação travada (${a} x ${b}).`)); }
+function kt_qEditar(on){
+  if(on && !confirm('Liberar as caixinhas dos quartos para corrigir à mão?\n\nEnquanto estiver editando, o quarto em andamento não se calcula sozinho.')) return;
+  KT_QEDIT=!!on; kt_qPintar();
+  if(!on){ kt_rascSalvar(); kt_qAuto(); kt_qPintar(); kt_msg('🔒 Quartos travados de novo — o quarto em andamento volta a se calcular sozinho.'); }
+  else kt_msg('✏️ Editando os quartos: corrija as caixinhas (ou desmarque o último "fim" para reabrir) e clique no 🔒 para travar.'); }
+function kt_qReabrir(){ if(KT_QF<1) return; if(!confirm(`Reabrir: ${kt_qNome(KT_QF)}? Volta a somar os pontos marcados.`)) return; KT_QF--; kt_rascSalvar(); kt_qAuto(); kt_qPintar(); kt_msg('↩️ Quarto reaberto.'); }
+(function(){ const f=window.atualizarTotaisEquipe; if(typeof f==='function') window.atualizarTotaisEquipe=function(){ const r=f.apply(this,arguments); try{ kt_qAuto(); }catch(e){} return r; }; })();
+
+/* ---------- Finalizar jogo (Ao vivo para e mostra JOGO FINALIZADO) e Reabrir ---------- */
+async function kt_finalizar(bt){
+  if(!KT_JOGO_ID) return alert('Escolha primeiro o jogo montado.');
+  if(kt_desligado()) return kt_ofAviso(true);
+  const nA=document.getElementById('titleA').innerText, nB=document.getElementById('titleB').innerText;
+  if(!confirm(`Finalizar o jogo?\n\n${nA} ${kt_qTotal('A')} x ${kt_qTotal('B')} ${nB}\n\nO Ao vivo para de atualizar e o jogo passa a aparecer como JOGO FINALIZADO. O jogo vai para "Jogos anteriores" e fica travado (dá para corrigir e reabrir pelo Editar).`)) return;
+  kt_qAuto(); KT_QF=5; KT_QEDIT=false; const st=kt_statsDaTela();
+  bt.disabled=true; kt_msg('Finalizando o jogo…');
+  const r=await kt_apiSc({acao:'salvarStats',id:KT_JOGO_ID,stats:st,status:'FINAL'}); bt.disabled=false;
+  if(!r.ok){ kt_qPintar(); return alert('Não foi possível finalizar: '+(r.erro||'tente de novo')); }
+  KT_SUJO=false; KT_STATS_SALVOS=st; try{ localStorage.removeItem('kt_rasc_'+KT_JOGO_ID); localStorage.removeItem('kt_scout_atual'); }catch(e){}
+  const j=KT_MONTADOS.find(x=>x.id===KT_JOGO_ID); if(j){ j.status='FINAL'; kt_listarAnteriores(j); } kt_ofPintar();   // ⭐ agora pode desligar
+  KT_TRAVADO=true; KT_SNAP=null; kt_pintarTrava(); kt_qPintar();
+  const o=document.querySelector('#ktSelJogo option[value="'+KT_JOGO_ID+'"]'); if(o&&j) o.textContent=kt_rotuloJM(j);
+  kt_msg('✅ Jogo finalizado'+(r.placar?' · placar final '+r.placar[0]+' x '+r.placar[1]:'')+'. O Ao vivo já mostra JOGO FINALIZADO.');
+}
+async function kt_reabrirJogo(id){
+  const j=KT_MONTADOS.find(x=>x.id===id); if(!j) return;
+  if(!confirm('Reabrir este jogo?\n\nEle deixa de ser JOGO FINALIZADO e volta para a lista "Jogo montado" (se ainda estiver no horário do jogo, o Ao vivo volta a atualizar).')) return;
+  const st=(KT_ANT&&KT_ANT.id===id&&KT_ANT.stats)||(id===KT_JOGO_ID?kt_statsDaTela():null);
+  const r=await kt_apiSc(Object.assign({acao:'salvarStats',id,status:'ABERTO'},st?{stats:st}:{}));
+  if(!r.ok) return alert('Não foi possível reabrir: '+(r.erro||'tente de novo'));
+  j.status='ABERTO'; KT_ANT=null; KT_ANT_EDIT=false; if(typeof kt_desenharAnterior==='function') kt_desenharAnterior();
+  if(id===KT_JOGO_ID){ KT_TRAVADO=kt_encerrado(j); kt_pintarTrava(); kt_qPintar(); }
+  await kt_listarMontados(); kt_msg('↩️ Jogo reaberto.');
+}
+/* ---------- Jogos anteriores da mesma categoria ---------- */
+let KT_ANT=null, KT_ANT_EDIT=false;
+var KT_ANT_REF=null, KT_TRAVADO=false, KT_SNAP=null;
+function kt_encerrado(j){ if(j.status==='FINAL') return true; const d=new Date(j.dataHora); return !isNaN(d) && Date.now()>d.getTime()+3*3600e3; }
+function kt_pintarTrava(){ document.documentElement.classList.toggle('ktJogoTravado',KT_TRAVADO); const f=document.getElementById('ktFaixaTrava'); if(!f) return;
+  f.className=KT_TRAVADO?'on':(KT_SNAP?'ed':'');
+  f.innerHTML=KT_TRAVADO?'🔒 JOGO ENCERRADO — travado para não mudar sem querer <button type="button" onclick="kt_destravar()">✏️ Editar</button>':(KT_SNAP?'✏️ EDITANDO JOGO ENCERRADO — as mudanças vão para a planilha <button type="button" style="background:#7f8c8d" onclick="kt_desfazer()">↩️ Desfazer alterações</button><button type="button" onclick="KT_TRAVADO=true;kt_pintarTrava()">🔒 Travar de novo</button>':''); }
+function kt_destravar(){ if(!confirm('Você vai alterar um jogo encerrado. Continuar?')) return; KT_SNAP=kt_statsDaTela(); KT_TRAVADO=false; kt_pintarTrava(); kt_qPintar(); }
+function kt_desfazer(){ if(!KT_SNAP) return; if(!confirm('Voltar todos os números ao que eram antes de você mexer?')) return; kt_aplicarRemoto(KT_SNAP); KT_SUJO=true; kt_rascSalvar(); kt_msg('↩️ Números voltaram ao que eram antes da edição.'); }
+function kt_listarAnteriores(atual){
+  if(atual) KT_ANT_REF=atual; const ref=KT_ANT_REF||{};
+  const sc=document.getElementById('ktSelAntCat'), sel=document.getElementById('ktSelAnt');
+  const enc=KT_MONTADOS.filter(j=>kt_encerrado(j) && (j.id!==KT_JOGO_ID || j.status==='FINAL')); // o jogo aberto entra quando já foi finalizado
+  const cats=[...new Set(enc.map(j=>j.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  const antes=sc.value;
+  sc.innerHTML=cats.length?cats.map(c=>'<option value="'+c.replace(/"/g,'&quot;')+'">'+c.replace(/</g,'&lt;')+'</option>').join(''):'<option value="">Categoria</option>';
+  if(atual && cats.includes(atual.categoria)) sc.value=atual.categoria; else if(cats.includes(antes)) sc.value=antes;
+  const cat=sc.value;
+  const js=enc.filter(j=>j.categoria===cat).sort((x,y)=>String(y.dataHora).localeCompare(String(x.dataHora)));
+  sel.innerHTML='<option value="">'+(js.length?'— jogos encerrados do '+cat+' ('+js.length+') —':'Nenhum jogo encerrado'+(cat?' do '+cat:''))+'</option>'+js.map(j=>'<option value="'+j.id+'">'+kt_rotuloJM(j).replace(/</g,'&lt;')+'</option>').join('');
+  document.getElementById('ktAnterior').innerHTML=''; KT_ANT=null;
+}
+const KT_CAMPOS=[['twoMade','2P certos'],['twoMiss','2P erros'],['threeMade','3P certos'],['threeMiss','3P erros'],['ftMade','LL certos'],['ftMiss','LL erros'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['to','TO'],['foul','F']];
+function kt_calc(s){ s.pts=2*(+s.twoMade||0)+3*(+s.threeMade||0)+(+s.ftMade||0); s.eff=s.pts+(+s.reb||0)+(+s.ast||0)+(+s.blk||0)+(+s.stl||0)-((+s.twoMiss||0)+(+s.threeMiss||0)+(+s.ftMiss||0)+(+s.to||0)); return s; }
+function kt_pctF(m,e){ const t=m+e; return m+'/'+t+' ('+(t?Math.round(m*100/t):0)+'%)'; }
+function kt_desenharAnterior(){
+  const box=document.getElementById('ktAnterior'); if(!KT_ANT){ box.innerHTML=''; return; }
+  const j=KT_ANT, m=j.meta||{}, st=j.stats||{};
+  const d=String(j.dataHora||''); const data=d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+(d.length>11?' às '+d.slice(11,16):'');
+  const tab=t=>{ const tm=m['time'+t]||{}; const atl=tm.atletas||[]; const S=st[t]||(st[t]={});
+    let tot=Object.assign({},KT_ZERO);
+    const linhas=atl.map(a=>{ const s=kt_calc(Object.assign({},KT_ZERO,S[a.reg]||{})); Object.keys(KT_ZERO).forEach(c=>tot[c]+=+s[c]||0);
+      const cel=(c)=>KT_ANT_EDIT?'<input data-t="'+t+'" data-r="'+a.reg+'" data-c="'+c+'" value="'+(+s[c]||0)+'" inputmode="numeric">':'';
+      if(KT_ANT_EDIT) return '<tr><td>'+(a.numero||'')+'</td><td class="l">'+kt_e(kt_curtoNome(a.nome))+(a.apelido?'<span class="ktAp">'+kt_e(a.apelido)+'</span>':'')+'</td>'+KT_CAMPOS.map(x=>'<td>'+cel(x[0])+'</td>').join('')+'<td><b>'+s.pts+'</b></td><td><b>'+s.eff+'</b></td></tr>';
+      return '<tr><td>'+(a.numero||'')+'</td><td class="l">'+kt_e(kt_curtoNome(a.nome))+(a.apelido?'<span class="ktAp">'+kt_e(a.apelido)+'</span>':'')+'</td><td><b>'+s.pts+'</b></td><td>'+kt_pctF(s.twoMade,s.twoMiss)+'</td><td>'+kt_pctF(s.threeMade,s.threeMiss)+'</td><td>'+kt_pctF(s.ftMade,s.ftMiss)+'</td><td>'+s.reb+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.foul+'</td><td><b>'+s.eff+'</b></td></tr>'; }).join('');
+    const cab=KT_ANT_EDIT?'<tr><th>#</th><th>Nome</th>'+KT_CAMPOS.map(x=>'<th>'+x[1]+'</th>').join('')+'<th>PTS</th><th>EFF</th></tr>':'<tr><th>#</th><th>Nome</th><th>PTS</th><th>2PT</th><th>3PT</th><th>LL</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>F</th><th>EFF</th></tr>';
+    const totL=KT_ANT_EDIT?'':'<tr class="tot"><td colspan="2">TOTAL</td><td>'+tot.pts+'</td><td>'+kt_pctF(tot.twoMade,tot.twoMiss)+'</td><td>'+kt_pctF(tot.threeMade,tot.threeMiss)+'</td><td>'+kt_pctF(tot.ftMade,tot.ftMiss)+'</td><td>'+tot.reb+'</td><td>'+tot.ast+'</td><td>'+tot.stl+'</td><td>'+tot.blk+'</td><td>'+tot.to+'</td><td>'+tot.foul+'</td><td>'+tot.eff+'</td></tr>';
+    return '<div class="ktAntBox"><h3>'+kt_nomeTime(Object.assign({avulso:m.avulso},tm)).replace(/</g,'&lt;')+' · '+tot.pts+'</h3><table>'+cab+linhas+totL+'</table></div>'; };
+  box.innerHTML='<div class="ktAntCab">📚 Jogo anterior'+(KT_ANT_EDIT?' — editando':'')+'<small>'+data+' · '+kt_rotuloJM(j).replace(/^[^·]*· /,'').replace(/</g,'&lt;')+'</small></div><div class="ktAntGrid">'+tab('A')+tab('B')+'</div>'+
+    (KT_ANT_EDIT?'<div class="ktAntBt"><button type="button" onclick="kt_salvarAnterior()">💾 Salvar alterações do jogo anterior</button> <button type="button" style="background:#7f8c8d" onclick="kt_verAnterior(KT_ANT.id)">↩️ Desfazer alterações</button>'+' <button type="button" style="background:#c0392b" onclick="kt_excluirAnterior(this)">Excluir jogo anterior</button>'+((KT_MONTADOS.find(x=>x.id===KT_ANT.id)||{}).status==='FINAL'?' <button type="button" style="background:#8e44ad" onclick="kt_reabrirJogo(KT_ANT.id)">Reabrir jogo</button>':'')+'</div>':'<div class="ktAntBt"><button type="button" onclick="kt_exportarJogo(KT_ANT.id,\'pdf\')">📄 Baixar PDF do jogo</button> <button type="button" onclick="kt_exportarJogo(KT_ANT.id,\'img\')">🖼️ Baixar imagem para WhatsApp</button></div>');
+  if(KT_ANT_EDIT) box.querySelectorAll('input').forEach(i=>i.oninput=()=>{ const S=KT_ANT.stats[i.dataset.t]; S[i.dataset.r]=Object.assign({},KT_ZERO,S[i.dataset.r]||{}); S[i.dataset.r][i.dataset.c]=Math.max(0,parseInt(i.value)||0); const tr=i.closest('tr'); const s=kt_calc(S[i.dataset.r]); const b=tr.querySelectorAll('td b'); b[0].textContent=s.pts; b[1].textContent=s.eff; });
+}
+async function kt_verAnterior(id){
+  KT_ANT_EDIT=false; if(!id){ KT_ANT=null; kt_desenharAnterior(); return; }
+  const base=KT_MONTADOS.find(x=>x.id===id);
+  const r=await kt_apiSc({acao:'aoVivoJogo',id});
+  KT_ANT=Object.assign({},base,r.ok&&r.jogo?{meta:r.jogo.meta||base.meta,stats:r.jogo.stats||{},apelidos:r.apelidos||{}}:{stats:{}});
+  kt_desenharAnterior(); document.getElementById('ktAnterior').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function kt_editarAnterior(){
+  if(!KT_ANT){ const v=document.getElementById('ktSelAnt').value; if(!v) return alert('Escolha um jogo anterior na lista.'); }
+  if(!confirm('Você vai alterar um jogo encerrado. Continuar?')) return;
+  KT_ANT_EDIT=true; kt_desenharAnterior(); document.getElementById('ktAnterior').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function kt_excluirAnterior(bt){
+  const id=(KT_ANT&&KT_ANT.id)||document.getElementById('ktSelAnt').value; if(!id) return alert('Escolha na lista o jogo anterior que quer excluir.');
+  const j=KT_MONTADOS.find(x=>x.id===id); if(!j) return;
+  if(!confirm('Excluir o jogo '+kt_rotuloJM(j)+'?\n\nO jogo e as estatísticas dele saem da planilha e do Ao vivo. Não dá para desfazer.')) return;
+  if(!confirm('Tem certeza? Confirme de novo para excluir.')) return;
+  bt.disabled=true; const r=await kt_apiSc({acao:'excluirJogo',id}); bt.disabled=false;
+  if(!r.ok) return alert('Não foi possível excluir: '+(r.erro||'tente de novo'));
+  KT_MONTADOS=KT_MONTADOS.filter(x=>x.id!==id); KT_ANT=null; KT_ANT_EDIT=false; kt_desenharAnterior();
+  const atual=KT_MONTADOS.find(x=>x.id===KT_JOGO_ID); kt_listarAnteriores(atual||undefined);
+  const sel=document.getElementById('ktSelJogo'); [...sel.options].forEach(o=>{ if(o.value===id) o.remove(); });
+  kt_msg('🗑️ Jogo excluído.');
+}
+async function kt_salvarAnterior(){
+  if(!KT_ANT) return;
+  const st=KT_ANT.stats||{}; ['A','B'].forEach(t=>{ Object.keys(st[t]||{}).forEach(reg=>kt_calc(st[t][reg])); });
+  const r=await kt_apiSc({acao:'salvarStats',id:KT_ANT.id,stats:st});
+  if(r.ok){ KT_ANT_EDIT=false; kt_desenharAnterior(); kt_msg('✅ Jogo anterior corrigido e salvo na planilha'+(r.placar?' · placar '+r.placar[0]+' x '+r.placar[1]:'')+'.'); }
+  else alert('Não foi possível salvar: '+(r.erro||'tente de novo'));
+}
+kt_listarMontados().then(()=>kt_restaurar());
+/* ---------- Prêmios do jogo ---------- */
+function kt_premDaPlanilha(pr){ if(!Array.isArray(pr)||!pr.length) return null;
+  return pr.map(x=>{ let pv=String(x[0]); if(+pv>=6 && x[3]){ const ex=kt_premExtras(); if(!ex.includes(x[3])){ ex.push(x[3]); try{ localStorage.setItem('klaustv_premios_v1',JSON.stringify(ex)); }catch(e){} } pv=String(6+kt_premExtras().indexOf(x[3])); } return [pv,x[1]||'',x[2]||'']; }); }
+const KT_PREM_BASE=['MVP do jogo','Cestinha do jogo','Líder de rebote do jogo','Defensor do jogo','Destaque do Time A','Destaque do Time B'];
+function kt_premExtras(){ try{ return JSON.parse(localStorage.getItem('klaustv_premios_v1')||'[]'); }catch(e){ return []; } }
+function kt_premNomes(){ const ta=document.getElementById('titleA').innerText.trim()||'Time A', tb=document.getElementById('titleB').innerText.trim()||'Time B';
+  return KT_PREM_BASE.map(p=>p.replace('Time A',ta).replace('Time B',tb)).concat(kt_premExtras()); }
+function kt_jogadores(){ const out=[]; ['A','B'].forEach(t=>{ const tn=document.getElementById('title'+t).innerText.trim()||('Time '+t);
+  const ls=document.querySelectorAll('#table'+t+' tr'); for(let i=1;i<=12;i++){ const c=ls[i].querySelectorAll('td'); const inf=(KT_INFO[t]||[])[i]; const nome=inf?(inf.nome+(inf.apelido?' ('+inf.apelido+')':'')):c[1].innerText.trim(); if(!nome||/^Jogador \d+$/.test(nome)&&!kt_tem(t+'-'+i)) continue;
+    out.push({k:t+'-'+i,t,tn,num:c[0].innerText.trim(),nome,s:stats[t+'-'+i]}); } }); return out; }
+function kt_tem(k){ const s=stats[k]||{}; return ['pts','reb','ast','stl','blk','to','foul','twoMiss','threeMiss','ftMiss'].some(c=>+s[c]); }
+const KT_V=(p,c)=>+p.s[c]||0;
+const KT_DEF=p=>KT_V(p,'reb')+KT_V(p,'stl')+KT_V(p,'blk');
+const KT_CRIT={
+  0:[p=>KT_V(p,'eff'),p=>KT_V(p,'pts'),p=>KT_V(p,'reb'),KT_DEF],
+  1:[p=>KT_V(p,'pts')],
+  2:[p=>KT_V(p,'reb'),KT_DEF,p=>KT_V(p,'eff'),p=>KT_V(p,'pts')],
+  3:[KT_DEF]}; // Defensor: regra própria em KTPremios.defensores (sumula.js)
+function kt_ordenaCrit(js,cr){ return js.filter(p=>cr[0](p)>0).sort((a,b)=>{ for(const f of cr){ const d=f(b)-f(a); if(d) return d; } return 0; }); }
+function kt_cestinhas(){ const js=kt_ordenaCrit(kt_jogadores(),KT_CRIT[1]); if(!js.length) return []; const m=KT_V(js[0],'pts');
+  return js.filter(p=>KT_V(p,'pts')===m).sort((a,b)=>KT_V(b,'eff')-KT_V(a,'eff')).map(p=>p.k); }
+function kt_sugestao(i,extra){ if(i===1) return kt_cestinhas()[+extra||0]||''; if(i===3){ const d=window.KTPremios?KTPremios.defensores(kt_jogadores(),KT_V):[]; return d.length?d[0].k:''; } const cr=KT_CRIT[i]; if(!cr) return ''; const js=kt_ordenaCrit(kt_jogadores(),cr); return js.length?js[0].k:''; }
+function kt_premOpcoes(l){ const sp=l.querySelector('.pP'), sj=l.querySelector('.pJ'); const vp=sp.value, vj=sj.value;
+  const nomes=kt_premNomes(); sp.innerHTML=nomes.map((n,i)=>'<option value="'+i+'">'+n.replace(/</g,'&lt;')+'</option>').join('')+'<option value="novo">Novo prêmio…</option>';
+  sp.value=(vp!==''&&+vp<nomes.length)?vp:(l.dataset.ini||'0');
+  sj.innerHTML='<option value="">— escolha o jogador —</option>'+kt_jogadores().map(p=>'<option value="'+p.k+'">'+(p.num?'#'+p.num+' ':'')+p.nome.replace(/</g,'&lt;')+' · '+p.tn.replace(/</g,'&lt;')+'</option>').join('');
+  if(sj.dataset.manual==='1') sj.value=vj; else { const sug=+sp.value<4?kt_sugestao(+sp.value,l.dataset.extra):''; sj.value=sug||vj||''; } }
+function kt_premLinha(ini){ const l=document.createElement('div'); l.className='ktPremL'; if(ini!==undefined) l.dataset.ini=String(ini);
+  l.innerHTML='<select class="pP"></select><select class="pJ"></select><button type="button" class="ktLixo" title="Tirar este prêmio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>';
+  const sp=l.querySelector('.pP'), sj=l.querySelector('.pJ');
+  sp.onchange=()=>{ if(sp.value==='novo'){ const n=(prompt('Nome do novo prêmio:')||'').trim(); if(n){ const ex=kt_premExtras(); if(!ex.includes(n)){ ex.push(n); try{ localStorage.setItem('klaustv_premios_v1',JSON.stringify(ex)); }catch(e){} } l.dataset.ini=String(kt_premNomes().indexOf(n)); sp.value=''; } else sp.value=l.dataset.ini||'0'; }
+    sj.dataset.manual=''; document.querySelectorAll('.ktPremL').forEach(kt_premOpcoes); kt_rascSalvar(); };
+  sj.onchange=()=>{ sj.dataset.manual='1'; kt_rascSalvar(); };
+  sj.onmousedown=sj.onfocus=()=>kt_premOpcoes(l);
+  l.querySelector('button').onclick=()=>{ l.remove(); kt_rascSalvar(); };
+  document.getElementById('ktPremLista').appendChild(l); kt_premOpcoes(l); }
+[0,1,2,3,4,5].forEach(i=>kt_premLinha(i));
+let kt_premT=null;
+function kt_premAuto(){ clearTimeout(kt_premT); kt_premT=setTimeout(()=>{
+  const ls=document.getElementById('ktPremLista'); const rows=[...ls.querySelectorAll('.ktPremL')];
+  const main=rows.find(l=>l.querySelector('.pP').value==='1'&&!l.dataset.extra);
+  const extras=rows.filter(l=>l.dataset.extra);
+  const n=(main && main.querySelector('.pJ').dataset.manual!=='1')?Math.max(0,kt_cestinhas().length-1):0;
+  extras.slice(n).forEach(l=>l.remove());
+  for(let k=extras.length;k<n;k++){ kt_premLinha(1); const l=ls.lastElementChild; l.dataset.extra=String(k+1); const ant=ls.querySelector('.ktPremL[data-extra="'+k+'"]')||main; ant.after(l); }
+  ls.querySelectorAll('.ktPremL').forEach(l=>{ const v=l.querySelector('.pP').value; if(['0','1','2','3'].includes(v) && l.querySelector('.pJ').dataset.manual!=='1') kt_premOpcoes(l); });
+  kt_premDuplos();
+ },150); }
+// Duplo, triplo, quádruplo e quíntuplo-duplo: automáticos, logo depois do Cestinha (não são salvos; o PDF recalcula)
+function kt_premDuplos(){ const ls=document.getElementById('ktPremLista'); if(!ls||!window.KTPremios) return;
+  ls.querySelectorAll('.ktPremD').forEach(l=>l.remove());
+  const es=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows=[...ls.querySelectorAll('.ktPremL')]; let ant=null; rows.forEach(l=>{ if(l.querySelector('.pP').value==='1') ant=l; });
+  KTPremios.duplos(kt_jogadores(),KT_V).forEach(d=>{ const l=document.createElement('div'); l.className='ktPremD';
+    l.innerHTML='<span>'+es(d.nome)+'</span><span>'+(d.p.num?'#'+es(d.p.num)+' ':'')+es(d.p.nome)+' · '+es(d.p.tn)+'<br><small style="font-weight:400">'+es(d.txt)+'</small></span><small title="Calculado automaticamente">auto</small>';
+    if(ant){ ant.after(l); ant=l; } else ls.appendChild(l); }); }
+if(typeof atualizarTotaisEquipe==='function'){ const _atz=atualizarTotaisEquipe; atualizarTotaisEquipe=function(){ const r=_atz.apply(this,arguments); try{ const t=arguments[0]; let p=0; for(let i=1;i<=12;i++) p+=(+((stats[t+'-'+i]||{}).pts)||0); document.getElementById('score'+t).innerText=p; }catch(e){} kt_premAuto(); kt_rascSalvar(); return r; }; }
+/* ---------- PDF e imagem ---------- */
+function kt_carregarLib(src){ return new Promise((ok,erro)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=erro; document.head.appendChild(e); }); }
+function kt_esc2(x){ return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// PDF/imagem de qualquer jogo (gerador único em sumula.js, o mesmo das Estatísticas ao vivo)
+function kt_optsSumula(j,apelidos){ const m=j.meta||{}; return {nomeTime:t=>kt_nomeTime(Object.assign({avulso:m.avulso},m['time'+t]||{})), apelidos:apelidos||{}}; }
+async function kt_exportarJogo(id,tipo){ // jogo anterior: usa os dados salvos na planilha
+  if(!id) return; let j=(KT_ANT&&KT_ANT.id===id)?KT_ANT:null;
+  if(!j){ const base=KT_MONTADOS.find(x=>x.id===id)||{}; const r=await kt_apiSc({acao:'aoVivoJogo',id}); if(!r.ok||!r.jogo) return alert('Não foi possível abrir o jogo agora.'); j=Object.assign({},base,{meta:r.jogo.meta||base.meta,stats:r.jogo.stats||{},apelidos:r.apelidos||{}}); }
+  kt_msg('Gerando '+(tipo==='pdf'?'o PDF':'a imagem')+'…');
+  if(await KTSumula.exportar(tipo,j,kt_optsSumula(j,j.apelidos))) kt_msg((tipo==='pdf'?'📄 PDF':'🖼️ Imagem')+' do jogo anterior gerado.');
+}
+async function kt_exportar(tipo){ // jogo aberto na tela
+  if(!KT_JOGO_ID) return alert('Escolha primeiro o jogo montado.');
+  const j=Object.assign({},KT_MONTADOS.find(x=>x.id===KT_JOGO_ID)||{}); j.stats=kt_statsDaTela(); const dh=document.getElementById('ktDataJogo').value; if(dh) j.dataHora=dh;
+  const ap={}; ['A','B'].forEach(t=>{ for(let i=1;i<=12;i++){ const r=KT_REGS[t][i], inf=(KT_INFO[t]||[])[i]; if(r&&inf&&inf.apelido) ap[r]=inf.apelido; } });
+  await KTSumula.exportar(tipo,j,kt_optsSumula(j,ap));
+}
+</script><!--/ktJMjs-->
+
+<footer class="ktFooter">
+  <div class="lema">🏀 No basquete, <span>tudo pode acontecer!</span></div>
+  <div class="wrap">
+    <div>
+      <div class="marca"><img src="favicon-180.png" alt="Klaus Chagas"><div><b>Klaus <span>TV</span></b><small>Basket RJ Stats PRO 4.0</small></div></div>
+      <p class="sobre">Basquete do Rio de Janeiro com narração de Klaus Chagas. Desde 2007 registrando a base carioca.</p>
+      <div class="redes">
+        <a href="https://www.youtube.com/@klauschagas" target="_blank" rel="noopener" title="YouTube">▶️</a>
+        <a href="https://www.instagram.com/basquete.rj/" target="_blank" rel="noopener" title="Instagram">📸</a>
+        <a href="https://klauschagas.blogspot.com/" target="_blank" rel="noopener" title="Blog">📰</a>
+        <a href="https://wa.me/5521998092305" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+      </div>
+      <div class="parc"><h4>Parceiros</h4><div class="parcLista"><a class="patro" href="https://www.instagram.com/coachmarciasantos12/" target="_blank" rel="noopener" title="Instagram de Coach Márcia Santos"><div><b>Coach Márcia Santos</b><small>📸 @coachmarciasantos12</small></div></a><a class="patro" href="https://www.instagram.com/jdjacademy.oficial/" target="_blank" rel="noopener" title="Instagram de JDJ Academy"><div><b>JDJ Academy</b><small>📸 @jdjacademy.oficial</small></div></a><a class="patro" href="https://www.instagram.com/resultnutritionoficial/" target="_blank" rel="noopener" title="Instagram de Result Nutrition"><div><b>Result Nutrition</b><small>📸 @resultnutritionoficial</small></div></a></div></div>
+    </div>
+    <div>
+      <h4>Páginas</h4>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li class="soLog"><a href="montar-jogo.html">Montar Jogo</a></li>
+        <li class="soLog"><a href="escalacao.html" target="_blank">Escalação</a></li>
+        <li class="soLog"><a href="placar.html" target="_blank">Placar</a></li>
+        <li class="soLog"><a href="scout.html">Scout 4.0</a></li><li class="soLog"><a href="scout41.html">Scout 4.1</a></li><li class="soLog"><a href="scout42.html">Scout 4.2</a></li>
+        <li><a href="atletas.html">Atletas</a></li>
+        <li><a href="cestinhas.html">Cestinhas</a></li>
+        <li><a href="sumulas.html">Súmulas</a></li>
+        <li><a href="classificacao.html">Classificação</a></li>
+        <li class="soLog"><a href="bancodados.html">Banco de dados</a></li>
+        <li><a href="https://klauschagas.blogspot.com/" target="_blank" rel="noopener">Blog</a></li>
+        <li><a href="calendario.html">Calendário de jogos</a></li>
+        <li><a href="aovivo.html" target="ktAoVivo">Estatísticas ao vivo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contato</h4>
+      <div class="ct"><i>💬</i><a href="https://wa.me/5521998092305" target="_blank" rel="noopener">(21) 99809-2305</a></div>
+      <div class="ct"><i>📸</i><a href="https://www.instagram.com/basquete.rj/" target="_blank" rel="noopener">@basquete.rj</a></div>
+      <div class="ct"><i>✉️</i><a href="mailto:klaustv.rj@gmail.com">klaustv.rj@gmail.com</a></div>
+    </div>
+    <div>
+      <h4>Local do jogo</h4>
+      <div class="local" id="ktLocalNome">Cristo Redentor, Rio de Janeiro</div>
+      <iframe class="mapa" id="ktMapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Cristo%20Redentor%2C%20Rio%20de%20Janeiro&output=embed"></iframe>
+    </div>
+  </div>
+  <div class="copy">© 2026 <b>Klaus TV</b> · klaustv.com · Basket RJ Stats PRO 4.0</div>
+</footer>
+<script>
+function kt_mapaFooter(nome){
+  const n = (nome||'').trim();
+  const q = n ? n + ', Rio de Janeiro, RJ' : 'Cristo Redentor, Rio de Janeiro';
+  const el = document.getElementById('ktMapa'); if(!el) return;
+  const src = 'https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
+  if(el.dataset.q !== q){ el.src = src; el.dataset.q = q; }
+  document.getElementById('ktLocalNome').innerText = n ? n : 'Cristo Redentor, Rio de Janeiro';
+}
+</script>
+<script>
+/* ===== ⭐ SCOUT OFICIAL DESTE JOGO (Magno, 25/11/2026) =====
+   No lugar do antigo drop-down "Versão". Cada jogo em andamento tem um só scout ligado (4.0 ou 4.1):
+   só ele marca, grava na planilha e manda para o Ao Vivo. Para trocar de scout no meio do jogo:
+   desliga o que está ligado e liga o outro (o novo continua dos números que já estão na planilha).
+   Jogo encerrado não precisa de scout ligado: as correções seguem pelo Editar. */
+/* Scout 4.2 (Magno, 29/11/2026): cópia do Scout 4.0 · por enquanto grava como 4.0 (o servidor só aceita 4.0 e 4.1) */
+const KT_VER='4.0'; var KT_OFICIAL='', KT_ZERANDO=false;
+function kt_jogoAtual(){ return KT_JOGO_ID?KT_MONTADOS.find(x=>x.id===KT_JOGO_ID):null; }
+function kt_desligado(){ const j=kt_jogoAtual(); return !!(j && !kt_encerrado(j) && KT_OFICIAL!==KT_VER); }
+function kt_finalizado(j){ return !!(j&&j.status==='FINAL'); }
+function kt_ofAviso(alerta){ const t=KT_OFICIAL?'⭐ O Scout '+KT_OFICIAL+' está ligado neste jogo. Para marcar aqui, ligue o Scout '+KT_VER+' (botão ⭐ lá em cima).':'⭐ Scout desligado: toque em "⭐ Liga" lá em cima para começar a marcar.'; kt_msg(t); if(alerta) alert(t); }
+function kt_ofPintar(){ const b=document.getElementById('ktOficial'), f=document.getElementById('ktFaixaOficial'); if(!b) return; const j=kt_jogoAtual();
+  b.className='ktOficial'; b.disabled=false;
+  if(!j){ b.textContent='⭐ Liga'; b.disabled=true; b.title='Escolha primeiro o jogo montado'; }
+  // ⭐ Liga / Desliga (Magno, 27/11/2026): ligado mostra "Desliga"; só desliga depois do Finalizar jogo (para tudo ficar salvo); desligado vira "Liga" apagado
+  else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desliga'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Scout ligado: ele marca e o Ao Vivo transmite. Para desligar, finalize o jogo antes (Finalizar jogo).'; }
+  else if(kt_encerrado(j)){ b.textContent='⭐ Liga'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
+  else if(KT_OFICIAL){ b.textContent='⭐ '+KT_OFICIAL+' ligado'; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
+  else { b.textContent='⭐ Liga'; b.title='Ligar o Scout '+KT_VER+' como scout oficial deste jogo'; }
+  const off=kt_desligado(); document.documentElement.classList.toggle('ktDesligado',off);
+  kt_testePintar(); }
+async function kt_ofApi(versao,ligar){ return kt_apiSc({acao:'scoutOficial',id:KT_JOGO_ID,versao,ligar}); }
+async function kt_ofClique(){ const j=kt_jogoAtual(); if(!j) return alert('Escolha primeiro o jogo montado.');
+  if(KT_OFICIAL===KT_VER&&!kt_finalizado(j)) return alert('Para desligar o scout, finalize o jogo antes (botão Finalizar jogo).\n\nAssim tudo fica salvo na planilha.');
+  if(kt_encerrado(j)&&KT_OFICIAL!==KT_VER) return alert('Jogo encerrado: não precisa ligar o scout. Para corrigir, use o Editar.');
+  if(KT_LEITURA) return alert('👁️ Esta tela está como segunda tela (só leitura). Para ligar ou desligar o scout, use o aparelho que marca.');
+  const b=document.getElementById('ktOficial'); let r;
+  if(KT_OFICIAL===KT_VER){   // desligar
+    if(!confirm('Desligar o Scout '+KT_VER+' neste jogo?\n\nOs números marcados até agora ficam gravados na planilha. Depois disso este scout para de marcar e de mandar para o Ao Vivo, até alguém ligar um scout de novo.')) return;
+    b.disabled=true; kt_msg('Gravando os últimos números antes de desligar…');
+    if(KT_SUJO){ await kt_enviarAuto(); if(KT_SUJO){ b.disabled=false; return alert('Não consegui gravar os últimos números na planilha (sem conexão?). Tente desligar de novo daqui a pouco.'); } }
+    r=await kt_ofApi(KT_VER,false); b.disabled=false;
+    if(!r.ok){ if(r.oficial!==undefined) KT_OFICIAL=r.oficial; kt_ofPintar(); return alert('Não foi possível desligar: '+(r.erro||'tente de novo')); }
+    KT_OFICIAL=''; kt_ofPintar(); kt_msg('⭐ Scout '+KT_VER+' desligado. Jogo finalizado e salvo.'); return; }
+  if(KT_OFICIAL){   // outro scout ligado: troca
+    if(!confirm('O Scout '+KT_OFICIAL+' está ligado neste jogo.\n\nDesligar o '+KT_OFICIAL+' e ligar o Scout '+KT_VER+' aqui?\n\nO '+KT_VER+' continua dos números que o '+KT_OFICIAL+' já gravou na planilha. O que o '+KT_OFICIAL+' marcar depois disso não vale mais.')) return;
+    b.disabled=true; r=await kt_ofApi(KT_OFICIAL,false);
+    if(!r.ok){ b.disabled=false; if(r.oficial!==undefined) KT_OFICIAL=r.oficial; kt_ofPintar(); return alert('Não foi possível desligar o Scout '+KT_OFICIAL+': '+(r.erro||'tente de novo')); } }
+  b.disabled=true; kt_msg('Ligando o Scout '+KT_VER+'…'); r=await kt_ofApi(KT_VER,true); b.disabled=false;
+  if(!r.ok){ KT_OFICIAL=r.oficial||''; kt_ofPintar(); return alert('Não foi possível ligar: '+(r.erro||'tente de novo')); }
+  KT_OFICIAL=KT_VER;
+  // continua dos números que já estão na planilha (ex.: o 4.1 marcou até aqui)
+  const jr=await kt_buscarRemoto(); if(jr){ kt_aplicarRemoto(jr.stats||{}); KT_STATS_SALVOS=jr.stats||{}; try{ localStorage.removeItem('kt_rasc_'+KT_JOGO_ID); }catch(e){} }
+  KT_SUJO=false; KT_DONO_TS=Date.now(); kt_ofPintar();
+  kt_msg('⭐ Scout '+KT_VER+' LIGADO: é ele que marca e o Ao Vivo transmite. Bom jogo!'); }
+// confere a cada 8 s quem está ligado (outro aparelho pode ter trocado o scout)
+setInterval(async()=>{ if(!KT_JOGO_ID||document.hidden) return; const j=kt_jogoAtual(); if(!j||(kt_encerrado(j)&&!KT_TESTE)){ kt_ofPintar(); return; }
+  const r=await kt_apiSc({acao:'aoVivoJogo',id:KT_JOGO_ID,leve:true}); if(!r.ok||!r.jogo) return; const of=r.jogo.oficial||''; if(!!r.jogo.teste!==KT_TESTE){ KT_TESTE=!!r.jogo.teste; kt_testePintar(); }
+  if(of!==KT_OFICIAL){ const era=KT_OFICIAL; KT_OFICIAL=of; kt_ofPintar(); if(era===KT_VER) kt_msg('⭐ O Scout '+KT_VER+' foi desligado'+(of?' e o Scout '+of+' foi ligado':'')+' em outro aparelho. Este scout parou de marcar.'); } },8000);
+kt_ofPintar();
+
+/* ===== 🧪 MODO TESTE DO JOGO (Magno, 25/11/2026) · igual em todas as versões do Scout =====
+   Chave ligada: tudo funciona normal (Scout, planilha, Ao Vivo, aplicativo, placar) para conferir.
+   Chave desligada: o jogo montado volta ao original (números, placar, status e lance a lance zerados; ⭐ desligado),
+   e no dia dá para escolher o 4.0 ou o 4.1. Só zera jogo que estava em modo teste. */
+var KT_TESTE=false, KT_ZERADO=0;
+function kt_testePintar(){ const b=document.getElementById('ktTeste'), f=document.getElementById('ktFaixaTeste'); if(!b) return; const j=kt_jogoAtual();
+  b.classList.toggle('on',!!(j&&KT_TESTE)); b.disabled=!j||(!KT_TESTE&&kt_encerrado(j));
+  b.textContent=j&&KT_TESTE?'🧪 TESTE':'🧪 Teste';
+  b.title=!j?'Escolha primeiro o jogo montado':(KT_TESTE?'Modo teste ligado. Toque para desligar: este jogo volta zerado, como recém-montado.':(kt_encerrado(j)?'Jogo encerrado: o modo teste é só para jogo que ainda vai acontecer':'Ligar o modo teste: tudo funciona normal; ao desligar, este jogo volta zerado'));
+  document.documentElement.classList.toggle('ktTeste',!!(j&&KT_TESTE));
+  kt_faixaStatus(); }
+// um retângulo só de aviso (sem botão): ⭐ situação do scout · 🧪 modo teste (Magno, 25/11/2026)
+function kt_faixaStatus(){ const f=document.getElementById('ktFaixaOficial'); if(!f) return; const p=[];
+  if(kt_desligado()) p.push(KT_OFICIAL?'⭐ SCOUT '+KT_OFICIAL+' LIGADO NESTE JOGO · aqui só dá para olhar':'⭐ SCOUT DESLIGADO');
+  if(document.documentElement.classList.contains('ktTeste')) p.push('🧪 MODO TESTE · ao desligar o teste, o jogo volta zerado');
+  f.textContent=p.join('   ·   '); f.classList.toggle('teste',document.documentElement.classList.contains('ktTeste')); document.documentElement.classList.toggle('ktAviso',p.length>0); }
+
+async function kt_testeClique(){ const j=kt_jogoAtual(); if(!j) return alert('Escolha primeiro o jogo montado.');
+  if(KT_LEITURA) return alert('👁️ Esta tela está como segunda tela (só leitura). Use o aparelho que marca.');
+  const b=document.getElementById('ktTeste'); let r;
+  if(!KT_TESTE){
+    if(!confirm('Ligar o MODO TESTE neste jogo?\n\nTudo funciona normal para testar: Scout, Ao Vivo, aplicativo e placar.\n\nQuando você desligar a chave 🧪, TUDO deste jogo é zerado (números, placar e lance a lance), inclusive o que já estiver marcado agora.')) return;
+    b.disabled=true; r=await kt_apiTeste(true); b.disabled=false;
+    if(!r.ok) return alert('Não foi possível ligar o teste: '+(r.erro||'tente de novo'));
+    KT_TESTE=true; kt_testePintar(); kt_msg('🧪 Modo teste ligado. Pode marcar e conferir tudo; ao desligar a chave, o jogo volta zerado.'); return; }
+  if(!confirm('Desligar o teste e ZERAR este jogo?\n\nNúmeros, placar e lance a lance deste jogo são apagados e o ⭐ scout é desligado. O jogo volta como recém-montado.')) return;
+  const h=new Date(String(j.dataHora||'').replace(' ','T')); if(!isNaN(h)&&Date.now()>=h.getTime()&&!confirm('ATENÇÃO: o horário deste jogo já chegou.\n\nSe o jogo de verdade já começou, os números dele também vão ser apagados.\n\nZerar mesmo assim?')) return;
+  b.disabled=true; kt_msg('Zerando o jogo…'); KT_ZERANDO=true; clearTimeout(KT_RAPIDO_T);
+  r=await kt_apiTeste(false);
+  if(!r.ok){ KT_ZERANDO=false; b.disabled=false; kt_msg(''); return alert('Não foi possível zerar: '+(r.erro||'tente de novo')); }
+  try{ localStorage.removeItem('kt_rasc_'+KT_JOGO_ID); }catch(e){}
+  kt_msg('✅ Jogo zerado. Recarregando…'); setTimeout(()=>location.reload(),600); }
+const kt_apiTeste=ligar=>kt_apiSc({acao:'modoTeste',id:KT_JOGO_ID,ligar});
+kt_testePintar();
+</script>
+<script>
+/* Layout 1 · 2 do Scout 4.0 (Magno, 27/11/2026): por enquanto só os botões; o layout 2 vai ser definido pelo Magno. Lembra a escolha neste aparelho. */
+function kt2T(){ return selectedTeam||'nenhum'; }   // tecla do layout 2: vai para o time do jogador selecionado
+// layout 2: os botões 1 · 2 ficam exatamente no mesmo lugar do layout 1 (cantinho do Time A)
+function kt2Seg(){ const g=document.querySelector('#ktTeclas2 .laySeg40'), tA=document.querySelector('.container .team'), bx=document.querySelector('#ktTeclas2 .buttons'); if(!g||!tA||!bx) return;
+  const cs=getComputedStyle(tA), inA=tA.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), esqA=tA.getBoundingClientRect().left+tA.clientLeft+parseFloat(cs.paddingLeft);
+  const alvo=esqA+Math.max(2,(inA/2-2*108-9)/2-18), ml=Math.round(alvo-bx.getBoundingClientRect().left); g.style.marginLeft=ml+'px';
+  const L3=document.documentElement.classList.contains('lay40-3')&&innerWidth>640, pad=L3?(2*ml+g.offsetWidth)+'px':'';   // layout 3: teclas encostam na mesma distância do botão de layout que ele tem da margem
+  bx.style.paddingLeft=pad; const ti=document.querySelector('#ktTeclas2 .kt2Tit'); if(ti) ti.style.paddingLeft=pad; }
+addEventListener('resize',kt2Seg);
+function kt_layout40(n){ const h=document.documentElement; h.classList.toggle('lay40-2',n===2); h.classList.toggle('lay40-3',n===3); kt2Seg();
+  document.querySelectorAll('.laySeg40').forEach(g=>g.querySelectorAll('b').forEach((b,i)=>b.classList.toggle('on',i===n-1))); try{ localStorage.setItem('kt_layout40',String(n)); }catch(e){} }
+try{ const L=localStorage.getItem('kt_layout40'); if(L==='2'||L==='3') kt_layout40(+L); }catch(e){}
+</script>
+</body>
+</html>
