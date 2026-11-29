@@ -2007,6 +2007,7 @@ var KT_TESTE=false, KT_ZERADO=0;
 function kt_testePintar(){ const b=document.getElementById('ktTeste'), f=document.getElementById('ktFaixaTeste'); if(!b) return; const j=kt_jogoAtual();
   b.classList.toggle('on',!!(j&&KT_TESTE)); b.disabled=!j||(!KT_TESTE&&kt_encerrado(j));
   b.textContent=j&&KT_TESTE?'🧪 TESTE':'🧪 Teste';
+  try{ document.documentElement.classList.toggle('ktDesligado',kt_travaMarcar()); if(typeof kt_faixaStatus==='function') kt_faixaStatus(); }catch(e){}   // 🧪 sozinho já libera as teclas (Magno, 29/11/2026)
   b.title=!j?'Escolha primeiro o jogo montado':(KT_TESTE?'Modo teste ligado. Toque para desligar: este jogo volta zerado, como recém-montado.':(kt_encerrado(j)?'Jogo encerrado: o modo teste é só para jogo que ainda vai acontecer':'Ligar o modo teste: tudo funciona normal; ao desligar, este jogo volta zerado'));
   document.documentElement.classList.toggle('ktTeste',!!(j&&KT_TESTE));
   kt_faixaStatus(); }
@@ -2020,7 +2021,7 @@ async function kt_testeClique(){ const j=kt_jogoAtual(); if(!j) return alert('Es
   if(KT_LEITURA) return alert('👁️ Esta tela está como segunda tela (só leitura). Use o aparelho que marca.');
   const b=document.getElementById('ktTeste'); let r;
   if(!KT_TESTE){
-    if(!confirm('Ligar o MODO TESTE neste jogo?\n\nTudo funciona normal para testar: Scout, Ao Vivo, aplicativo e placar.\n\nQuando você desligar a chave 🧪, TUDO deste jogo é zerado (números, placar e lance a lance), inclusive o que já estiver marcado agora.')) return;
+    if(!confirm('Ligar o MODO TESTE neste jogo?\n\nSó o 🧪: as teclas do Scout funcionam, mas os números ficam só neste computador (Estatísticas ao vivo não recebe).\n🧪 + ⭐ Ligar estatística: testa tudo junto (Scout, Estatísticas ao vivo, aplicativo e placar).\n\nQuando você desligar a chave 🧪, TUDO deste jogo é zerado (números, placar e lance a lance), inclusive o que já estiver marcado agora.')) return;
     b.disabled=true; r=await kt_apiTeste(true); b.disabled=false;
     if(!r.ok) return alert('Não foi possível ligar o teste: '+(r.erro||'tente de novo'));
     KT_TESTE=true; kt_testePintar(); kt_msg('🧪 Modo teste ligado. Pode marcar e conferir tudo; ao desligar a chave, o jogo volta zerado.'); return; }
