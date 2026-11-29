@@ -2149,6 +2149,16 @@ document.addEventListener('click',e=>{
       let ts=document.getElementById('k42Toast'); if(!ts){ ts=document.createElement('div'); ts.id='k42Toast'; ts.style.cssText='position:fixed;z-index:9100;background:#3a0d0d;border:2px solid #ff6b6b;color:#ffd0d0;font:700 13px Arial;padding:7px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap'; document.body.appendChild(ts); }
       ts.textContent=txt; ts.style.display='block'; const r=b.getBoundingClientRect(); ts.style.left=Math.max(4,Math.min(innerWidth-ts.offsetWidth-4,r.left+r.width/2-ts.offsetWidth/2))+'px'; ts.style.top=Math.max(4,r.top-ts.offsetHeight-8)+'px';
       clearTimeout(window.__k42ts); window.__k42ts=setTimeout(()=>{ ts.style.display='none'; },2500); return; } }
+  // botões de tirar (−): se o jogador escolhido não tem nada daquele tipo, avisa em cima do botão em vez de não fazer nada (Magno, 29/11/2026)
+  { const r=oc.match(/^(removeMade|removeMiss)\((.+?),'([123])'\)|^addOther\((.+?),'(\w+)',-1\)/);
+    if(r){ let tt=(r[2]||r[4]).trim(); tt=tt==='kt2T()'?kt2T():tt.replace(/'/g,'');
+      const av=txt=>{ e.stopImmediatePropagation(); e.preventDefault(); if(typeof kt_msg==='function') kt_msg(txt); let ts=document.getElementById('k42Toast'); if(!ts){ ts=document.createElement('div'); ts.id='k42Toast'; ts.style.cssText='position:fixed;z-index:9100;background:#3a0d0d;border:2px solid #ff6b6b;color:#ffd0d0;font:700 13px Arial;padding:7px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap'; document.body.appendChild(ts); }
+        ts.textContent=txt; ts.style.display='block'; const q=b.getBoundingClientRect(); ts.style.left=Math.max(4,Math.min(innerWidth-ts.offsetWidth-4,q.left+q.width/2-ts.offsetWidth/2))+'px'; ts.style.top=Math.max(4,q.top-ts.offsetHeight-8)+'px'; clearTimeout(window.__k42ts); window.__k42ts=setTimeout(()=>{ ts.style.display='none'; },2500); };
+      if(!selectedTeam||!selectedPlayer) return av('⚠️ Clique primeiro no jogador (Time A ou Time B)');
+      if(tt===selectedTeam){ const s=stats[selectedTeam+'-'+selectedPlayer]||{}, nm=(document.querySelectorAll('#table'+selectedTeam+' tr')[selectedPlayer]||{cells:[{innerText:selectedPlayer}]}).cells[0].innerText.trim();
+        const campo=r[1]?({removeMade:{'2':'twoMade','3':'threeMade','1':'ftMade'},removeMiss:{'2':'twoMiss','3':'threeMiss','1':'ftMiss'}})[r[1]][r[3]]:r[5];
+        const nomeC={twoMade:'cesta de 2',threeMade:'cesta de 3',ftMade:'lance livre certo',twoMiss:'erro de 2',threeMiss:'erro de 3',ftMiss:'lance livre errado',reb:'rebote',ast:'assistência',stl:'roubo',blk:'toco',to:'erro (TO)',foul:'falta'}[campo]||campo;
+        if(!(+s[campo]>0)) return av(`⚠️ O camisa ${nm} não tem ${nomeC} para tirar`); } } }
   const m=oc.match(/^(addMade|addMiss|removeMade|removeMiss)\((.+?),'([23])'\)/); if(!m) return;
   let team=m[2].trim(); team=team==='kt2T()'?kt2T():team.replace(/'/g,'');
   if(team!==selectedTeam) return;   // sem jogador escolhido: o 4.0 mostra o aviso normal
