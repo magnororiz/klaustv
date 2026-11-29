@@ -2401,9 +2401,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
  Q encerra o quarto com 2 toques seguidos (o 1º fica vermelho por 3 s). Encerrar o quarto também trava a caixinha do quarto no placar parcial.
  No fim do 4º quarto pergunta se tem prorrogação. O relógio fica guardado neste computador (continua certo se atualizar a página). -->
 <style>
-html:not(.lay40-2):not(.lay40-3) #ktTeclas1{border:2px solid #1e90ff;border-radius:15px;background:#101826;box-shadow:0 0 20px rgba(30,144,255,.2);padding:10px;gap:0;align-items:stretch}
+html:not(.lay40-2):not(.lay40-3) #ktTeclas1{position:relative;border:2px solid #1e90ff;border-radius:15px;background:#101826;box-shadow:0 0 20px rgba(30,144,255,.2);padding:10px;gap:0;align-items:stretch}
 html:not(.lay40-2):not(.lay40-3) #ktTeclas1>.team.kt1{border:none;box-shadow:none;background:transparent;width:auto;flex:1 1 0;min-width:0;padding:0}
-#k42Rel{flex:0 0 200px;align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;user-select:none}
+/* tela larga: o relógio fica solto no meio e as teclas não saem do lugar; tela mais estreita: abre só o espaço do relógio */
+@media(min-width:641px) and (max-width:1339px){html:not(.lay40-2):not(.lay40-3) #ktTeclas1>.team.kt1:first-child .buttons{padding-left:42px}html:not(.lay40-2):not(.lay40-3) #ktTeclas1 .laySeg40{margin-left:0}}
+@media(min-width:1340px){#k42Rel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}}
+#k42Rel{flex:0 0 190px;align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;user-select:none}
 html.lay40-2 #k42Rel,html.lay40-3 #k42Rel{display:none}
 #k42Rel .rq{font:700 13px Arial;letter-spacing:1px;color:#9fb3d9;white-space:nowrap}#k42Rel .rq i{font-style:normal;color:#ffd54f}
 #k42Rel .rq span.on{color:#2ee66b}
