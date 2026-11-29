@@ -2466,5 +2466,42 @@ ler(); setInterval(desenha,250); desenha();
 })();
 </script>
 
+
+<!-- ===== Scout 4.2 · CRONÔMETRO NOS LAYOUTS 2 E 3 (Magno, 29/11/2026) =====
+ É o mesmo relógio do layout 1 (não duplica nada: o relógio muda de lugar quando troca o layout).
+ Layout 2: à esquerda do conjunto de teclas, no meio da altura das teclas.
+ Layout 3: à direita das teclas, alinhado com a parte de cima (1ª linha de teclas).
+ As teclas não saem do lugar. Se a tela for estreita e não couber ao lado, o relógio vai para cima das teclas. -->
+<style>
+html.lay40-2 #ktTeclas2 #k42Rel,html.lay40-3 #ktTeclas2 #k42Rel{display:flex;position:absolute;transform:none;z-index:2;width:190px;box-sizing:border-box;padding:0 6px}
+html.lay40-2 #ktTeclas2 #k42Rel.k42Flui,html.lay40-3 #ktTeclas2 #k42Rel.k42Flui{position:static;grid-column:1/-1;justify-self:center;width:auto;padding:4px 0 8px}
+</style>
+<script>
+(function(){
+const rel=document.getElementById('k42Rel'); if(!rel) return;
+const casa=rel.parentElement, prox=rel.nextElementSibling, GAP=16;
+function lugar(){
+  const h=document.documentElement, L=h.classList.contains('lay40-3')?3:(h.classList.contains('lay40-2')?2:1), bx=document.querySelector('#ktTeclas2 .buttons');
+  if(L===1||!bx){ if(rel.parentElement!==casa) casa.insertBefore(rel,prox); rel.classList.remove('k42Flui'); rel.style.left=rel.style.top=''; return; }
+  if(rel.parentElement!==bx){ const g=bx.querySelector('.laySeg40'); bx.insertBefore(rel,g?g.nextSibling:bx.firstChild); }
+  rel.classList.remove('k42Flui'); rel.style.left=rel.style.top='';
+  const bs=[...bx.children].filter(b=>b.tagName==='BUTTON'&&b.offsetParent);
+  if(innerWidth<=640||!bs.length){ rel.classList.add('k42Flui'); return; }
+  const r0=bx.getBoundingClientRect(); let esq=1e9,dir=-1e9,topo=1e9,base=-1e9;
+  bs.forEach(b=>{ const r=b.getBoundingClientRect(); esq=Math.min(esq,r.left); dir=Math.max(dir,r.right); topo=Math.min(topo,r.top); base=Math.max(base,r.bottom); });
+  const W=rel.offsetWidth, H=rel.offsetHeight;
+  if(L===2){ const g=bx.querySelector('.laySeg40'), lim=g?g.getBoundingClientRect().right-r0.left+GAP:0, x=esq-r0.left-GAP-W;
+    if(x<lim){ rel.classList.add('k42Flui'); return; }
+    rel.style.left=x+'px'; rel.style.top=Math.max(0,(topo+base)/2-r0.top-H/2)+'px'; }
+  else { const x=dir-r0.left+GAP; if(r0.left+x+W>document.documentElement.clientWidth-4){ rel.classList.add('k42Flui'); return; }
+    rel.style.left=x+'px'; rel.style.top=(topo-r0.top)+'px'; }
+}
+window.k42RelLugar=lugar;
+if(typeof kt_layout40==='function'){ const o=kt_layout40; window.kt_layout40=kt_layout40=function(){ const r=o.apply(this,arguments); setTimeout(lugar,0); setTimeout(lugar,60); return r; }; }
+addEventListener('resize',()=>{ clearTimeout(window.__k42rl); window.__k42rl=setTimeout(lugar,90); });
+setTimeout(lugar,0); setTimeout(lugar,400); setTimeout(lugar,1200);
+})();
+</script>
+
 </body>
 </html>
