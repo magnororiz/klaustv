@@ -2235,5 +2235,77 @@ k42Desenha();
 })();
 </script>
 
+<!-- ===== Scout 4.2 · EDITA ESTAT. (Magno, 29/11/2026) =====
+ Botão quadrado amarelo embaixo dos botões de layout (1 · 2 · 3), que agora ficam alinhados com o +2 ✔.
+ Ligado: as duas tabelas viram campos (certos e tentados de 2, 3 e LL; REB, AST, STL, BLK, TO, F) e os quartos (1º a OT) ficam liberados.
+ PTS e EFF se calculam sozinhos; o placar do time é sempre a soma dos pontos dos jogadores. As teclas de marcar ficam travadas.
+ Desligado: grava (planilha e Ao vivo, como qualquer marcação) e, se as cestas de alguém diminuíram, tira do mapa os últimos locais sobrando. -->
+<style>
+.k42EdB{margin-top:10px;width:36px;height:40px;box-sizing:border-box;border:1px solid #c9a400;border-radius:6px;background:linear-gradient(180deg,#ffe066,#f5c400);color:#1a1400;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;font:800 8px Arial;letter-spacing:.2px;line-height:1.25;box-shadow:0 2px 0 #8a6d00}
+.k42EdB:hover{filter:brightness(1.08)}
+html.k42Ed .k42EdB{background:linear-gradient(180deg,#ff8a3d,#e85d04);border-color:#ffb27a;color:#fff;box-shadow:0 0 0 2px #ffd54f,0 0 12px #ffb300}
+@media(max-width:640px){.k42EdB{width:100%;height:30px;flex-direction:row;gap:4px;font-size:10px;margin-top:6px}}
+html.k42Ed .team .buttons button{opacity:.3;pointer-events:none;filter:grayscale(.6)}
+html.k42Ed .team .table{outline:2px dashed #ffd54f;outline-offset:2px}
+.k42In{width:34px;box-sizing:border-box;background:#fff8d6;color:#000;border:1px solid #c9a400;border-radius:4px;font:700 12px Arial;text-align:center;padding:2px 0;-moz-appearance:textfield}
+.k42In::-webkit-outer-spin-button,.k42In::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.k42In:focus{outline:2px solid #ff9800;background:#fff}
+.k42Bar{color:#ffd54f;font-weight:700;margin:0 2px}
+</style>
+<script>
+(function(){
+const CHUTE=[['two','twoMade','twoMiss'],['three','threeMade','threeMiss'],['ft','ftMade','ftMiss']], SIMPLES=['reb','ast','stl','blk','to','foul'];
+let ED=false;
+// botões de layout alinhados com o 1º botão (+2 ✔) e o botão amarelo embaixo deles
+function alinha(){ document.querySelectorAll('.laySeg40').forEach(g=>{
+  if(!g.querySelector('.k42EdB')){ const d=document.createElement('div'); d.className='k42EdB'; d.title='Editar toda a estatística do jogo (tabelas e quartos)'; d.innerHTML='<span>EDITA</span><span>ESTAT.</span>'; d.onclick=e=>{ e.stopPropagation(); k42Editar(); }; g.appendChild(d); }
+  if(getComputedStyle(g).position!=='absolute'){ g.style.top=''; g.style.transform=''; return; }
+  const p=g.parentElement, b=p&&p.querySelector('button'); if(!b||!b.offsetParent) return;
+  g.style.transform='none'; g.style.top=(b.getBoundingClientRect().top-p.getBoundingClientRect().top)+'px'; }); }
+window.k42Alinha=alinha;
+if(typeof kt_layout40==='function'){ const o=kt_layout40; window.kt_layout40=kt_layout40=function(){ const r=o.apply(this,arguments); setTimeout(alinha,0); return r; }; }
+addEventListener('resize',()=>{ clearTimeout(window.__k42al); window.__k42al=setTimeout(alinha,80); }); setTimeout(alinha,0); setTimeout(alinha,800);
+const n0=v=>Math.max(0,parseInt(v,10)||0);
+const linhas=t=>{ const rs=document.querySelectorAll('#table'+t+' tr'), out=[]; for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue;
+  const tem=!(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID)||(typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]); if(tem) out.push(i); } return out; };
+function recalc(k){ const s=stats[k]; s.pts=2*s.twoMade+3*s.threeMade+s.ftMade; document.getElementById('pts-'+k).innerText=s.pts; calcularEficiencia(k); atualizarTotaisEquipe(k.split('-')[0]); }
+function abreCampos(){ ['A','B'].forEach(t=>linhas(t).forEach(i=>{ const k=t+'-'+i, s=stats[k];
+  for(const [id,mk,ms] of CHUTE){ const td=document.getElementById(id+'-'+k); if(!td) continue;
+    td.innerHTML=`<input class="k42In" type="number" min="0" inputmode="numeric" title="certos" value="${s[mk]}"><span class="k42Bar">/</span><input class="k42In" type="number" min="0" inputmode="numeric" title="tentados" value="${s[mk]+s[ms]}">`;
+    const [a,b]=td.querySelectorAll('input'); const muda=()=>{ let c=n0(a.value), tt=n0(b.value); if(tt<c){ tt=c; } s[mk]=c; s[ms]=tt-c; recalc(k); };
+    a.oninput=muda; b.oninput=muda; b.onchange=()=>{ if(n0(b.value)<n0(a.value)) b.value=a.value; }; }
+  for(const f of SIMPLES){ const td=document.getElementById(f+'-'+k); if(!td) continue; td.innerHTML=`<input class="k42In" type="number" min="0" inputmode="numeric" value="${s[f]}">`;
+    const a=td.querySelector('input'); a.oninput=()=>{ s[f]=n0(a.value); recalc(k); }; }
+  td0(t,i); })); }
+function td0(t,i){ const r=document.querySelectorAll('#table'+t+' tr')[i]; if(r) r.querySelectorAll('input.k42In').forEach(x=>{ x.onclick=e=>e.stopPropagation(); x.onfocus=()=>x.select(); }); }
+// mapa de arremessos: se as cestas/erros diminuíram, tira os últimos locais sobrando daquele jogador
+function ajustaMapa(){ const ch='kt42_arr_'+(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'semjogo'); let l; try{ l=JSON.parse(localStorage.getItem(ch)||'[]'); }catch(e){ return; } if(!l.length) return;
+  const lim=(t,n,v,ok)=>{ const s=stats[t+'-'+n]||{}; return v==='2'?(ok?s.twoMade:s.twoMiss):(ok?s.threeMade:s.threeMiss); };
+  const cont={}; for(let i=l.length-1;i>=0;i--){ const a=l[i], c=a.t+a.n+a.v+a.ok; cont[c]=(cont[c]||0)+1; }
+  const sobra={}; Object.keys(cont).forEach(c=>{ const a=l.find(x=>x.t+x.n+x.v+x.ok===c); sobra[c]=Math.max(0,cont[c]-(+lim(a.t,a.n,a.v,a.ok)||0)); });
+  for(let i=l.length-1;i>=0;i--){ const c=l[i].t+l[i].n+l[i].v+l[i].ok; if(sobra[c]>0){ sobra[c]--; l.splice(i,1); } }
+  try{ localStorage.setItem(ch,JSON.stringify(l)); }catch(e){} }
+window.k42Editar=function(){
+  if(!ED){
+    if(typeof KT_LEITURA!=='undefined'&&KT_LEITURA) return kt_msg&&kt_msg('👁️ Segunda tela · só acompanha');
+    if(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO) return kt_msg&&kt_msg('🔒 Jogo finalizado · use o ✏️ Editar do jogo para destravar antes');
+    if(typeof k42Fecha==='function') k42Fecha();
+    ED=true; document.documentElement.classList.add('k42Ed'); abreCampos();
+    if(typeof kt_qPintar==='function'){ KT_QEDIT=true; kt_qPintar(); }
+    if(typeof kt_msg==='function') kt_msg('✏️ EDITA ESTAT. ligado: corrija qualquer número nas tabelas e nos quartos (PTS, EFF e o placar se calculam sozinhos). Toque de novo no botão amarelo para gravar.');
+  } else {
+    document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+    ED=false; document.documentElement.classList.remove('k42Ed');
+    Object.keys(stats).forEach(k=>{ if(document.getElementById('pts-'+k)) atualizarLinha(k); });
+    ajustaMapa();
+    if(typeof kt_qEditar==='function') kt_qEditar(false);
+    if(typeof kt_rascSalvar==='function') kt_rascSalvar();
+    if(typeof kt_msg==='function') kt_msg('✅ Estatística corrigida e gravada · vai para a planilha e o Ao vivo em alguns segundos.');
+  } };
+// abriu outro jogo com a edição ligada: fecha a edição antes
+if(typeof kt_abrirMontado==='function'){ const o=kt_abrirMontado; window.kt_abrirMontado=kt_abrirMontado=async function(){ if(ED) k42Editar(); return o.apply(this,arguments); }; }
+})();
+</script>
+
 </body>
 </html>
