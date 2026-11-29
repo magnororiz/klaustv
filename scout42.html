@@ -2141,6 +2141,14 @@ document.addEventListener('click',e=>{
   if(PASSA) return;
   if(box.classList.contains('on')&&!box.contains(e.target)){ k42Fecha(); }
   const b=e.target.closest('button[onclick]'); if(!b) return; const oc=b.getAttribute('onclick');
+  // só jogador com status ligado (em quadra) recebe número novo · os botões de tirar (−) seguem livres para corrigir (Magno, 29/11/2026)
+  const mm=oc.match(/^(addMade|addMiss|addOther)\((.+?),/);
+  if(mm){ let tt=mm[2].trim(); tt=tt==='kt2T()'?kt2T():tt.replace(/'/g,'');
+    if(tt===selectedTeam&&typeof window.k42EmQuadra==='function'&&!window.k42EmQuadra(tt,selectedPlayer)){ e.stopImmediatePropagation(); e.preventDefault();
+      const txt='⛔ Jogador fora de quadra · ligue o status (bolinha) ou faça a substituição'; if(typeof kt_msg==='function') kt_msg(txt);
+      let ts=document.getElementById('k42Toast'); if(!ts){ ts=document.createElement('div'); ts.id='k42Toast'; ts.style.cssText='position:fixed;z-index:9100;background:#3a0d0d;border:2px solid #ff6b6b;color:#ffd0d0;font:700 13px Arial;padding:7px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap'; document.body.appendChild(ts); }
+      ts.textContent=txt; ts.style.display='block'; const r=b.getBoundingClientRect(); ts.style.left=Math.max(4,Math.min(innerWidth-ts.offsetWidth-4,r.left+r.width/2-ts.offsetWidth/2))+'px'; ts.style.top=Math.max(4,r.top-ts.offsetHeight-8)+'px';
+      clearTimeout(window.__k42ts); window.__k42ts=setTimeout(()=>{ ts.style.display='none'; },2500); return; } }
   const m=oc.match(/^(addMade|addMiss|removeMade|removeMiss)\((.+?),'([23])'\)/); if(!m) return;
   let team=m[2].trim(); team=team==='kt2T()'?kt2T():team.replace(/'/g,'');
   if(team!==selectedTeam) return;   // sem jogador escolhido: o 4.0 mostra o aviso normal
@@ -2185,11 +2193,14 @@ const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.
 function avisa(m){ if(typeof kt_msg==='function') kt_msg(m); }
 function bloqueado(){ return (typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO); }
 window.k42LanceALance=()=>ler('ll',[]);
+window.k42EmQuadra=(t,i)=>emQuadra()[t].includes(+i);
+// cores dos times (as mesmas do Montar Jogo e do Ao vivo · Magno, 29/11/2026)
+const KT42_CORES={"ABIG": ["#1F4E79", "#FFFFFF"], "ACEAR": ["#E2231A", "#FFFFFF"], "ASPCM": ["#2E3192", "#E2231A"], "BFR": ["#000000", "#FFFFFF"], "BSA": ["#F28C28", "#FFFFFF"], "CCL": ["#1F5FBF", "#FFFFFF"], "CESC": ["#000000", "#FFFFFF"], "CFCSN": ["#7B1E22", "#FFFFFF"], "CK": ["#1A1A1A", "#B8860B"], "CRF": ["#C8102E", "#000000"], "EEPZ": ["#1B2A4A", "#F28C28"], "FFC": ["#7A0026", "#00613C"], "IB": ["#E06A2C", "#000000"], "IDEC": ["#1F4E5F", "#A4C639"], "IG": ["#1F2E8A", "#F07A1A"], "ITDA": ["#0B1F4B", "#FFFFFF"], "JTC": ["#2E3448", "#F2D33B"], "KE": ["#000000", "#FFD200"], "MB": ["#1A1A1A", "#F28C28"], "NBC": ["#E2231A", "#000000"], "TKA": ["#1E8C3A", "#F2C200"], "TTC": ["#E2231A", "#FFFFFF"]};
 // cor da aura = cor do time (escudo/uniforme do banco da FBERJ); se for escura demais (ex.: preto), usa a 2ª cor
 function corTime(t){ try{ const j=(typeof KT_MONTADOS!=='undefined'&&KT_JOGO_ID)?KT_MONTADOS.find(x=>x.id===KT_JOGO_ID):null, tm=j&&j.meta&&j.meta['time'+t];
-  if(!tm||j.meta.avulso||typeof kt_cores!=='function') return t==='A'?'#4fc3f7':'#ff9f43';
+  if(!tm||j.meta.avulso||!KT42_CORES[tm.sigla]) return t==='A'?'#4fc3f7':'#ff9f43';
   const lum=c=>{ const h=String(c||'').replace('#',''); if(h.length<6) return 1; const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255); return .2126*r+.7152*g+.0722*b; };
-  const [c1,c2]=kt_cores(tm.sigla); return lum(c1)<.12?(lum(c2)<.12?'#ffffff':c2):c1; }catch(e){ return t==='A'?'#4fc3f7':'#ff9f43'; } }
+  const [c1,c2]=KT42_CORES[tm.sigla]; return lum(c1)<.12?(lum(c2)<.12?'#ffffff':c2):c1; }catch(e){ return t==='A'?'#4fc3f7':'#ff9f43'; } }
 window.k42Desenha=function(){ const Q=emQuadra(); ['A','B'].forEach(t=>{ const tb=document.getElementById('table'+t); if(tb) tb.style.setProperty('--k42c',corTime(t)); });
   ['A','B'].forEach(t=>{ const rs=document.querySelectorAll('#table'+t+' tr');
     for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue; const td=r.cells[1]; let b=td.querySelector('.k42St');
