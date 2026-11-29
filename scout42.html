@@ -2047,5 +2047,109 @@ function kt_layout40(n){ const h=document.documentElement; h.classList.toggle('l
   document.querySelectorAll('.laySeg40').forEach(g=>g.querySelectorAll('b').forEach((b,i)=>b.classList.toggle('on',i===n-1))); try{ localStorage.setItem('kt_layout40',String(n)); }catch(e){} }
 try{ const L=localStorage.getItem('kt_layout40'); if(L==='2'||L==='3') kt_layout40(+L); }catch(e){}
 </script>
+<!-- ===== Scout 4.2 · QUADRA DO ARREMESSO (Magno, 29/11/2026) =====
+ Ao clicar +2 ✔, 2 ✖, +3 ✔ ou 3 ✖ abre, colada no botão, a meia quadra do Scout 4.1.
+ Só acendem os setores do valor do botão (2 = dentro da linha de 3; 3 = fora dela e meio de quadra).
+ Clicou no setor: a janela fecha e o ponto é marcado normalmente (placar, tabela, Ao vivo), como no 4.0.
+ Esc, ✕ ou clique fora da janela = cancela (nada é marcado). Vale nos layouts 1, 2 e 3.
+ O local do arremesso fica guardado neste computador (kt42_arr_<jogo>); ainda não vai para o Ao vivo. -->
+<style>
+#k42Q{position:fixed;z-index:9000;display:none;background:#121a2b;border:2px solid #ffd54f;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.75)}
+#k42Q.on{display:block}
+#k42Q .tit{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ffe9a3;font:700 13px Arial;margin:0 2px 5px}
+#k42Q .tit span{cursor:pointer;background:#2a3248;color:#fff;border-radius:5px;padding:1px 8px}
+#k42Q .tip{height:16px;color:#ffd54f;font:700 12px Arial;text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden}
+#k42Q svg{display:block}
+#k42Q .zn{fill:#ffd54f;fill-opacity:0;cursor:crosshair;transition:fill-opacity .06s}
+#k42Q .zn:hover{fill-opacity:.4}
+#k42Q .zn.off{fill:#000;fill-opacity:.55;pointer-events:none;cursor:default}
+#k42Q .znL{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:1.6;pointer-events:none}
+</style>
+<div id="k42Q"><div class="tit"><b id="k42T">Local do arremesso</b><span onclick="k42Fecha()" title="Cancelar (Esc)">✕</span></div><div id="k42Svg"></div><div class="tip" id="k42Tip"></div></div>
+<script>
+(function(){
+const S=40,W=15*S,H=16*S,M=14*S,cx=W/2,H2=16.85*S,K=1.28,y=m=>m*S*K,cy=y(1.575);
+const r3=6.75*S,yq=y(1.575+Math.sqrt(6.75**2-6.6**2)),x1=.9*S,x2=W-.9*S,ry3=r3*K;
+const gw=4.9*S,gh=y(5.8),rl=1.7*S,L='#e8e8e8',lw=3;
+const QW=300, RQ=1.31, QH=QW/RQ, EX=(H2+12)/(H+12), f=(QW/(W+12))/(QH/(H+12));   // mesmo desenho e proporção da quadra do 4.1
+document.getElementById('k42Svg').innerHTML=`<svg viewBox="-6 -6 ${W+12} ${H2+12}" preserveAspectRatio="none" style="width:${QW}px;height:${(QH*EX).toFixed(1)}px">
+ <defs><linearGradient id="k42pis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151515"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+ <linearGradient id="k42gar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a9e"/><stop offset="1" stop-color="#12306b"/></linearGradient></defs>
+ <rect x="0" y="0" width="${W}" height="${H2}" fill="url(#k42pis)"/>
+ <rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}" fill="url(#k42gar)"/>
+ <g fill="none" stroke="${L}" stroke-width="${lw}" vector-effect="non-scaling-stroke" style="pointer-events:none">
+  <path d="M0 ${H2}V0H${W}V${H2}Z"/><line x1="0" y1="${M}" x2="${W}" y2="${M}"/>
+  <ellipse cx="${cx}" cy="${M}" rx="${1.8*S}" ry="${1.8*S*f}"/>
+  <rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}"/>
+  <path d="M${cx-rl} ${gh}A${rl} ${rl*f} 0 0 0 ${cx+rl} ${gh}"/>
+  <path d="M${cx-rl} ${gh}A${rl} ${rl*f} 0 0 1 ${cx+rl} ${gh}" stroke-dasharray="14 12"/>
+  <path d="M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0"/>
+  <path d="M${cx-1.25*S} ${cy}A${1.25*S} ${1.25*S*f} 0 0 0 ${cx+1.25*S} ${cy}"/>
+  <line x1="${cx-.9*S}" y1="${y(1.2)}" x2="${cx+.9*S}" y2="${y(1.2)}" stroke-width="5"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${.225*S}" ry="${.225*S*f}" stroke="#ff8a1a"/>
+ </g><g id="k42Z"></g></svg>`;
+// setores iguais aos do Scout 4.1
+const ZN={ce:'Garrafão · perto da cesta',mL:'Meia distância curta · esquerda',mC:'Meia distância curta · frente',mR:'Meia distância curta · direita',
+ oLC:'Meia distância longa · canto esquerdo',oLW:'Meia distância longa · 45° esquerdo',oC:'Meia distância longa · frente',oRW:'Meia distância longa · 45° direito',oRC:'Meia distância longa · canto direito',
+ tLC:'Canto esquerdo (corner 3)',tLW:'Ala esquerda (45°)',tC:'Frente (above the break)',tRW:'Ala direita (45°)',tRC:'Canto direito (corner 3)',tM:'Meio de quadra'};
+const vZ=z=>z[0]==='t'?'3':'2', r1=1.9, r2=4.4, Q=K/f;
+const zS=(mx,my)=>[cx+mx*S,(my+1.575)*S*K], zR=(u,v)=>zS(u,v/Q);
+const den2=(mx,my)=>{ if(my<-1.575||Math.abs(mx)>=6.6) return false; return my<=Math.sqrt(6.75**2-6.6**2)||Math.hypot(mx,my)<6.75; };
+const rMax=th=>{ let lo=0,hi=9; const dx=Math.sin(th),dy=Math.cos(th); for(let i=0;i<30;i++){ const m=(lo+hi)/2; den2(dx*m,dy*m/Q)?lo=m:hi=m; } return lo; };
+const pol=(a,b,ri,ro)=>{ const P=[],st=(b-a)/90; for(let i=0;i<=90;i++){ const th=(a+st*i)*Math.PI/180,r=Math.min(ro,rMax(th)); P.push(zR(Math.sin(th)*r,Math.cos(th)*r)); }
+  for(let i=90;i>=0;i--){ const th=(a+st*i)*Math.PI/180,r=Math.min(ri,rMax(th)); P.push(zR(Math.sin(th)*r,Math.cos(th)*r)); } return 'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z'; };
+const lin=d=>`<path class="znL" vector-effect="non-scaling-stroke" d="${d}"/>`;
+const arco=r=>{ const P=[]; for(let i=0;i<=180;i++){ const th=(-180+i*2)*Math.PI/180,rr=Math.min(r,rMax(th)); if(rr<r-.01) continue; P.push(zR(Math.sin(th)*r,Math.cos(th)*r)); } return 'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'); };
+const raio=(deg,a0,a1)=>{ const th=deg*Math.PI/180,a=zR(Math.sin(th)*a0,Math.cos(th)*a0),rr=Math.min(a1,rMax(th)),b=zR(Math.sin(th)*rr,Math.cos(th)*rr); return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; };
+let h=[['ce',-180,180,0,r1],['mL',-180,-30,r1,r2],['mC',-30,30,r1,r2],['mR',30,180,r1,r2],['oLC',-180,-50,r2,9],['oLW',-50,-20,r2,9],['oC',-20,20,r2,9],['oRW',20,50,r2,9],['oRC',50,180,r2,9]]
+  .map(([z,a,b,ri,ro])=>`<path class="zn" data-z="${z}" d="${pol(a,b,ri,ro)}"/>`).join('');
+h+=lin(arco(r1))+lin(arco(r2)); for(const d of [-30,30]) h+=lin(raio(d,r1,r2)); for(const d of [-20,20,-50,50]) h+=lin(raio(d,r2,9));
+{ const c=zS(0,0), far=deg=>{ const th=deg*Math.PI/180; return zR(Math.sin(th)*40,Math.cos(th)*40); }, P=a=>'M'+a.map(p=>(+p[0]).toFixed(1)+' '+(+p[1]).toFixed(1)).join('L')+'Z', fL=far(-20), fR=far(20);
+  h+=`<defs><clipPath id="k42fora3"><path clip-rule="evenodd" d="M0 0H${W}V${M}H0Z M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0Z"/></clipPath></defs>`;
+  h+=[['tLC',P([[-50,-50],[c[0],-50],[c[0],yq],[-50,yq]])],['tRC',P([[c[0],-50],[W+50,-50],[W+50,yq],[c[0],yq]])],
+      ['tLW',P([c,fL,[-2000,fL[1]],[-2000,yq],[c[0],yq]])],['tRW',P([c,fR,[W+2000,fR[1]],[W+2000,yq],[c[0],yq]])],['tC',P([c,fL,fR])]]
+    .map(([z,d])=>`<path class="zn" clip-path="url(#k42fora3)" data-z="${z}" d="${d}"/>`).join('');
+  h+=`<path class="zn" data-z="tM" d="M0 ${M}H${W}V${H2}H0Z"/>`;
+  h+=`<g clip-path="url(#k42fora3)">`+lin(`M0 ${yq}H${x1}M${x2} ${yq}H${W}`)+lin(`M${c[0]} ${c[1]}L${fL[0]} ${fL[1]}M${c[0]} ${c[1]}L${fR[0]} ${fR[1]}`)+`</g>`; }
+const g=document.getElementById('k42Z'); g.innerHTML=h;
+const box=document.getElementById('k42Q'), tip=document.getElementById('k42Tip'), tit=document.getElementById('k42T');
+let PEND=null, PASSA=false;   // PEND = botão esperando o local; PASSA = deixa o clique seguir para o 4.0
+g.querySelectorAll('.zn').forEach(p=>{
+  p.onmouseenter=()=>{ if(!p.classList.contains('off')) tip.textContent=ZN[p.dataset.z]; };
+  p.onmouseleave=()=>{ tip.textContent=''; };
+  p.onclick=e=>{ e.stopPropagation(); if(!PEND) return; const b=PEND.btn, info=PEND, svg=g.ownerSVGElement, pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    k42Fecha(); PASSA=true; try{ b.click(); } finally { PASSA=false; }
+    k42Guarda({t:info.team,n:selectedPlayer,v:info.v,ok:info.ok,z:p.dataset.z,x:Math.round(q.x),y:Math.round(q.y),ts:Date.now()}); }; });
+// local de cada arremesso, guardado neste computador por jogo (o ↶ dos botões -2/-3 tira o último daquele tipo)
+const chave=()=>'kt42_arr_'+(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'semjogo');
+function lista(){ try{ return JSON.parse(localStorage.getItem(chave())||'[]'); }catch(e){ return []; } }
+function k42Guarda(a){ const l=lista(); l.push(a); try{ localStorage.setItem(chave(),JSON.stringify(l)); }catch(e){} }
+window.k42Arremessos=lista;
+function tira(team,v,ok){ const l=lista(); for(let i=l.length-1;i>=0;i--){ const a=l[i]; if(a.t===team&&a.n===selectedPlayer&&a.v===v&&a.ok===ok){ l.splice(i,1); break; } } try{ localStorage.setItem(chave(),JSON.stringify(l)); }catch(e){} }
+window.k42Fecha=function(){ box.classList.remove('on'); PEND=null; tip.textContent=''; };
+function abre(btn,team,v,ok){
+  PEND={btn,team,v,ok};
+  g.querySelectorAll('.zn').forEach(p=>p.classList.toggle('off',vZ(p.dataset.z)!==v));
+  tit.textContent=(ok?'✔ Cesta de ':'✖ Erro de ')+v+' · jogador '+selectedPlayer+' · toque no local';
+  box.classList.add('on');
+  // colada no botão: em cima dele, centralizada; se não couber em cima, embaixo
+  const r=btn.getBoundingClientRect(), bw=box.offsetWidth, bh=box.offsetHeight;
+  let lf=r.left+r.width/2-bw/2, tp=r.top-bh-6; if(tp<4) tp=r.bottom+6;
+  box.style.left=Math.max(4,Math.min(innerWidth-bw-4,lf))+'px'; box.style.top=Math.max(4,Math.min(innerHeight-bh-4,tp))+'px'; }
+// pega o clique dos botões de 2 e 3 antes do 4.0 (vale para os três layouts)
+document.addEventListener('click',e=>{
+  if(PASSA) return;
+  if(box.classList.contains('on')&&!box.contains(e.target)){ k42Fecha(); }
+  const b=e.target.closest('button[onclick]'); if(!b) return; const oc=b.getAttribute('onclick');
+  const m=oc.match(/^(addMade|addMiss|removeMade|removeMiss)\((.+?),'([23])'\)/); if(!m) return;
+  let team=m[2].trim(); team=team==='kt2T()'?kt2T():team.replace(/'/g,'');
+  if(team!==selectedTeam) return;   // sem jogador escolhido: o 4.0 mostra o aviso normal
+  if(m[1]==='removeMade'||m[1]==='removeMiss'){ tira(team,m[3],m[1]==='removeMade'); return; }   // -2/-3: segue normal e tira o último local
+  e.stopImmediatePropagation(); e.preventDefault(); abre(b,team,m[3],m[1]==='addMade');
+},true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('on')) k42Fecha(); });
+})();
+</script>
+
 </body>
 </html>
