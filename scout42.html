@@ -541,6 +541,9 @@ html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
 
 </div>
 </div>
+<!-- cronômetro do 4.1 no meio das teclas dos dois times (Magno, 29/11/2026) -->
+<div id="k42Rel"><div class="rq"><i id="k42RelQ">1º Q</i> · <span id="k42RelSt">parado</span></div><b id="k42RelB" onclick="k42RelToque()" title="Toque para correr ou parar o relógio">10:00</b>
+<div class="rb"><span id="k42RelPl" onclick="k42RelPlay()" title="Correr / parar o relógio">▶</span><span id="k42RelEd" onclick="k42RelAcerto()" title="Acertar o relógio pelo placar do ginásio">✎</span><span id="k42RelQb" onclick="k42RelQuarto()" title="Encerrar o quarto (2 toques)">Q</span></div></div>
 <div class="team kt1"><div class="kt2Tit">Teclas do Time B</div>
 <div class="buttons">
 
@@ -2387,6 +2390,76 @@ document.addEventListener('click',e=>{
   pergunta(b,t,selectedPlayer,1);
 },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('on')) fecha(); });
+})();
+</script>
+
+
+<!-- ===== Scout 4.2 · CRONÔMETRO DO 4.1 (Magno, 29/11/2026) =====
+ No layout 1, as teclas do Time A e do Time B ficam num retângulo só, com o cronômetro no meio (na largura e na altura).
+ Relógio de 10:00 por quarto (prorrogação 05:00), igual ao 4.1:
+ ▶/⏸ (ou tocar no relógio) corre e para · ✎ acerta o tempo pelo placar do ginásio (mm:ss) ·
+ Q encerra o quarto com 2 toques seguidos (o 1º fica vermelho por 3 s). Encerrar o quarto também trava a caixinha do quarto no placar parcial.
+ No fim do 4º quarto pergunta se tem prorrogação. O relógio fica guardado neste computador (continua certo se atualizar a página). -->
+<style>
+html:not(.lay40-2):not(.lay40-3) #ktTeclas1{border:2px solid #1e90ff;border-radius:15px;background:#101826;box-shadow:0 0 20px rgba(30,144,255,.2);padding:10px;gap:0;align-items:stretch}
+html:not(.lay40-2):not(.lay40-3) #ktTeclas1>.team.kt1{border:none;box-shadow:none;background:transparent;width:auto;flex:1 1 0;min-width:0;padding:0}
+#k42Rel{flex:0 0 200px;align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;user-select:none}
+html.lay40-2 #k42Rel,html.lay40-3 #k42Rel{display:none}
+#k42Rel .rq{font:700 13px Arial;letter-spacing:1px;color:#9fb3d9;white-space:nowrap}#k42Rel .rq i{font-style:normal;color:#ffd54f}
+#k42Rel .rq span.on{color:#2ee66b}
+#k42RelB{font:600 52px Oswald,Arial;letter-spacing:1px;line-height:1;color:#fff;cursor:pointer;min-width:150px;text-align:center}
+#k42RelB.par{color:#ff8a8a}#k42RelB.fim{color:#ffd54f}
+#k42RelB input{width:140px;height:50px;padding:0;font:600 40px Oswald,Arial;text-align:center;background:#fff;color:#000;border:none;border-radius:6px}
+#k42Rel .rb{display:flex;gap:10px}
+#k42Rel .rb span{width:40px;height:40px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:700 16px Arial;color:#fff}
+#k42Rel .rb span:hover{background:rgba(255,255,255,.12)}
+#k42RelPl.ini{background:#2fae4a;border-color:#2fae4a}#k42RelQb.conf{background:#d32f2f;border-color:#d32f2f}
+#k42Rel.off .rb span,#k42Rel.off #k42RelB{opacity:.35;pointer-events:none}
+@media(max-width:640px){#k42Rel{flex-basis:auto;width:100%;flex-direction:column;padding:8px 0}html:not(.lay40-2):not(.lay40-3) #ktTeclas1>.team.kt1{flex:0 0 100%;width:100%}}
+</style>
+<script>
+(function(){
+const DUR=q=>(q<=4?600:300)*1000, NQ=q=>q<=4?q+'º Q':(q===5?'OT':(q-4)+'ª OT');
+const chave=()=>'kt42_rel_'+(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'semjogo')+'_'+(typeof KT_ZERADO!=='undefined'?KT_ZERADO:0);
+const novo=()=>({q:1,rest:DUR(1),anda:false,t0:0,fim:false});
+let C=novo(), CH=null, CONF=0;
+function ler(){ CH=chave(); try{ C=Object.assign(novo(),JSON.parse(localStorage.getItem(CH)||'null')||{}); }catch(e){ C=novo(); } }
+function grava(){ try{ localStorage.setItem(CH,JSON.stringify(C)); }catch(e){} }
+const resta=()=>Math.max(0,C.anda?C.rest-(Date.now()-C.t0):C.rest);
+const mmss=ms=>{ const s=Math.ceil(ms/1000); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const avisa=m=>{ if(typeof kt_msg==='function') kt_msg(m); };
+const bloq=()=>(typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO);
+function para(){ if(C.anda){ C.rest=resta(); C.anda=false; grava(); } }
+function desenha(){ if(chave()!==CH) ler();   // trocou de jogo (ou zerou o teste): relógio daquele jogo
+  const b=document.getElementById('k42RelB'); if(!b) return; const r=resta();
+  if(C.anda&&r<=0){ C.rest=0; C.anda=false; grava(); avisa('⏱️ Acabou o tempo do '+NQ(C.q)+' · toque 2 vezes no Q para encerrar o quarto'); }
+  if(!b.querySelector('input')){ b.textContent=C.fim?'FIM':mmss(r); b.className=C.fim||r<=0?'fim':(C.anda?'':'par'); }
+  document.getElementById('k42RelQ').textContent=C.fim?'Jogo':NQ(C.q);
+  const st=document.getElementById('k42RelSt'); st.textContent=C.fim?'encerrado':(C.anda?'● correndo':(r>=DUR(C.q)?'aguardando ▶':'parado')); st.className=C.anda?'on':'';
+  const pl=document.getElementById('k42RelPl'); pl.textContent=C.anda?'⏸':'▶'; pl.classList.toggle('ini',!C.anda&&!C.fim&&r>0);
+  document.getElementById('k42RelQb').classList.toggle('conf',!!CONF);
+  document.getElementById('k42Rel').classList.toggle('off',bloq()||C.fim); }
+window.k42RelPlay=function(){ if(bloq()) return avisa('Este jogo está só para leitura'); if(C.fim) return avisa('Jogo encerrado');
+  if(C.anda){ para(); avisa('⏸ Relógio parado'); } else { if(resta()<=0) return avisa('Acabou o tempo · toque 2 vezes no Q para encerrar o '+NQ(C.q)); C.t0=Date.now(); C.anda=true; grava(); avisa('▶ Relógio correndo · '+NQ(C.q)); } desenha(); };
+window.k42RelToque=()=>{ if(!document.querySelector('#k42RelB input')) k42RelPlay(); };
+window.k42RelAcerto=function(){ if(bloq()||C.fim) return; const b=document.getElementById('k42RelB'); if(b.querySelector('input')) return;
+  b.innerHTML='<input inputmode="numeric" maxlength="5" placeholder="mm:ss">'; const i=b.querySelector('input'); i.focus(); let feito=0;
+  const fim=ok=>{ if(feito) return; feito=1; let v=i.value.replace(/\D/g,''); b.innerHTML='';
+    if(ok&&v){ v=v.padStart(3,'0'); const m=+v.slice(0,-2), sg=+v.slice(-2), ms=(m*60+sg)*1000;
+      if(sg>59||ms>DUR(C.q)) avisa('⚠️ Tempo inválido'); else { C.rest=ms; if(C.anda) C.t0=Date.now(); grava(); avisa('✎ Relógio acertado: '+mmss(ms)); } }
+    desenha(); };
+  i.onclick=e=>e.stopPropagation(); i.onkeydown=e=>{ if(e.key==='Enter') fim(1); if(e.key==='Escape') fim(0); }; i.onblur=()=>fim(1); };
+// trava a caixinha do quarto no placar parcial (o mesmo "fim" do 4.0, sem a pergunta: os 2 toques no Q já confirmam)
+function fecha40(q){ try{ if(typeof KT_QF==='undefined'||KT_QEDIT||q!==KT_QF+1) return; kt_qAuto(); KT_QF=q; kt_rascSalvar(); kt_qAuto(); kt_qPintar(); }catch(e){} }
+window.k42RelQuarto=function(){ if(bloq()) return avisa('Este jogo está só para leitura'); if(C.fim) return avisa('Jogo encerrado');
+  if(!CONF){ CONF=1; desenha(); avisa('Toque de novo no Q para encerrar o '+NQ(C.q)); setTimeout(()=>{ CONF=0; desenha(); },3000); return; }
+  CONF=0; para(); const q=C.q;
+  if(q<4){ fecha40(q); C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); return avisa('✅ Fim do '+NQ(q)+' · o '+NQ(C.q)+' começa no ▶'); }
+  if(q===4) fecha40(4);
+  const ot=confirm('Fim do '+NQ(q)+'.\n\nVai ter prorrogação?\n\nOK = SIM (abre a prorrogação de 05:00, esperando o ▶)\nCancelar = NÃO (fim de jogo)');
+  if(ot){ C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); return avisa('⏱️ Prorrogação aberta · toque ▶ para começar'); }
+  if(q>4) fecha40(5); C.fim=true; C.rest=0; grava(); desenha(); avisa('🏁 Fim de jogo no relógio · para gravar, use o Finalizar jogo'); };
+ler(); setInterval(desenha,250); desenha();
 })();
 </script>
 
