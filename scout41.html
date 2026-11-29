@@ -395,7 +395,7 @@ html.k41sem main.corpo .bt:not(#btStat),html.k41sem main.corpo .jg,html.k41sem #
 
 <!--ktJogoMontado: IGUAL em todas as versões do Scout (desenho em scout-topo.css)--><div class="ktJM"><button type="button" id="ktModo" class="ktModo" onclick="kt_trocarModoTela()" title="Trocar entre marcar o jogo e só acompanhar (segunda tela)">✏️ Marcando</button>
 <label for="ktSelJogo">🏀 Jogo montado</label>
-<div class="ktJogoVer"><select id="ktSelJogo" onchange="kt_abrirMontado(this.value)"><option value="">Carregando jogos montados…</option></select><button type="button" id="ktOficial" class="ktOficial" data-v="4.1" onclick="kt_ofClique()" title="⭐ Scout oficial deste jogo: liga e desliga">⭐ Liga</button><button type="button" id="ktTeste" class="ktTeste" onclick="kt_testeClique()" title="🧪 Modo teste: liga para testar; ao desligar, este jogo volta zerado">🧪 Teste</button></div>
+<div class="ktJogoVer"><select id="ktSelJogo" onchange="kt_abrirMontado(this.value)"><option value="">Carregando jogos montados…</option></select><button type="button" id="ktOficial" class="ktOficial" data-v="4.1" onclick="kt_ofClique()" title="⭐ Ligar estatística: a página Estatísticas ao vivo passa a mostrar o que este scout marca neste jogo">⭐ Ligar estatística</button><button type="button" id="ktTeste" class="ktTeste" onclick="kt_testeClique()" title="🧪 Modo teste: liga para testar; ao desligar, este jogo volta zerado">🧪 Teste</button></div>
 <div class="ktBtPar"><button type="button" class="ktBtSalvar" onclick="kt_salvarAndamento()" title="Grava o jogo na planilha agora">Salvar jogo</button><button type="button" class="ktBtFim" onclick="kt_finalizar(this)" title="Encerra o jogo: o Ao vivo para de atualizar e mostra JOGO FINALIZADO">Finalizar jogo</button></div>
 <input type="hidden" id="ktDataJogo">
 <label for="ktSelAnt">📚 Jogos anteriores</label>
@@ -804,7 +804,7 @@ function cxHTML(){ const usou=LOG.some(e=>e.t);
   return `<span class="cxs"><select id="selTrava" class="${C.fim?'':'esc'}" onchange="trocaTrava(this.value)" title="Partida encerrada: travada ou liberada para editar"><option value="t"${C.edit?'':' selected'}>🔒 Travado</option><option value="e"${C.edit?' selected':''}>✏️ Editar</option></select></span>`; }
 const LIVRE='#selJogo,#selTrava,#bt40,#btStat,#laySeg,.lal,#stPainel';
 function bloqueio(e){ if(e.target.closest&&e.target.closest('.ktJM,#fbEnt')) return;   // a parte de cima (igual ao 4.0) sempre funciona
-  if(typeof K41!=='undefined'&&!K41.leitura&&typeof kt_desligado==='function'&&kt_desligado()&&!e.target.closest(LIVRE)){ e.stopImmediatePropagation(); e.preventDefault(); if(e.type==='click') kt_ofAviso(); return; }
+  if(typeof K41!=='undefined'&&!K41.leitura&&typeof kt_travaMarcar==='function'&&kt_travaMarcar()&&!e.target.closest(LIVRE)){ e.stopImmediatePropagation(); e.preventDefault(); if(e.type==='click') kt_ofAviso(); return; }
   if(typeof K41!=='undefined'&&K41.leitura){ if(e.target.closest('#btModo,#selJogo,#btStat,#laySeg,.lal')||e.target.closest('#stPainel')) return;
     e.stopImmediatePropagation(); e.preventDefault(); if(e.type==='click') aviso('👁️ Segunda tela · só acompanha. Para marcar aqui, toque em 👁️ Segunda tela (lance a lance)'); return; }
   const ot=OT, tv=C.fim&&!C.edit; if(!ot&&!tv) return;
@@ -1326,18 +1326,20 @@ async function kt_finalizar(bt){ if(!K41.id) return alert('Escolha primeiro o jo
   else kt_msg('⚠️ Jogo travado aqui, mas ainda não foi para a planilha · ele vai sozinho quando a conexão voltar.'); }
 // ⭐ scout oficial
 function kt_desligado(){ return !!(K41.id&&KT_JREF&&!K41.bloq&&!kt_encerrado(KT_JREF)&&KT_OFICIAL!==KT_VER); }
+// 🧪 Teste marca mesmo com a estatística desligada (só neste computador, não grava nem transmite) · jogo real só com ⭐ (Magno, 29/11/2026)
+function kt_travaMarcar(){ return kt_desligado()&&!KT_TESTE; }
 function kt_finalizado(j){ return !!(j&&j.status==='FINAL'); }
-function kt_ofAviso(alerta){ const t=KT_OFICIAL?'⭐ O Scout '+KT_OFICIAL+' está ligado neste jogo. Para marcar aqui, ligue o Scout '+KT_VER+' (botão ⭐ lá em cima).':'⭐ Scout desligado: toque em "⭐ Liga" lá em cima para começar a marcar.'; kt_msg(t); aviso(t); if(alerta) alert(t); }
+function kt_ofAviso(alerta){ const t=KT_OFICIAL?'⭐ O Scout '+KT_OFICIAL+' está ligado neste jogo. Para marcar aqui, ligue o Scout '+KT_VER+' (botão ⭐ lá em cima).':(KT_TESTE?'🧪 Teste com a estatística desligada: pode marcar, mas os números ficam só neste computador (Estatísticas ao vivo não recebe).':'⭐ Estatística desligada: toque em "⭐ Ligar estatística" lá em cima para começar a marcar (jogo real só marca com a estatística ligada).'); kt_msg(t); aviso(t); if(alerta) alert(t); }
 function kt_ofPintar(){ const b=document.getElementById('ktOficial'), f=document.getElementById('ktFaixaOficial'); if(!b) return; const j=K41.id?KT_JREF:null;
   b.className='ktOficial'; b.disabled=false;
-  if(!j){ b.textContent='⭐ Liga'; b.disabled=true; b.title='Escolha primeiro o jogo montado'; }
-  else if(K41.bloq&&KT_OFICIAL!==KT_VER){ b.textContent='⭐ Liga'; b.disabled=true; b.title=K41.bloq; }
+  if(!j){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Escolha primeiro o jogo montado'; }
+  else if(K41.bloq&&KT_OFICIAL!==KT_VER){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title=K41.bloq; }
   // ⭐ Liga / Desliga (Magno, 27/11/2026): ligado mostra "Desliga"; só desliga depois do Finalizar jogo (para tudo ficar salvo); desligado vira "Liga" apagado
-  else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desliga'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Scout ligado: ele marca e o Ao Vivo transmite. Para desligar, finalize o jogo antes (Finalizar jogo).'; }
-  else if(kt_encerrado(j)){ b.textContent='⭐ Liga'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
-  else if(KT_OFICIAL){ b.textContent='⭐ '+KT_OFICIAL+' ligado'; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
-  else { b.textContent='⭐ Liga'; b.title='Ligar o Scout '+KT_VER+' como scout oficial deste jogo'; }
-  const off=kt_desligado(); document.documentElement.classList.toggle('ktDesligado',off);
+  else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desligar estatística'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Estatística ligada: este scout marca e a página Estatísticas ao vivo mostra. Para desligar, finalize o jogo antes (Finalizar jogo).'; }
+  else if(kt_encerrado(j)){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
+  else if(KT_OFICIAL){ b.textContent='⭐ Estatística no '+KT_OFICIAL; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
+  else { b.textContent='⭐ Ligar estatística'; b.title='Ligar a estatística neste Scout '+KT_VER+': a página Estatísticas ao vivo passa a mostrar o que ele marca. Jogo real (sem 🧪 Teste) só marca com a estatística ligada.'; }
+  const off=kt_travaMarcar(); document.documentElement.classList.toggle('ktDesligado',off);
   kt_testePintar(); }
 const kt_ofApi=(versao,ligar)=>k41Api({acao:'scoutOficial',token:k41Tok(),id:K41.id,versao,ligar});
 const kt_irScout=()=>{ const h=document.querySelector('header.top'); if(h) scrollTo({top:h.getBoundingClientRect().top+scrollY,behavior:'smooth'}); };
@@ -1383,7 +1385,7 @@ function kt_testePintar(){ const b=document.getElementById('ktTeste'), f=documen
   kt_faixaStatus(); }
 // um retângulo só de aviso (sem botão): ⭐ situação do scout · 🧪 modo teste (Magno, 25/11/2026)
 function kt_faixaStatus(){ const f=document.getElementById('ktFaixaOficial'); if(!f) return; const p=[];
-  if(kt_desligado()) p.push(KT_OFICIAL?'⭐ SCOUT '+KT_OFICIAL+' LIGADO NESTE JOGO · aqui só dá para olhar':'⭐ SCOUT DESLIGADO');
+  if(kt_desligado()) p.push(KT_OFICIAL?'⭐ ESTATÍSTICA LIGADA NO SCOUT '+KT_OFICIAL+(KT_TESTE?' · teste aqui só neste computador':' · aqui só dá para olhar'):(KT_TESTE?'⭐ ESTATÍSTICA DESLIGADA · teste só neste computador (Estatísticas ao vivo não recebe)':'⭐ ESTATÍSTICA DESLIGADA · jogo real só marca com ⭐ Ligar estatística'));
   if(document.documentElement.classList.contains('ktTeste')) p.push('🧪 MODO TESTE · ao desligar o teste, o jogo volta zerado');
   f.textContent=p.join('   ·   '); f.classList.toggle('teste',document.documentElement.classList.contains('ktTeste')); document.documentElement.classList.toggle('ktAviso',p.length>0); }
 
