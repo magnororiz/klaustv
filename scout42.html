@@ -694,7 +694,7 @@ eff:0
 };
 
 html += `
-<tr onclick="selectPlayer('${team}',${i},this)">
+<tr data-i="${i}" onclick="selectPlayer('${team}',${i},this)">
 
 <td>${i}</td>
 
@@ -748,6 +748,9 @@ table.innerHTML = html;
 
 criarTabela('A');
 criarTabela('B');
+
+// linha do jogador pela vaga (as linhas mudam de lugar no 4.2: quadra em cima, banco embaixo)
+function kt_linha(t,i){ return document.querySelector('#table'+t+' tr[data-i="'+i+'"]'); }
 
 function selectPlayer(team,num,row){
 
@@ -1067,7 +1070,7 @@ function capturarEstadoTime(team){
 
     for(let i=1;i<=12;i++){
         const k = team+'-'+i;
-        const row = document.querySelector('#table'+team+' tr:nth-child('+(i+1)+')');
+        const row = kt_linha(team,i);
         const celulas = row.querySelectorAll('td');
 
         jogadores.push({
@@ -1261,7 +1264,7 @@ function carregarEstadoTime(team, estadoTime){
 
         if(!jogador) continue;
 
-        const row = document.querySelector('#table'+team+' tr:nth-child('+(i+1)+')');
+        const row = kt_linha(team,i);
         const celulas = row.querySelectorAll('td');
 
         celulas[0].innerText = jogador.numero ?? i;
@@ -1568,8 +1571,8 @@ async function kt_abrirMontado(id,restaurando){
     const tm=m['time'+t]||{}; const atl=(tm.atletas||[]).slice(0,12).slice().sort((x,y)=>{ const nx=parseInt(x.numero,10), ny=parseInt(y.numero,10); const vx=isNaN(nx)?9999:nx, vy=isNaN(ny)?9999:ny; return vx-vy || String(x.nome||'').localeCompare(String(y.nome||''),'pt-BR'); });
     document.getElementById('title'+t).innerText=kt_nomeTime(Object.assign({avulso:m.avulso},tm));
     { const im=document.getElementById('ktEsc'+t); im.style.display=''; im.src=m.avulso?(tm.escudo||kt_bolaLetra(t,t==='A'?'#1e5bd8':'#e8590c')):('escudos/'+encodeURIComponent(tm.sigla||'')+'.png'); }
-    const linhas=document.querySelectorAll('#table'+t+' tr'); KT_REGS[t]=[]; KT_INFO[t]=[];
-    for(let i=1;i<=12;i++){ const a=atl[i-1]; const c=linhas[i].querySelectorAll('td'); const k=t+'-'+i;
+    KT_REGS[t]=[]; KT_INFO[t]=[];
+    for(let i=1;i<=12;i++){ const a=atl[i-1]; const c=kt_linha(t,i).querySelectorAll('td'); const k=t+'-'+i;
       c[0].innerText=a?(a.numero||''):'';
       const nc=a?kt_curtoNome(a.nome):''; c[1].innerHTML=a?(kt_e(nc)+(a.apelido?'<span class="ktAp">'+kt_e(a.apelido)+'</span>':'')):'';
       KT_INFO[t][i]=a?{nome:nc,apelido:a.apelido||''}:null;
@@ -1821,7 +1824,7 @@ function kt_premExtras(){ try{ return JSON.parse(localStorage.getItem('klaustv_p
 function kt_premNomes(){ const ta=document.getElementById('titleA').innerText.trim()||'Time A', tb=document.getElementById('titleB').innerText.trim()||'Time B';
   return KT_PREM_BASE.map(p=>p.replace('Time A',ta).replace('Time B',tb)).concat(kt_premExtras()); }
 function kt_jogadores(){ const out=[]; ['A','B'].forEach(t=>{ const tn=document.getElementById('title'+t).innerText.trim()||('Time '+t);
-  const ls=document.querySelectorAll('#table'+t+' tr'); for(let i=1;i<=12;i++){ const c=ls[i].querySelectorAll('td'); const inf=(KT_INFO[t]||[])[i]; const nome=inf?(inf.nome+(inf.apelido?' ('+inf.apelido+')':'')):c[1].innerText.trim(); if(!nome||/^Jogador \d+$/.test(nome)&&!kt_tem(t+'-'+i)) continue;
+  for(let i=1;i<=12;i++){ const c=kt_linha(t,i).querySelectorAll('td'); const inf=(KT_INFO[t]||[])[i]; const nome=inf?(inf.nome+(inf.apelido?' ('+inf.apelido+')':'')):c[1].innerText.trim(); if(!nome||/^Jogador \d+$/.test(nome)&&!kt_tem(t+'-'+i)) continue;
     out.push({k:t+'-'+i,t,tn,num:c[0].innerText.trim(),nome,s:stats[t+'-'+i]}); } }); return out; }
 function kt_tem(k){ const s=stats[k]||{}; return ['pts','reb','ast','stl','blk','to','foul','twoMiss','threeMiss','ftMiss'].some(c=>+s[c]); }
 const KT_V=(p,c)=>+p.s[c]||0;
@@ -2158,7 +2161,7 @@ document.addEventListener('click',e=>{
       const av=txt=>{ e.stopImmediatePropagation(); e.preventDefault(); if(typeof kt_msg==='function') kt_msg(txt); let ts=document.getElementById('k42Toast'); if(!ts){ ts=document.createElement('div'); ts.id='k42Toast'; ts.style.cssText='position:fixed;z-index:9100;background:#3a0d0d;border:2px solid #ff6b6b;color:#ffd0d0;font:700 13px Arial;padding:7px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap'; document.body.appendChild(ts); }
         ts.textContent=txt; ts.style.display='block'; const q=b.getBoundingClientRect(); ts.style.left=Math.max(4,Math.min(innerWidth-ts.offsetWidth-4,q.left+q.width/2-ts.offsetWidth/2))+'px'; ts.style.top=Math.max(4,q.top-ts.offsetHeight-8)+'px'; clearTimeout(window.__k42ts); window.__k42ts=setTimeout(()=>{ ts.style.display='none'; },2500); };
       if(!selectedTeam||!selectedPlayer) return av('⚠️ Clique primeiro no jogador (Time A ou Time B)');
-      if(tt===selectedTeam){ const s=stats[selectedTeam+'-'+selectedPlayer]||{}, nm=(document.querySelectorAll('#table'+selectedTeam+' tr')[selectedPlayer]||{cells:[{innerText:selectedPlayer}]}).cells[0].innerText.trim();
+      if(tt===selectedTeam){ const s=stats[selectedTeam+'-'+selectedPlayer]||{}, nm=(kt_linha(selectedTeam,selectedPlayer)||{cells:[{innerText:selectedPlayer}]}).cells[0].innerText.trim();
         const campo=r[1]?({removeMade:{'2':'twoMade','3':'threeMade','1':'ftMade'},removeMiss:{'2':'twoMiss','3':'threeMiss','1':'ftMiss'}})[r[1]][r[3]]:r[5];
         const nomeC={twoMade:'cesta de 2',threeMade:'cesta de 3',ftMade:'lance livre certo',twoMiss:'erro de 2',threeMiss:'erro de 3',ftMiss:'lance livre errado',reb:'rebote',ast:'assistência',stl:'roubo',blk:'toco',to:'erro (TO)',foul:'falta'}[campo]||campo;
         if(!(+s[campo]>0)) return av(`⚠️ O camisa ${nm} não tem ${nomeC} para tirar`); } } }
@@ -2177,7 +2180,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
  Antes do jogo começar (nenhum número marcado ainda): liga e desliga à vontade, no máximo 5 por time.
  Depois do 1º número marcado: toda mudança é SUBSTITUIÇÃO — toca na bolinha de quem está no banco (fica piscando "ENTRA")
  e depois na de quem está em quadra (ou o contrário). A troca vai para o lance a lance (guardado neste computador).
- Tocar de novo na mesma bolinha cancela. Os 5 em quadra ganham uma aura verde em volta do nome; a ordem continua pela camisa. -->
+ Tocar de novo na mesma bolinha cancela. Os 5 em quadra ganham uma aura em volta do nome e ficam em cima; o banco fica embaixo, depois de uma linha; cada grupo pela camisa.
+ No banco só a bolinha responde; em quadra, tocar em qualquer lugar da linha (menos a bolinha) escolhe o jogador para a estatística. -->
 <style>
 .k42St{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid #8fa3c8;background:#0b1424;box-sizing:border-box;vertical-align:middle;margin-right:7px;cursor:pointer;flex:0 0 auto}
 .k42St.on{border-color:#2ee66b;background:#2ee66b;box-shadow:0 0 6px #2ee66b}
@@ -2190,6 +2194,10 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
  100%{box-shadow:inset 0 0 10px 2px color-mix(in srgb,var(--k42c) 80%,transparent),inset 0 0 22px 5px color-mix(in srgb,var(--k42c) 35%,transparent),0 0 8px 1px color-mix(in srgb,var(--k42c) 55%,transparent)}}
 td.k42Quadra{animation:k42aura 2.2s ease-in-out infinite alternate;border-radius:8px;position:relative;z-index:1}
 td.k42Pend{box-shadow:inset 0 0 0 2px #4fc3f7!important}
+/* linha entre quem está em quadra (em cima) e o banco (embaixo) */
+.table tr.k42Banco1>td{border-top:3px solid #ffd54f}
+/* banco: a linha não é clicável (só a bolinha) */
+.team .table tr[data-i]:not(:has(.k42St.on)):has(.k42St){cursor:default}
 td.k42Pend::after{content:attr(data-k42);position:absolute;right:3px;top:2px;font:700 9px Arial;letter-spacing:.5px;background:#4fc3f7;color:#000;padding:0 4px;border-radius:3px}
 </style>
 <script>
@@ -2200,7 +2208,7 @@ const grava=(p,v)=>{ try{ localStorage.setItem(chave(p),JSON.stringify(v)); }cat
 let PEND=null;   // {t,i,dentro}
 const emQuadra=()=>ler('quadra',{A:[],B:[]});
 const tem=i=>{ const inf=(typeof KT_INFO!=='undefined'&&KT_INFO[i.t])?KT_INFO[i.t][i.i]:undefined; return !(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID)||!!inf; };
-const nomeDe=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]; const c=document.querySelectorAll('#table'+t+' tr')[i]; const cam=c?c.cells[0].innerText.trim():i; return '#'+cam+' '+(inf?inf.nome:('Jogador '+i)); };
+const nomeDe=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]; const c=kt_linha(t,i); const cam=c?c.cells[0].innerText.trim():i; return '#'+cam+' '+(inf?inf.nome:('Jogador '+i)); };
 const comecou=()=>Object.values(stats).some(s=>Object.values(s||{}).some(v=>+v));
 const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.trim():'Time '+t; };
 function avisa(m){ if(typeof kt_msg==='function') kt_msg(m); }
@@ -2215,23 +2223,33 @@ function corTime(t){ try{ const j=(typeof KT_MONTADOS!=='undefined'&&KT_JOGO_ID)
   const lum=c=>{ const h=String(c||'').replace('#',''); if(h.length<6) return 1; const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255); return .2126*r+.7152*g+.0722*b; };
   const [c1,c2]=KT42_CORES[tm.sigla]; return lum(c1)<.12?(lum(c2)<.12?'#ffffff':c2):c1; }catch(e){ return t==='A'?'#4fc3f7':'#ff9f43'; } }
 window.k42Desenha=function(){ const Q=emQuadra(); ['A','B'].forEach(t=>{ const tb=document.getElementById('table'+t); if(tb) tb.style.setProperty('--k42c',corTime(t)); });
-  ['A','B'].forEach(t=>{ const rs=document.querySelectorAll('#table'+t+' tr');
-    for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue; const td=r.cells[1]; let b=td.querySelector('.k42St');
+  ['A','B'].forEach(t=>{
+    for(let i=1;i<=12;i++){ const r=kt_linha(t,i); if(!r) continue; const td=r.cells[1]; let b=td.querySelector('.k42St');
       if(!tem({t,i})){ if(b) b.remove(); td.classList.remove('k42Quadra','k42Pend'); continue; }
       if(!b){ b=document.createElement('i'); b.className='k42St'; b.onclick=e=>{ e.stopPropagation(); clica(t,i); }; td.insertBefore(b,td.firstChild); }
       const on=Q[t].includes(i), pd=PEND&&PEND.t===t&&PEND.i===i;
       b.classList.toggle('on',on); b.classList.toggle('pend',!!pd); b.title=comecou()?'Substituição: toque no jogador do banco e no de quadra':'Toque para colocar ou tirar da quadra (até 5)';
-      td.classList.toggle('k42Quadra',on); td.classList.toggle('k42Pend',!!pd); if(pd) td.dataset.k42=PEND.dentro?'SAI':'ENTRA'; } }); };
+      td.classList.toggle('k42Quadra',on); td.classList.toggle('k42Pend',!!pd); if(pd) td.dataset.k42=PEND.dentro?'SAI':'ENTRA'; }
+    ordena(t,Q[t]); }); };
+// quadra em cima e banco embaixo, cada grupo pela camisa (ordem das vagas), com uma linha entre os dois (Magno, 29/11/2026)
+function ordena(t,q){ const tb=document.getElementById('table'+t); if(!tb) return; const cab=tb.querySelector('tr:not([data-i])'); if(!cab) return; const pai=cab.parentNode;
+  const vagas=[...Array(12)].map((_,k)=>k+1), cad=vagas.filter(i=>tem({t,i})), dentro=cad.filter(i=>q.includes(i)), fora=cad.filter(i=>!q.includes(i)), vaz=vagas.filter(i=>!tem({t,i}));
+  const ordem=[...dentro,...fora,...vaz].map(i=>kt_linha(t,i)).filter(Boolean), atual=[...pai.querySelectorAll(':scope>tr[data-i]')];
+  if(ordem.some((r,k)=>atual[k]!==r)){ let ref=cab; ordem.forEach(r=>{ if(ref.nextSibling!==r) pai.insertBefore(r,ref.nextSibling); ref=r; }); }
+  ordem.forEach(r=>r.classList.remove('k42Banco1')); if(dentro.length&&fora.length){ const r=kt_linha(t,fora[0]); if(r) r.classList.add('k42Banco1'); } }
+// jogador no banco não recebe estatística: tocar na linha dele não escolhe nada (só a bolinha, para a substituição) · em quadra, qualquer lugar da linha escolhe
+if(typeof selectPlayer==='function'){ const o=selectPlayer; window.selectPlayer=selectPlayer=function(t,i,row){ if(tem({t,i})&&!emQuadra()[t].includes(+i)) return avisa('🪑 '+nomeDe(t,i)+' está no banco · para colocar em quadra, toque na bolinha'); return o.apply(this,arguments); }; }
+function solta(t,i){ if(selectedTeam===t&&+selectedPlayer===+i){ selectedPlayer=null; selectedTeam=null; document.querySelectorAll('#table'+t+' tr.selected').forEach(r=>r.classList.remove('selected')); } }
 function clica(t,i){
   if(bloqueado()) return avisa('Este jogo está só para leitura · status não muda aqui');
   const Q=emQuadra(), dentro=Q[t].includes(i);
   if(!comecou()){   // antes do jogo: liga e desliga
-    if(dentro) Q[t]=Q[t].filter(x=>x!==i); else { if(Q[t].length>=5) return avisa(`⚠️ ${tit(t)} já tem 5 em quadra · tire um antes`); Q[t].push(i); }
+    if(dentro){ Q[t]=Q[t].filter(x=>x!==i); solta(t,i); } else { if(Q[t].length>=5) return avisa(`⚠️ ${tit(t)} já tem 5 em quadra · tire um antes`); Q[t].push(i); }
     grava('quadra',Q); PEND=null; k42Desenha(); return; }
   // jogo começou: substituição
   if(PEND&&PEND.t===t&&PEND.i===i){ PEND=null; k42Desenha(); return avisa('Substituição cancelada'); }
   if(PEND&&PEND.t===t&&PEND.dentro!==dentro){
-    const sai=dentro?i:PEND.i, entra=dentro?PEND.i:i; Q[t]=Q[t].filter(x=>x!==sai); Q[t].push(entra); grava('quadra',Q);
+    const sai=dentro?i:PEND.i, entra=dentro?PEND.i:i; Q[t]=Q[t].filter(x=>x!==sai); Q[t].push(entra); grava('quadra',Q); solta(t,sai);
     const ll=ler('ll',[]); ll.push({tipo:'sub',t,sai,entra,txt:`🔁 ${tit(t)} · Sai ${nomeDe(t,sai)} · Entra ${nomeDe(t,entra)}`,ts:Date.now()}); grava('ll',ll);
     PEND=null; k42Desenha(); return avisa(ll[ll.length-1].txt); }
   if(!dentro&&Q[t].length<5){   // time com menos de 5 em quadra (ex.: saiu por 5 faltas): só entra
@@ -2279,7 +2297,7 @@ window.k42Alinha=alinha;
 if(typeof kt_layout40==='function'){ const o=kt_layout40; window.kt_layout40=kt_layout40=function(){ const r=o.apply(this,arguments); setTimeout(alinha,0); return r; }; }
 addEventListener('resize',()=>{ clearTimeout(window.__k42al); window.__k42al=setTimeout(alinha,80); }); setTimeout(alinha,0); setTimeout(alinha,800);
 const n0=v=>Math.max(0,parseInt(v,10)||0);
-const linhas=t=>{ const rs=document.querySelectorAll('#table'+t+' tr'), out=[]; for(let i=1;i<=12;i++){ const r=rs[i]; if(!r) continue;
+const linhas=t=>{ const out=[]; for(let i=1;i<=12;i++){ const r=kt_linha(t,i); if(!r) continue;
   const tem=!(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID)||(typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]); if(tem) out.push(i); } return out; };
 function recalc(k){ const s=stats[k]; s.pts=2*s.twoMade+3*s.threeMade+s.ftMade; document.getElementById('pts-'+k).innerText=s.pts; calcularEficiencia(k); atualizarTotaisEquipe(k.split('-')[0]); }
 function abreCampos(){ ['A','B'].forEach(t=>linhas(t).forEach(i=>{ const k=t+'-'+i, s=stats[k];
@@ -2290,7 +2308,7 @@ function abreCampos(){ ['A','B'].forEach(t=>linhas(t).forEach(i=>{ const k=t+'-'
   for(const f of SIMPLES){ const td=document.getElementById(f+'-'+k); if(!td) continue; td.innerHTML=`<input class="k42In" type="number" min="0" inputmode="numeric" value="${s[f]}">`;
     const a=td.querySelector('input'); a.oninput=()=>{ s[f]=n0(a.value); recalc(k); }; }
   td0(t,i); })); }
-function td0(t,i){ const r=document.querySelectorAll('#table'+t+' tr')[i]; if(r) r.querySelectorAll('input.k42In').forEach(x=>{ x.onclick=e=>e.stopPropagation(); x.onfocus=()=>x.select(); }); }
+function td0(t,i){ const r=kt_linha(t,i); if(r) r.querySelectorAll('input.k42In').forEach(x=>{ x.onclick=e=>e.stopPropagation(); x.onfocus=()=>x.select(); }); }
 // mapa de arremessos: se as cestas/erros diminuíram, tira os últimos locais sobrando daquele jogador
 function ajustaMapa(){ const ch='kt42_arr_'+(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'semjogo'); let l; try{ l=JSON.parse(localStorage.getItem(ch)||'[]'); }catch(e){ return; } if(!l.length) return;
   const lim=(t,n,v,ok)=>{ const s=stats[t+'-'+n]||{}; return v==='2'?(ok?s.twoMade:s.twoMiss):(ok?s.threeMade:s.threeMiss); };
