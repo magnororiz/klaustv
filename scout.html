@@ -1954,7 +1954,9 @@ function kt_mapaFooter(nome){
    Jogo encerrado não precisa de scout ligado: as correções seguem pelo Editar. */
 const KT_VER='4.0'; var KT_OFICIAL='', KT_ZERANDO=false;
 function kt_jogoAtual(){ return KT_JOGO_ID?KT_MONTADOS.find(x=>x.id===KT_JOGO_ID):null; }
-function kt_desligado(){ const j=kt_jogoAtual(); return !!(j && !kt_encerrado(j) && KT_OFICIAL!==KT_VER); }
+// 4.0 é o PADRÃO (Magno, 29/11/2026): sem nenhum scout ligado, o 4.0 marca, grava e o Ao vivo mostra (ninguém precisa lembrar de ligar).
+// Só fica travado se OUTRO scout (4.1/4.2) estiver ligado, ou no 🧪 Teste sem a ⭐ (aí marca só neste computador, como antes).
+function kt_desligado(){ const j=kt_jogoAtual(); return !!(j && !kt_encerrado(j) && (KT_OFICIAL ? KT_OFICIAL!==KT_VER : KT_TESTE)); }
 // 🧪 Teste marca mesmo com a estatística desligada (só neste computador, não grava nem transmite) · jogo real só com ⭐ (Magno, 29/11/2026)
 function kt_travaMarcar(){ return kt_desligado()&&!KT_TESTE; }
 function kt_finalizado(j){ return !!(j&&j.status==='FINAL'); }
@@ -1966,7 +1968,7 @@ function kt_ofPintar(){ const b=document.getElementById('ktOficial'), f=document
   else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desligar estatística'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Estatística ligada: este scout marca e a página Estatísticas ao vivo mostra. Para desligar, finalize o jogo antes (Finalizar jogo).'; }
   else if(kt_encerrado(j)){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
   else if(KT_OFICIAL){ b.textContent='⭐ Estatística no '+KT_OFICIAL; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
-  else { b.textContent='⭐ Ligar estatística'; b.title='Ligar a estatística neste Scout '+KT_VER+': a página Estatísticas ao vivo passa a mostrar o que ele marca. Jogo real (sem 🧪 Teste) só marca com a estatística ligada.'; }
+  else { b.textContent='⭐ Ligar estatística'; b.title='Sem nenhum scout ligado, o Scout '+KT_VER+' já é o padrão: marca, grava e a página Estatísticas ao vivo mostra. Ligar a ⭐ deixa isso fixo neste jogo.'; }
   const off=kt_travaMarcar(); document.documentElement.classList.toggle('ktDesligado',off);
   kt_testePintar(); }
 async function kt_ofApi(versao,ligar){ return kt_apiSc({acao:'scoutOficial',id:KT_JOGO_ID,versao,ligar}); }

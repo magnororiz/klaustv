@@ -299,6 +299,8 @@ function gravarOficial(id, v) {
 function travaOficial(j, versao) {   // null = pode gravar
   if (jogoEncerrado(j)) return null;
   const of = oficialDe(j.id); if (of === versao) return null;
+  // 4.0 é o PADRÃO (Magno, 29/11/2026): sem nenhum scout ligado, o 4.0 grava (menos no 🧪 Teste sem a ⭐, que fica só no computador)
+  if (!of && versao === '4.0' && propJogo('te_', j.id) !== '1') return null;
   return { ok: false, desligado: true, oficial: of, erro: of ? 'O Scout ' + of + ' está ligado neste jogo · este scout não grava.' : 'Ligue o ⭐ Scout ' + versao + ' neste jogo para gravar e transmitir.' };
 }
 function scoutOficial(token, id, versao, ligar) {
