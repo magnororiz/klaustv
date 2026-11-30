@@ -2219,7 +2219,8 @@ function bloqueado(){ return (typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typ
 window.k42LanceALance=()=>ler('ll',[]);
 // grava qualquer acontecimento no lance a lance deste jogo (neste computador), com quarto, relógio e placar do momento
 window.k42LLAdd=e=>{ const ll=ler('ll',[]), r=typeof window.k42RelInfo==='function'?k42RelInfo():{}, sc=t=>{ const x=document.getElementById('score'+t); return x?+x.innerText||0:0; };
-  const it=Object.assign({ts:Date.now(),q:r.q||'',rel:r.rel||'',placar:sc('A')+' x '+sc('B')},e); ll.push(it); grava('ll',ll); return it; };
+  const ts=Date.now(), ao=typeof KT_OFICIAL!=='undefined'&&KT_OFICIAL==='4.0'&&typeof KT_JOGO_ID!=='undefined'&&!!KT_JOGO_ID;   // ao = estatística ligada: vai para a planilha e o Ao vivo
+  const it=Object.assign({k:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,q:r.q||'',rel:r.rel||'',placar:sc('A')+' x '+sc('B')},ao?{ao:1}:{},e); ll.push(it); grava('ll',ll); return it; };
 window.k42EmQuadra=(t,i)=>emQuadra()[t].includes(+i);
 // cores dos times (as mesmas do Montar Jogo e do Ao vivo · Magno, 29/11/2026)
 const KT42_CORES={"ABIG": ["#1F4E79", "#FFFFFF"], "ACEAR": ["#E2231A", "#FFFFFF"], "ASPCM": ["#2E3192", "#E2231A"], "BFR": ["#000000", "#FFFFFF"], "BSA": ["#F28C28", "#FFFFFF"], "CCL": ["#1F5FBF", "#FFFFFF"], "CESC": ["#000000", "#FFFFFF"], "CFCSN": ["#7B1E22", "#FFFFFF"], "CK": ["#1A1A1A", "#B8860B"], "CRF": ["#C8102E", "#000000"], "EEPZ": ["#1B2A4A", "#F28C28"], "FFC": ["#7A0026", "#00613C"], "IB": ["#E06A2C", "#000000"], "IDEC": ["#1F4E5F", "#A4C639"], "IG": ["#1F2E8A", "#F07A1A"], "ITDA": ["#0B1F4B", "#FFFFFF"], "JTC": ["#2E3448", "#F2D33B"], "KE": ["#000000", "#FFD200"], "MB": ["#1A1A1A", "#F28C28"], "NBC": ["#E2231A", "#000000"], "TKA": ["#1E8C3A", "#F2C200"], "TTC": ["#E2231A", "#FFFFFF"]};
@@ -2618,6 +2619,73 @@ if(typeof window.k42Editar==='function'){ const o=window.k42Editar; let FOTO=nul
     Object.keys(stats).forEach(k=>{ const a=ant[k]||{}, s=stats[k]||{}, [t,i]=k.split('-'); const d=CAMPOS.filter(c=>c!=='reb'||!('oreb' in s)).map(c=>[c,+a[c]||0,+s[c]||0]).filter(x=>x[1]!==x[2]);
       if(d.length){ const p=quem(t,+i); ps.push({t,n:+i,mud:d.map(([c,x,y])=>({campo:c,de:x,para:y})),txt:'#'+p.cam+' '+p.nome+' ('+tit(t)+'): '+d.map(([c,x,y])=>NOME[c]+' '+x+'→'+y).join(', ')}); } });
     if(ps.length) add({tipo:'correcao',itens:ps,txt:'✏️ Correção (EDITA ESTAT.) · '+ps.map(x=>x.txt).join(' · ')}); return r; }; }
+})();
+</script>
+
+
+<!-- ===== Scout 4.2 · LANCE A LANCE NA PLANILHA E NO FIREBASE (Magno, 29/11/2026) =====
+ Como no 4.1: a PLANILHA ("Klaus TV - Lance a lance 4.2", uma linha por lance) é o arquivo oficial e o FIREBASE é o ao vivo.
+ Só vão os lances marcados com a ⭐ estatística ligada (🧪 Teste sozinho fica só nesta tela, como já era).
+ Vai só o que ainda não foi (o aparelho lembra até onde mandou); se a internet cair, manda tudo quando voltar.
+ Firebase: /aovivo/[jogo]/l42/[chave] · /aovivo/[jogo]/l42m guarda a versão e o "zerado" (🧪 desligado = apaga e começa limpo).
+ Telinha "Entrar no scout" só na 1ª vez em cada aparelho (o mesmo usuário do 4.1; quem já entrou no 4.1 não precisa entrar de novo). -->
+<style>
+#k42fbEnt{display:none;position:fixed;inset:0;z-index:9500;background:rgba(5,10,20,.82);align-items:center;justify-content:center}
+#k42fbEnt.on{display:flex}
+#k42fbEnt .cx{background:#0e1626;border:2px solid #2c4a80;border-radius:12px;padding:22px 26px;width:380px;max-width:calc(100vw - 30px);box-sizing:border-box;color:#fff;font-family:Arial;box-shadow:0 10px 40px #000}
+#k42fbEnt h4{margin:0 0 6px;font:700 18px Oswald,Arial;letter-spacing:1px;color:#ffd54f}#k42fbEnt p{margin:0 0 14px;font-size:13px;color:#9fb0d6;line-height:1.4}
+#k42fbEnt label{display:block;font-size:12px;color:#9fb0d6;margin:8px 0 4px}#k42fbEnt input{width:100%;box-sizing:border-box;height:38px;border-radius:6px;border:1px solid #2c4a80;background:#08101e;color:#fff;font-size:15px;padding:0 10px}
+#k42fbEnt .bt{display:flex;gap:10px;margin-top:16px}#k42fbEnt button{flex:1;height:40px;border-radius:8px;border:0;font:700 14px Arial;cursor:pointer}
+#k42fbEnt .si{background:#1f9a55;color:#fff}#k42fbEnt .nao{background:#2a3550;color:#cfd8ee}#k42fbEnt .er{color:#ff8a80;font-size:13px;min-height:18px;margin-top:8px}
+</style>
+<div id="k42fbEnt"><div class="cx"><h4>ENTRAR NO SCOUT</h4><p>Só na 1ª vez neste aparelho. Liga o envio de cada lance para o Ao Vivo. Depois o aparelho fica lembrado.</p><label>Usuário do scout</label><input id="k42fbEm" type="email" value="scout@klaustv.com" autocomplete="username"><label>Senha</label><input id="k42fbSe" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')k42fbEntra()"><div class="er" id="k42fbEr"></div><div class="bt"><button class="nao" onclick="k42fbFecha()">Agora não</button><button class="si" onclick="k42fbEntra()">Entrar</button></div></div></div>
+<script>
+(function(){
+const jogo=()=>typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID?KT_JOGO_ID:'';
+const z=()=>typeof KT_ZERADO!=='undefined'?KT_ZERADO:0;
+const leitura=()=>typeof KT_LEITURA!=='undefined'&&KT_LEITURA;
+const ligada=()=>!!jogo()&&typeof KT_OFICIAL!=='undefined'&&KT_OFICIAL==='4.0'&&!leitura();
+const pK=d=>'kt42_ll'+d+'_'+jogo()+'_'+z();   // até onde já mandou (planilha / Firebase)
+const pLer=d=>{ try{ return +localStorage.getItem(pK(d))||0; }catch(e){ return 0; } };
+const pGrava=(d,n)=>{ try{ localStorage.setItem(pK(d),String(n)); }catch(e){} };
+const lista=()=>typeof window.k42LanceALance==='function'?k42LanceALance():[];
+const limpa=e=>JSON.parse(JSON.stringify(e));
+function fila(d,max){ const ll=lista(), i0=pLer(d), out=[]; let fim=i0; for(let i=i0;i<ll.length&&out.length<max;i++){ fim=i+1; if(ll[i].ao&&ll[i].k) out.push(ll[i]); } return {out,fim}; }
+// ---- planilha (arquivo oficial) ----
+let PL=false;
+async function envPlanilha(){ if(PL||!jogo()||leitura()||typeof kt_apiSc!=='function') return; const id=jogo(), {out,fim}=fila('pl',60);
+  if(!out.length){ if(fim>pLer('pl')) pGrava('pl',fim); return; }
+  PL=true; try{ const r=await kt_apiSc({acao:'salvarLances42',id,lances:out}); if(r&&r.ok&&jogo()===id) pGrava('pl',fim); } finally { PL=false; } }
+setInterval(envPlanilha,4000);
+// ---- Firebase (ao vivo) ----
+const FB={carregando:false,db:null,user:null,meta:'',envia:false,viu:false};
+function carrega(){ if(FB.carregando) return; FB.carregando=true;
+  const V='10.14.1', js=['app','auth','database'].map(n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
+  const um=u=>new Promise((ok,er)=>{ const sc=document.createElement('script'); sc.src=u; sc.onload=ok; sc.onerror=er; document.head.appendChild(sc); });
+  um('firebase-config.js').then(()=>js.reduce((p,u)=>p.then(()=>um(u)),Promise.resolve())).then(()=>{
+    if(!firebase.apps.length) firebase.initializeApp(window.KT_FIREBASE); FB.db=firebase.database();
+    firebase.auth().onAuthStateChanged(u=>{ FB.user=u; FB.meta=''; if(u) k42fbFecha(); else if(ligada()&&!FB.viu) abre(); });
+  }).catch(()=>{ FB.carregando=false; if(typeof kt_msg==='function') kt_msg('⚠️ Sem internet para o Ao vivo (Firebase) · os lances ficam guardados e vão quando a internet voltar'); }); }
+function abre(){ FB.viu=true; document.getElementById('k42fbEr').textContent=''; document.getElementById('k42fbEnt').classList.add('on'); setTimeout(()=>document.getElementById('k42fbSe').focus(),50); }
+window.k42fbFecha=()=>{ document.getElementById('k42fbEnt').classList.remove('on'); document.getElementById('k42fbSe').value=''; };
+window.k42fbEntra=async function(){ const em=document.getElementById('k42fbEm').value.trim(), se=document.getElementById('k42fbSe').value, er=document.getElementById('k42fbEr');
+  if(!window.firebase||!FB.db){ carrega(); er.textContent='Carregando o Firebase… toque em Entrar de novo em alguns segundos'; return; }
+  er.textContent='Entrando…';
+  try{ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); await firebase.auth().signInWithEmailAndPassword(em,se); if(typeof kt_msg==='function') kt_msg('✅ Scout liberado neste aparelho · Ao vivo ligado'); }
+  catch(e){ er.textContent=/password|credential|user/i.test(e.code||'')?'Usuário ou senha não conferem':'Não deu para entrar ('+(e.code||'erro')+')'; } };
+async function envFirebase(){ if(FB.envia||!FB.user||!FB.db||!jogo()||leitura()) return; const id=jogo(), base='aovivo/'+id+'/';
+  FB.envia=true;
+  try{
+    if(FB.meta!==id+'_'+z()){   // 1ª vez neste jogo: se o jogo foi zerado (🧪), apaga o lance a lance velho do Firebase
+      const m=(await FB.db.ref(base+'l42m').once('value')).val();
+      if(!m||+m.z!==+z()){ await FB.db.ref().update({[base+'l42']:null,[base+'l42m']:{v:'4.2',z:z(),ts:Date.now()}}); }
+      FB.meta=id+'_'+z(); }
+    const {out,fim}=fila('fb',200);
+    if(out.length){ const up={}; out.forEach(e=>up[base+'l42/'+e.k]=limpa(e)); await FB.db.ref().update(up); }
+    if(jogo()===id&&fim>pLer('fb')) pGrava('fb',fim);
+  }catch(e){ if(/permission/i.test(String(e))&&typeof kt_msg==='function') kt_msg('⚠️ Ao vivo (Firebase) sem permissão para gravar o lance a lance do 4.2'); }
+  finally{ FB.envia=false; } }
+setInterval(()=>{ if(ligada()&&!FB.carregando) carrega(); envFirebase(); },1500);
 })();
 </script>
 

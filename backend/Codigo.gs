@@ -34,6 +34,7 @@ function doPost(e) {
   if (p.acao === 'dadosClassificacao') return responder(dadosClassificacao());
   if (p.acao === 'dadosCalendario') return responder(dadosCalendario());
   if (p.acao === 'visita') return responder(contarVisita(p.novo));
+  if (p.acao === 'lances42') return responder(lances42(p.id, p.desde));
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     switch (p.acao) {
@@ -52,6 +53,7 @@ function doPost(e) {
       case 'scoutOficial': return responder(scoutOficial(p.token, p.id, p.versao, p.ligar));
       case 'modoTeste': return responder(modoTeste(p.token, p.id, p.ligar));
       case 'lances41': return responder(lances41(p.id));
+      case 'salvarLances42': return responder(salvarLances42(p.token, p.id, p.lances));
       case 'salvarData': return responder(salvarData(p.token, p.id, p.dataHora));
       case 'salvarFoto': return responder(salvarFoto(p.token, p.chave, p.imagem));
       case 'listarFotos': return responder(listarFotos(p.token));
@@ -345,6 +347,7 @@ function modoTeste(token, id, ligar) {
   if (!em) return { ok: false, teste: false, erro: 'Este jogo não está em modo teste · nada foi zerado.' };
   abaJogos().getRange(j.linha, 9, 1, 5).setValues([['', '', 0, 0, new Date()]]);   // números, status e placar voltam ao original
   const la = abaLances41(); if (la.getLastRow() > 1) { const ids = la.getRange(2, 1, la.getLastRow() - 1, 1).getValues().map(r => r[0]); const i = ids.indexOf(id); if (i >= 0) la.deleteRow(i + 2); }
+  apagarLances42(id);   // lance a lance do 4.2 (planilha própria) também volta zerado
   gravarOficial(id, ''); gravarPropJogo('te_', id, ''); gravarPropJogo('ze_', id, Date.now());
   CacheService.getScriptCache().remove('l41_' + id);
   return { ok: true, teste: false, zerado: true };
@@ -394,6 +397,66 @@ function lances41(id) {
   const n = Number(v[2] || 0); const r = { ok: true, lances: jsonOu(v.slice(3, 3 + n).join(''), []) };
   try { c.put('l41_' + id, JSON.stringify(r), 4); } catch (e) {}
   return r;
+}
+/* ---------- Scout PRO 4.2 · LANCE A LANCE (Magno, 29/11/2026) ----------
+   Planilha própria "Klaus TV - Lance a lance 4.2" (o servidor cria sozinho na 1ª vez, na mesma pasta da planilha do site),
+   aba Lances: UMA LINHA POR LANCE · jogo, chave, hora, quarto, relógio, placar, tipo, time, camisa, jogador, lance e o JSON completo.
+   É o arquivo oficial do lance a lance; o ao vivo vem pelo Firebase (/aovivo/[jogo]/l42), mandado direto pelo Scout.
+   O Scout manda só os lances novos; a chave (k) de cada lance evita linha repetida se um envio for repetido. */
+const LL42_COLS = ['jogo', 'chave', 'hora', 'quarto', 'relogio', 'placar', 'tipo', 'time', 'camisa', 'jogador', 'lance', 'json'];
+function abaLances42() {
+  const pr = PropertiesService.getScriptProperties(); const id = pr.getProperty('ll42_planilha'); let ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Klaus TV - Lance a lance 4.2'); pr.setProperty('ll42_planilha', ss.getId());
+    try { const pai = DriveApp.getFileById(PLANILHA_ID).getParents(); if (pai.hasNext()) DriveApp.getFileById(ss.getId()).moveTo(pai.next()); } catch (e) {}
+    const sh = ss.getSheets()[0]; sh.setName('Lances');
+    sh.getRange(1, 1, 1, LL42_COLS.length).setValues([LL42_COLS]).setFontWeight('bold'); sh.setFrozenRows(1);
+  }
+  return ss.getSheetByName('Lances') || ss.getSheets()[0];
+}
+function linhasLances42(sh, id) {   // números das linhas do jogo (busca só na coluna A)
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(String(id)).matchEntireCell(true).findAll().map(r => r.getRow()).sort((a, b) => a - b);
+}
+function chavesLances42(sh, id) {
+  const c = CacheService.getScriptCache(); const hit = c.get('ll42k_' + id); if (hit) return JSON.parse(hit);
+  const ks = linhasLances42(sh, id).map(l => String(sh.getRange(l, 2).getValue()));
+  try { c.put('ll42k_' + id, JSON.stringify(ks), 21600); } catch (e) {}
+  return ks;
+}
+function salvarLances42(token, id, lances) {
+  const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
+  id = String(id || ''); const j = lerJogos().find(x => x.id === id); if (!j) return { ok: false, erro: 'Jogo não encontrado.' };
+  const ze = Number(propJogo('ze_', id) || 0);
+  const sh = abaLances42(); const tem = chavesLances42(sh, id); const ja = {}; tem.forEach(k => ja[k] = 1);
+  const novos = (Array.isArray(lances) ? lances : []).filter(e => e && e.k && !ja[e.k] && !(ze && Number(e.ts || 0) < ze));   // lance de antes do 🧪 zerar não vale
+  if (novos.length) {
+    const lin = novos.map(e => [id, String(e.k), Utilities.formatDate(new Date(Number(e.ts) || Date.now()), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss'), e.q || '', "'" + (e.rel || ''), "'" + (e.placar || ''), e.tipo || '',
+      e.t ? (e.t === 'A' || e.t === 'B' ? e.t : String(e.t)) : '', e.cam ? "'" + e.cam : '', e.nome || '', String(e.txt || ''), JSON.stringify(e).slice(0, 49000)]);
+    sh.getRange(sh.getLastRow() + 1, 1, lin.length, LL42_COLS.length).setValues(lin);
+    novos.forEach(e => tem.push(String(e.k)));
+    const c = CacheService.getScriptCache(); try { c.put('ll42k_' + id, JSON.stringify(tem), 21600); } catch (e) {} c.remove('ll42_' + id);
+  }
+  return { ok: true, gravados: novos.length, total: tem.length };
+}
+function lances42(id, desde) {   // leitura pública (Ao vivo, PDF): todos os lances do jogo ou só os depois de "desde" (ts)
+  id = String(id || ''); if (!id) return { ok: false, erro: 'Sem jogo.' };
+  const c = CacheService.getScriptCache(); let r = null; const hit = c.get('ll42_' + id);
+  if (hit) r = JSON.parse(hit);
+  else {
+    const sh = abaLances42(); const ls = linhasLances42(sh, id);
+    const lances = ls.map(l => jsonOu(sh.getRange(l, 12).getValue(), null)).filter(Boolean);
+    const ze = Number(propJogo('ze_', id) || 0);
+    r = { ok: true, lances: lances.filter(e => !(ze && Number(e.ts || 0) < ze)) };
+    try { c.put('ll42_' + id, JSON.stringify(r), 4); } catch (e) {}
+  }
+  const d = Number(desde || 0); return d ? { ok: true, lances: r.lances.filter(e => Number(e.ts || 0) > d) } : r;
+}
+function apagarLances42(id) {
+  try { const sh = abaLances42(); const ls = linhasLances42(sh, id);
+    for (let i = ls.length - 1; i >= 0;) { let f = i; while (f > 0 && ls[f - 1] === ls[f] - 1) f--; sh.deleteRows(ls[f], ls[i] - ls[f] + 1); i = f - 1; }
+    const c = CacheService.getScriptCache(); c.remove('ll42k_' + id); c.remove('ll42_' + id); } catch (e) {}
 }
 function salvarData(token, id, dataHora) {
   const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
