@@ -2503,5 +2503,62 @@ setTimeout(lugar,0); setTimeout(lugar,400); setTimeout(lugar,1200);
 })();
 </script>
 
+
+<!-- ===== Scout 4.2 · ROUBO (STL+) COM O TO DO ADVERSÁRIO (Magno, 29/11/2026) =====
+ Vale nos layouts 1, 2 e 3. Ao tocar STL+ para o jogador escolhido, abre colada no botão uma janela
+ com os 5 jogadores do OUTRO time que estão em quadra naquele momento (já com as substituições feitas).
+ Tocou num deles: a janela fecha, o roubo (STL) vai para quem roubou e o erro (TO) vai para o adversário tocado.
+ Esc, ✕ ou clique fora da janela = cancela (nada é marcado). STL− continua livre, sem janela.
+ Se o outro time ainda não tem ninguém com status em quadra, a janela mostra o elenco todo dele. -->
+<style>
+#k42Stl{position:fixed;z-index:9200;display:none;background:#0b1424;border:2px solid #ffd54f;border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.75);font:700 13px Arial;color:#fff;text-align:center;max-width:min(560px,calc(100vw - 8px))}
+#k42Stl.on{display:block}
+#k42Stl .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 7px;color:#ffe9a3;white-space:nowrap}
+#k42Stl .tt span{cursor:pointer;background:#2a3248;color:#fff;border-radius:5px;padding:1px 8px}
+#k42Stl .sub{color:#8fb8ff;font:600 11px Arial;margin:-3px 0 7px}
+#k42Stl .js{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#k42Stl .js button{font:800 13px Arial;border:2px solid var(--k42c,#ff9f43);border-radius:8px;padding:8px 10px;cursor:pointer;color:#fff;background:#16233a;min-width:92px;line-height:1.15}
+#k42Stl .js button:hover{background:#24395c}
+#k42Stl .js button b{display:block;font:700 18px Oswald,Arial}
+#k42Stl .js button small{display:block;font:600 11px Arial;color:#c9d6ee;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<script>
+(function(){
+const box=document.createElement('div'); box.id='k42Stl'; document.body.appendChild(box);
+const fecha=()=>box.classList.remove('on');
+window.k42FechaStl=fecha;
+const info=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i], c=kt_linha(t,i); return {cam:c?c.cells[0].textContent.trim():String(i), nome:inf?(inf.apelido||inf.nome):('Jogador '+i), cheio:inf?inf.nome:('Jogador '+i)}; };
+const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.trim():'Time '+t; };
+const cadastrado=(t,i)=>!(typeof KT_JOGO_ID!=='undefined'&&KT_JOGO_ID)||!!(typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i]);
+function adversarios(op){ const todos=[...Array(12)].map((_,k)=>k+1).filter(i=>cadastrado(op,i)); const q=todos.filter(i=>typeof k42EmQuadra==='function'&&k42EmQuadra(op,i));
+  const l=q.length?q:todos; return {lista:l.sort((a,b)=>(+info(op,a).cam||99)-(+info(op,b).cam||99)), emQuadra:q.length>0}; }
+// marca usando o addOther normal (respeita ⭐/🧪, segunda tela, jogo travado): 1º o STL de quem roubou, depois o TO do adversário
+function marca(t,i,op,j){ const k=t+'-'+i, s=stats[k], antes=+s.stl||0; addOther(t,'stl',1); if((+s.stl||0)===antes) return;
+  const sT=selectedTeam, sP=selectedPlayer; selectedTeam=op; selectedPlayer=j; try{ addOther(op,'to',1); } finally { selectedTeam=sT; selectedPlayer=sP; }
+  const a=info(t,i), b=info(op,j); if(typeof kt_msg==='function') kt_msg('🫳 Roubo · #'+a.cam+' '+a.cheio+' ('+tit(t)+') · TO para #'+b.cam+' '+b.cheio+' ('+tit(op)+')'); }
+function abre(btn,t,i){ const op=t==='A'?'B':'A', ad=adversarios(op), a=info(t,i);
+  if(!ad.lista.length){ if(typeof kt_msg==='function') kt_msg('⚠️ '+tit(op)+' não tem jogadores para receber o TO'); return; }
+  const tb=document.getElementById('table'+op), cor=tb?getComputedStyle(tb).getPropertyValue('--k42c').trim():''; if(cor) box.style.setProperty('--k42c',cor);
+  box.innerHTML=`<div class="tt"><b>🫳 Roubo de #${a.cam} ${a.nome} · quem perdeu a bola?</b><span title="Cancelar (Esc)">✕</span></div>`+
+    `<div class="sub">${ad.emQuadra?'Em quadra no '+tit(op):'⚠️ Nenhum jogador do '+tit(op)+' com status em quadra · mostrando o elenco todo'}</div>`+
+    `<div class="js">`+ad.lista.map(j=>{ const b=info(op,j); return `<button type="button" data-j="${j}" title="#${b.cam} ${b.cheio}"><b>#${b.cam}</b><small>${b.nome}</small></button>`; }).join('')+`</div>`;
+  box.querySelector('.tt span').onclick=e=>{ e.stopPropagation(); fecha(); };
+  box.querySelectorAll('.js button').forEach(x=>x.onclick=e=>{ e.stopPropagation(); fecha(); marca(t,i,op,+x.dataset.j); });
+  box.classList.add('on'); const q=btn.getBoundingClientRect(), bw=box.offsetWidth, bh=box.offsetHeight;
+  let tp=q.top-bh-8; if(tp<4) tp=q.bottom+8; box.style.left=Math.max(4,Math.min(innerWidth-bw-4,q.left+q.width/2-bw/2))+'px'; box.style.top=Math.max(4,Math.min(innerHeight-bh-4,tp))+'px'; }
+document.addEventListener('click',e=>{
+  if(box.classList.contains('on')&&!box.contains(e.target)) fecha();
+  const b=e.target.closest('button[onclick]'); if(!b) return; const m=(b.getAttribute('onclick')||'').match(/^addOther\((.+?),'stl',1\)/); if(!m) return;
+  let t=m[1].trim(); t=t==='kt2T()'?kt2T():t.replace(/'/g,'');
+  if(t!==selectedTeam||!selectedPlayer) return;   // sem jogador escolhido: segue o aviso normal
+  if(document.documentElement.classList.contains('k42Ed')) return;
+  if((typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO)) return;
+  if(typeof kt_travaMarcar==='function'&&kt_travaMarcar()) return;   // ⭐ desligado: o 4.0 mostra o aviso normal
+  e.stopImmediatePropagation(); e.preventDefault(); abre(b,t,selectedPlayer);
+},true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('on')) fecha(); });
+})();
+</script>
+
 </body>
 </html>
