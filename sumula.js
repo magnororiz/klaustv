@@ -16,11 +16,22 @@ const DEF=p=>V(p,'reb')+V(p,'stl')+V(p,'blk');
 const KT_DUP_CATS=['pts','reb','ast','blk','stl'];
 const KT_NIVEIS={2:'Duplo-duplo',3:'Triplo-duplo',4:'Quádruplo-duplo',5:'Quíntuplo-duplo'};
 const KT_DUP_ROT={pts:'pts',reb:'reb',ast:'ast',blk:'toc',stl:'rou'};
-function premDefensores(js,g){ const sm=p=>g(p,'reb')+g(p,'blk')+g(p,'stl');
+/* Defensor dos jogos do Scout 4.1 e 4.2 (Magno e Klaus, 30/11/2026): REBD +1 · roubo +2 · toco +2 (rebote ofensivo não conta);
+ * não precisa ter um de cada, basta 1 ponto de defesa; empate: roubos, tocos, rebotes defensivos, pontos, eficiência.
+ * Só vale para o defensor: a eficiência continua 1 para 1. Jogos do 4.0 seguem a regra antiga (acima). */
+function defNovo(j){ const of=String((j&&j.oficial)||''), v=String(((j&&j.stats)||{}).versao||''); const x=of||v; return x==='4.1'||x==='4.2'; }
+function defPontos(p,g,novo){ return novo?g(p,'dreb')+2*g(p,'stl')+2*g(p,'blk'):g(p,'reb')+g(p,'blk')+g(p,'stl'); }
+function defRotulo(novo){ return novo?'REBD + 2×ROU + 2×TOC':'REB + TOC + ROU'; }
+// lance a lance: quanto o lance vale para o defensor (só nos jogos do 4.1 e 4.2)
+function defLance(nm){ const t=String(nm||''); return /^Rebote defensivo/i.test(t)?1:/^(Roubo de bola|Toco)\b/i.test(t)?2:0; }
+function premDefensores(js,g,novo){
+  if(novo){ const sm=p=>defPontos(p,g,true);
+    return js.filter(p=>sm(p)>0).sort((a,b)=>sm(b)-sm(a)||g(b,'stl')-g(a,'stl')||g(b,'blk')-g(a,'blk')||g(b,'dreb')-g(a,'dreb')||g(b,'pts')-g(a,'pts')||g(b,'eff')-g(a,'eff')); }
+  const sm=p=>g(p,'reb')+g(p,'blk')+g(p,'stl');
   return js.filter(p=>g(p,'reb')>=1&&g(p,'blk')>=1&&g(p,'stl')>=1).sort((a,b)=>sm(b)-sm(a)||g(b,'reb')-g(a,'reb')||g(b,'blk')-g(a,'blk')||g(b,'stl')-g(a,'stl')); }
 function premDuplos(js,g){ const out=[]; js.forEach(p=>{ const ks=KT_DUP_CATS.filter(k=>g(p,k)>=10); if(ks.length>=2) out.push({p,n:ks.length,nome:KT_NIVEIS[ks.length],txt:ks.map(k=>g(p,k)+' '+KT_DUP_ROT[k]).join(' · ')}); });
   return out.sort((a,b)=>a.n-b.n||g(b.p,'pts')-g(a.p,'pts')||g(b.p,'reb')-g(a.p,'reb')); }
-window.KTPremios={defensores:premDefensores,duplos:premDuplos,NIVEIS:KT_NIVEIS};
+window.KTPremios={defensores:premDefensores,duplos:premDuplos,NIVEIS:KT_NIVEIS,defNovo,defPontos,defRotulo,defLance};
 // mesmos critérios do Scout
 const CRIT={0:[p=>V(p,'eff'),p=>V(p,'pts'),p=>V(p,'reb'),DEF],1:[p=>V(p,'pts'),p=>V(p,'eff')],2:[p=>V(p,'reb'),DEF,p=>V(p,'eff'),p=>V(p,'pts')],
   4:[p=>V(p,'eff'),p=>V(p,'pts')],5:[p=>V(p,'eff'),p=>V(p,'pts')]};
@@ -37,7 +48,7 @@ function jogadores(jogo,o){ const m=jogo.meta||{}, st=jogo.stats||{}, out=[];
 
 function destaques(jogo,js,o){ const pr=(jogo.stats||{}).prem; const out=[];
   const nomeP=i=>i<6?PREM_BASE[i].replace('Time A',o.nomeTime('A')).replace('Time B',o.nomeTime('B')):'';
-  const auto=i=>{ if(i===3) return premDefensores(js,V).slice(0,1); if(i===4||i===5){ const t=i===4?'A':'B'; return ordena(js.filter(p=>p.t===t),CRIT[i]).slice(0,1); }
+  const auto=i=>{ if(i===3) return premDefensores(js,V,defNovo(jogo)).slice(0,1); if(i===4||i===5){ const t=i===4?'A':'B'; return ordena(js.filter(p=>p.t===t),CRIT[i]).slice(0,1); }
     const r=ordena(js,CRIT[i]); if(!r.length) return []; if(i!==1) return [r[0]];
     const mx=V(r[0],'pts'); return r.filter(p=>V(p,'pts')===mx); }; // empate na cestinha: todos
   if(Array.isArray(pr)&&pr.length){

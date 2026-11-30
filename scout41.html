@@ -1057,7 +1057,9 @@ const COR={a:'background:#1E5BD8;box-shadow:0 0 0 2px #fff',b:'background:#E8590
 function logDesenha(){ const ul=document.getElementById('lal');
   if(!LOG.length){ ul.innerHTML='<li class="vz">Nenhum lance registrado ainda · cada botão que você usar aparece aqui</li>'; return; }
   ul.innerHTML=LOG.map((e,i)=>{ const ant=LOG[i+1], dt=ant?'+'+mmss((e.real-ant.real)/1000).replace(/^0/,''):'';
-    return `<li><span class="h">≈${mmss(restante(e.q,e.raw))}</span><span class="dt">${dt}</span><span class="q">${NQ(e.q)}</span><span class="d" style="${e.t?COR[e.t]:''}"></span><span class="c">${e.n}</span><span>${e.nm}</span><span class="ac ${e.k}">${e.a}</span></li>`; }).join(''); }
+    return `<li><span class="h">≈${mmss(restante(e.q,e.raw))}</span><span class="dt">${dt}</span><span class="q">${NQ(e.q)}</span><span class="d" style="${e.t?COR[e.t]:''}"></span><span class="c">${e.n}</span><span>${e.nm}</span><span class="ac ${e.k}">${e.a}${defL(e.nm)?' · DEF +'+defL(e.nm):''}</span></li>`; }).join(''); }
+// pontos do Defensor do jogo no lance a lance: rebote defensivo +1, roubo +2, toco +2 (Magno e Klaus, 30/11/2026) · a eficiência não muda
+function defL(nm){ const t=String(nm||''); return /^Rebote defensivo/i.test(t)?1:/^(Roubo de bola|Toco)\b/i.test(t)?2:0; }
 reg(null,'','','Início do 1º Q · 10:00 · relógio espera o ▶ (marque antes o quinteto inicial)','qt');
 
 // ===== JOGO DE VERDADE + GRAVAÇÃO NA PLANILHA (Scout PRO 4.1 · Magno, 25/11/2026) =====

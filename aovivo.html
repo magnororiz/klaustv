@@ -686,11 +686,11 @@ function kt_render(j){ KT_ULT_ST=status(j);
     const dup=KTPremios.duplos(todos,gP);
     [2,3,4,5].forEach(n=>{ const l=dup.filter(d=>d.n===n); if(!l.length) return; const tx={}; l.forEach(d=>tx[d.p.reg]=d.txt);
       premios+=blocoP('⭐ '+KTPremios.NIVEIS[n],l.filter(d=>d.p.sig===sa).map(d=>d.p),l.filter(d=>d.p.sig===sb).map(d=>d.p),()=>'',p=>tx[p.reg]); });
-    const def=KTPremios.defensores(todos,gP); const sd=p=>gP(p,'reb')+gP(p,'blk')+gP(p,'stl');
+    const dN=KTPremios.defNovo(j); const def=KTPremios.defensores(todos,gP,dN); const sd=p=>KTPremios.defPontos(p,gP,dN);   // 4.1/4.2: REBD +1 · ROU +2 · TOC +2 (Magno e Klaus, 30/11/2026)
     // Defensor do jogo: um só, o que está na frente (dos dois times), centralizado na faixa do time dele (Magno, 20/11)
     if(def.length){ const dp=def[0], dc=dp.sig===sa?ca:cb;
       premios+=`<div class="bloco"><div class="tit" style="grid-template-columns:1fr"><div>🛡️ Defensor do jogo</div></div><div class="defUm"><div class="defFx" style="background:${dc};color:${txt2(dc)}"><img src="${escudo(dp.sig)}" alt="">${esc(D.curto[dp.sig]||dp.sig)}</div>
-        <div class="defCorpo"><img class="defF" src="${foto(dp.reg)}" alt="" onclick="kt_card('${dp.reg}','${dp.lado}')"><div><div class="defNm lidNm" onclick="kt_card('${dp.reg}','${dp.lado}')">${nomeJ(dp)}</div><div class="defV">${sd(dp)}<small>REB + TOC + ROU</small></div><div class="det">${gP(dp,'reb')} reb · ${gP(dp,'blk')} toc · ${gP(dp,'stl')} rou</div></div></div></div></div>`; }
+        <div class="defCorpo"><img class="defF" src="${foto(dp.reg)}" alt="" onclick="kt_card('${dp.reg}','${dp.lado}')"><div><div class="defNm lidNm" onclick="kt_card('${dp.reg}','${dp.lado}')">${nomeJ(dp)}</div><div class="defV">${sd(dp)}<small>${KTPremios.defRotulo(dN)}</small></div><div class="det">${dN?gP(dp,'dreb')+' rebd':gP(dp,'reb')+' reb'} · ${gP(dp,'blk')} toc · ${gP(dp,'stl')} rou</div></div></div></div></div>`; }
     // Destaques do jogo: os dois escolhidos no Scout (um de cada time); sem escolha, o de maior eficiência de cada time
     const pr=(j.stats||{}).prem; const esc1=(i,js)=>{ const x=Array.isArray(pr)?pr.find(y=>+y[0]===i && y[4]):null; const p=x?js.find(q=>String(q.reg)===String(x[4]||'')):null;
       return p||js.filter(q=>gP(q,'eff')>0||gP(q,'pts')>0).sort((a,b)=>gP(b,'eff')-gP(a,'eff')||gP(b,'pts')-gP(a,'pts'))[0]; };
@@ -848,7 +848,7 @@ function kt_cardDesenha(){ if(!KT_CARD||!KT_ULT) return; const j=KT_ULT, m=j.met
   const tdsC=jogadores(j,'A').concat(jogadores(j,'B')); const mvpC=tdsC.slice().sort(ordem('eff'))[0]; const ehMvp=!!(mvpC&&(+mvpC.eff||0)>0&&String(mvpC.reg)===KT_CARD.reg);
   const mxC=Math.max(0,...tdsC.map(x=>+x.pts||0)); const ehCes=mxC>0&&(+p.pts||0)===mxC; const parC=status(j)!=='final';
   // Defensor e Destaque na janelinha (Magno, 25/11/2026): mesmo cálculo dos Prêmios — defensor = 1º de KTPremios.defensores; destaque = escolhido no Scout (4 = time A, 5 = time B) ou a maior eficiência do time
-  const gC=(q,k)=>+q[k]||0; const defC=window.KTPremios?KTPremios.defensores(tdsC,gC)[0]:null; const ehDef=!!(defC&&String(defC.reg)===KT_CARD.reg);
+  const gC=(q,k)=>+q[k]||0; const defC=window.KTPremios?KTPremios.defensores(tdsC,gC,KTPremios.defNovo(j))[0]:null; const ehDef=!!(defC&&String(defC.reg)===KT_CARD.reg);
   const prC=(j.stats||{}).prem; const jsL=jogadores(j,l); const xD=Array.isArray(prC)?prC.find(y=>+y[0]===(l==='A'?4:5)&&y[4]):null;
   const desC=(xD&&jsL.find(q=>String(q.reg)===String(xD[4])))||jsL.filter(q=>gC(q,'eff')>0||gC(q,'pts')>0).sort((a,b)=>gC(b,'eff')-gC(a,'eff')||gC(b,'pts')-gC(a,'pts'))[0]; const ehDes=!!(desC&&String(desC.reg)===KT_CARD.reg);
   // duplo, triplo, quádruplo e quíntuplo-duplo (Magno, 20/11/2026): 10+ em PTS, REB, AST, TOC e ROU; mostra só o maior que ele tiver
@@ -940,10 +940,10 @@ function kt_lidHTML(j,ja,jb){
     const dup=KTPremios.duplos(todos,g);
     [2,3,4,5].forEach(n=>{ const l=dup.filter(d=>d.n===n); if(!l.length) return; const tx={}; l.forEach(d=>tx[d.p.reg]=d.txt);
       pr+=bloco('⭐ '+KTPremios.NIVEIS[n],l.filter(d=>d.p.sig===sa).map(d=>d.p),l.filter(d=>d.p.sig===sb).map(d=>d.p),()=>'','',p=>tx[p.reg]); });
-    const def=KTPremios.defensores(todos,g); const sd=p=>g(p,'reb')+g(p,'blk')+g(p,'stl');
+    const dN=KTPremios.defNovo(j); const def=KTPremios.defensores(todos,g,dN); const sd=p=>KTPremios.defPontos(p,g,dN);   // 4.1/4.2: REBD +1 · ROU +2 · TOC +2 (Magno e Klaus, 30/11/2026)
     // Defensor do jogo: um só (o que está na frente), centralizado na faixa do time dele (Magno, 20/11)
     if(def.length){ const dp=def[0], dc=dp.sig===sa?ca:cb;
-      pr+=`<div class="lpBloco"><div class="lpTit">🛡️ Defensor do jogo</div><div class="lpTime lpTimeC" style="background:${dc};color:${txt2(dc)}"><img src="${escudo(dp.sig)}" alt="">${esc(D.curto[dp.sig]||dp.sig)}</div><div class="lpUm">${linha(dp,1,sd(dp),RB+'+TOC+ROU','',['reb','blk','stl'])}</div></div>`; }
+      pr+=`<div class="lpBloco"><div class="lpTit">🛡️ Defensor do jogo</div><div class="lpTime lpTimeC" style="background:${dc};color:${txt2(dc)}"><img src="${escudo(dp.sig)}" alt="">${esc(D.curto[dp.sig]||dp.sig)}</div><div class="lpUm">${linha(dp,1,sd(dp),dN?'REBD+2×ROU+2×TOC':RB+'+TOC+ROU','',[dN?'dreb':'reb','blk','stl'])}</div></div>`; }
     const pm=(j.stats||{}).prem; const esc1=(i,js)=>{ const x=Array.isArray(pm)?pm.find(y=>+y[0]===i && y[4]):null; const p=x?js.find(q=>String(q.reg)===String(x[4]||'')):null;
       return p||js.filter(q=>g(q,'eff')>0||g(q,'pts')>0).sort((a,b)=>g(b,'eff')-g(a,'eff')||g(b,'pts')-g(a,'pts'))[0]; };
     const xA=esc1(4,ja), xB=esc1(5,jb);
@@ -963,11 +963,12 @@ function kt41_rest(q,raw,anc){ const dur=q<=4?600:300, A=(anc&&anc[q])||[[0,0]];
   return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'); }
 function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), {log,anc}=kt41_lances(j);
   const NQ=q=>q<=4?q+'º Q':(q-4)+'ª PR';
+  const dfL=nm=>window.KTPremios?KTPremios.defLance(nm):0;   // pontos do Defensor do jogo no lance (REBD +1 · ROU +2 · TOC +2) · Magno, 30/11/2026
   const li=log.map(e=>{ const c=e.t==='a'?ca:e.t==='b'?cb:'';
-    return `<li class="lal-${esc(e.k||'')}"><span class="lalH">${e.q?esc(NQ(+e.q))+' · '+kt41_rest(+e.q,+e.raw||0,anc):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.nm||'')}</b>${e.a?`<small>${esc(e.a)}</small>`:''}</span></li>`; }).join('');
+    return `<li class="lal-${esc(e.k||'')}"><span class="lalH">${e.q?esc(NQ(+e.q))+' · '+kt41_rest(+e.q,+e.raw||0,anc):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.nm||'')}</b>${e.a?`<small>${esc(e.a)}${dfL(e.nm)?' · DEF +'+dfL(e.nm):''}</small>`:''}</span></li>`; }).join('');
   return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
-    <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout).</div>`; }
+    <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout). EF = eficiência · DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
 /* ---------- Aba +/- (Scout PRO 4.1 · Magno, 26/11/2026) ----------
    Saldo do placar enquanto o jogador estava em quadra (calculado no Scout pelo quinteto inicial e pelas substituições). */
 function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado;
