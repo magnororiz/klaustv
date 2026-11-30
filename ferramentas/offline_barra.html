@@ -1,0 +1,10 @@
+<div class="ktoBarra">
+<button type="button" class="ktoBt verde" onclick="KTO_abrirMontar(false)" title="Monta um jogo novo com o banco de dados deste arquivo">➕ Montar jogo</button>
+<button type="button" class="ktoBt" onclick="KTO_abrirMontar(true)" title="Corrige o elenco, camisas, apelidos ou a data do jogo aberto (os números marcados ficam)">✏️ Corrigir jogo aberto</button>
+<button type="button" class="ktoBt azul" onclick="KTO_exportar()" title="Baixa o arquivo do jogo aberto para levar ao site">💾 Exportar jogo</button>
+<button type="button" class="ktoBt" onclick="document.getElementById('ktoArq').click()" title="Traz para este computador um arquivo de jogo exportado">📂 Importar arquivo</button>
+<button type="button" class="ktoBt" onclick="KTO_exportarTodos()" title="Cópia de segurança de todos os jogos deste computador">🗂️ Exportar todos</button>
+<button type="button" class="ktoBt" onclick="KTO_atualizarBanco(this)" title="Só com internet: busca times, atletas e camisas novos do site">🔄 Atualizar banco</button>
+<input type="file" id="ktoArq" accept=".json,application/json" style="display:none" onchange="KTO_importar(this)">
+<span class="ktoInfo"><span id="ktoBanco"></span> · <span id="ktoSalvo">💾 Os números ficam guardados neste computador a cada toque</span></span>
+</div>

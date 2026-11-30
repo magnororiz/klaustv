@@ -1,0 +1,46 @@
+<style>
+.ktoRodape{text-align:center;padding:18px;color:#8fa0b8;font-size:12px}
+#ktModo,#ktOficial,#ktTeste,#ktFaixaOficial,#ktFaixaLeitura,#ktFaixaTeste,#ktMapa{display:none!important}
+.ktoFaixa{justify-content:center;align-items:center;color:#ffd54f;font-weight:700;letter-spacing:1px;font-size:13px}
+.ktoBarra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;border-top:1px dashed #ffd54f55;padding-top:10px;margin-top:4px}
+.ktJM .ktoBarra .ktoBt{width:auto;min-width:150px;background:#2c3e50;color:#fff;border:1px solid #ffffff33;border-radius:8px;font-weight:700;cursor:pointer}
+.ktJM .ktoBarra .ktoBt.verde{background:#27ae60}.ktJM .ktoBarra .ktoBt.azul{background:#1e5bd8}
+.ktoInfo{flex-basis:100%;text-align:center;font-size:12px;color:#b9c4d6}
+#ktoMontar{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);overflow:auto;font-family:Arial,sans-serif}
+#ktoMontar.on{display:block}
+#ktoMontar .cx{max-width:1100px;margin:20px auto;background:#101826;border:2px solid #ffd54f;border-radius:12px;padding:16px;color:#fff}
+#ktoMontar h2{margin:0 0 12px;color:#ffd54f;font-size:20px}
+#ktoMontar .lin{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#ktoMontar select,#ktoMontar input{font-size:15px;padding:7px;border-radius:6px;border:1px solid #556;background:#1b2536;color:#fff}
+#ktoMontar .times{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){#ktoMontar .times{grid-template-columns:1fr}}
+#ktoMontar .tm{background:#0b1220;border-radius:10px;padding:10px}
+#ktoMontar .tm h3{margin:0 0 8px;font-size:16px}
+#ktoMontar .tm select{width:100%;margin-bottom:6px}
+#ktoMontar .lista{max-height:46vh;overflow:auto;border:1px solid #223;border-radius:8px;padding:4px}
+.ktoAtl{display:grid;grid-template-columns:22px 46px 1fr 120px;gap:6px;align-items:center;padding:3px 4px;border-bottom:1px solid #1c2638;cursor:pointer;font-size:14px}
+.ktoAtl:has(input[type=checkbox]:checked){background:#16351f}
+.ktoAtl.man .nm{color:#ffd54f}.ktoAtl small{color:#aaa}
+.ktoAtl input.ktoNum{width:40px;text-align:center;padding:4px}.ktoAtl input.ktoAp{width:110px;padding:4px;font-size:13px}
+#ktoMontar .cont{font-size:13px;color:#9fd;margin:6px 0}
+#ktoMontar .bts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+#ktoMontar button{font-size:15px;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+#ktoMontar .ok{background:#27ae60;color:#fff}#ktoMontar .nao{background:#555;color:#fff}#ktoMontar .mao{background:#8e6d00;color:#fff;width:100%;margin-top:6px}
+</style>
+<div id="ktoMontar"><div class="cx">
+<h2 id="ktoTitulo">➕ Montar jogo (sem internet)</h2>
+<div class="lin">
+<select id="ktoCat" onchange="KTO_catMudou()"></select>
+<label>Data e hora <input type="datetime-local" id="ktoData"></label>
+<input id="ktoGin" list="ktoGinList" placeholder="Ginásio" style="min-width:220px"><datalist id="ktoGinList"></datalist>
+<input id="ktoFed" placeholder="Nº do jogo na FBERJ (se tiver)" style="width:210px">
+</div>
+<div class="times">
+<div class="tm"><h3>Time A</h3><select id="ktoTimeA" onchange="KTO_timeMudou('A')"></select><input id="ktoNomeA" placeholder="Nome do time" style="display:none;width:100%;box-sizing:border-box;margin-bottom:6px">
+<div class="cont" id="ktoContA"></div><div class="lista" id="ktoListaA"></div><button type="button" class="mao" onclick="KTO_incluir('A')">✍️ Incluir jogador à mão</button></div>
+<div class="tm"><h3>Time B</h3><select id="ktoTimeB" onchange="KTO_timeMudou('B')"></select><input id="ktoNomeB" placeholder="Nome do time" style="display:none;width:100%;box-sizing:border-box;margin-bottom:6px">
+<div class="cont" id="ktoContB"></div><div class="lista" id="ktoListaB"></div><button type="button" class="mao" onclick="KTO_incluir('B')">✍️ Incluir jogador à mão</button></div>
+</div>
+<div class="cont">Vem marcado o último elenco salvo no site. Marque até 12 por time. Camisa e apelido dá para mudar aqui.</div>
+<div class="bts"><button type="button" class="nao" onclick="KTO_fechar()">Cancelar</button><button type="button" class="ok" onclick="KTO_salvarMontado()">✅ Salvar e abrir no Scout</button></div>
+</div></div>
