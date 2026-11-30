@@ -452,7 +452,7 @@ html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
 <!--/ktMenu-->
 
 
-<!--ktJogoMontado--><div class="ktJM"><button type="button" id="ktModo" class="ktModo" onclick="kt_trocarModoTela()" title="Trocar entre marcar o jogo e só acompanhar (segunda tela)">✏️ Marcando</button>
+<style>/*Klaus 29/11/2026: sem o botão 🧪 Teste no 4.0 (o teste é ligado/zerado pelo 4.1 ou 4.2)*/#ktTeste{display:none!important}</style><!--ktJogoMontado--><div class="ktJM"><button type="button" id="ktModo" class="ktModo" onclick="kt_trocarModoTela()" title="Trocar entre marcar o jogo e só acompanhar (segunda tela)">✏️ Marcando</button>
 <label for="ktSelJogo">🏀 Jogo montado</label>
 <div class="ktJogoVer"><select id="ktSelJogo" onchange="kt_abrirMontado(this.value)"><option value="">Carregando jogos montados…</option></select><button type="button" id="ktOficial" class="ktOficial" data-v="4.0" onclick="kt_ofClique()" title="⭐ Ligar estatística: a página Estatísticas ao vivo passa a mostrar o que este scout marca neste jogo">⭐ Ligar estatística</button><button type="button" id="ktTeste" class="ktTeste" onclick="kt_testeClique()" title="🧪 Modo teste: liga para testar; ao desligar, este jogo volta zerado">🧪 Teste</button></div>
 <div class="ktBtPar"><button type="button" class="ktBtSalvar" onclick="kt_salvarAndamento()" title="Grava o jogo na planilha agora">Salvar jogo</button><button type="button" class="ktBtFim" onclick="kt_finalizar(this)" title="Encerra o jogo: o Ao vivo para de atualizar e mostra JOGO FINALIZADO">Finalizar jogo</button></div>
@@ -1969,6 +1969,7 @@ function kt_ofPintar(){ const b=document.getElementById('ktOficial'), f=document
   else if(kt_encerrado(j)){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
   else if(KT_OFICIAL){ b.textContent='⭐ Estatística no '+KT_OFICIAL; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
   else { b.textContent='⭐ Ligar estatística'; b.title='Sem nenhum scout ligado, o Scout '+KT_VER+' já é o padrão: marca, grava e a página Estatísticas ao vivo mostra. Ligar a ⭐ deixa isso fixo neste jogo.'; }
+  b.style.display=(j&&KT_OFICIAL===KT_VER)?'':'none';   // Klaus (29/11/2026): sem o botão ⭐ no 4.0 · só aparece para DESLIGAR um jogo que já está com a ⭐ do 4.0 ligada
   const off=kt_travaMarcar(); document.documentElement.classList.toggle('ktDesligado',off);
   kt_testePintar(); }
 async function kt_ofApi(versao,ligar){ return kt_apiSc({acao:'scoutOficial',id:KT_JOGO_ID,versao,ligar}); }
