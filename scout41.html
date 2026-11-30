@@ -804,6 +804,7 @@ function cxHTML(){ const usou=LOG.some(e=>e.t);
   return `<span class="cxs"><select id="selTrava" class="${C.fim?'':'esc'}" onchange="trocaTrava(this.value)" title="Partida encerrada: travada ou liberada para editar"><option value="t"${C.edit?'':' selected'}>🔒 Travado</option><option value="e"${C.edit?' selected':''}>✏️ Editar</option></select></span>`; }
 const LIVRE='#selJogo,#selTrava,#bt40,#btStat,#laySeg,.lal,#stPainel';
 function bloqueio(e){ if(e.target.closest&&e.target.closest('.ktJM,#fbEnt')) return;   // a parte de cima (igual ao 4.0) sempre funciona
+  if(e.target.closest&&!e.target.closest('header.top, main.corpo')) return;   // menu do site, rodapé e o resto da página nunca travam: só a área do Scout (Magno, 30/11/2026 · o Klaus clicou no menu e levou o aviso)
   if(typeof K41!=='undefined'&&!K41.leitura&&typeof kt_travaMarcar==='function'&&kt_travaMarcar()&&!e.target.closest(LIVRE)){ e.stopImmediatePropagation(); e.preventDefault(); if(e.type==='click') kt_ofAviso(); return; }
   if(typeof K41!=='undefined'&&K41.leitura){ if(e.target.closest('#btModo,#selJogo,#btStat,#laySeg,.lal')||e.target.closest('#stPainel')) return;
     e.stopImmediatePropagation(); e.preventDefault(); if(e.type==='click') aviso('👁️ Segunda tela · só acompanha. Para marcar aqui, toque em 👁️ Segunda tela (lance a lance)'); return; }
