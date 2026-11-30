@@ -2182,7 +2182,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.cont
  Bolinha de status ao lado do nome dos 12 jogadores de cada time.
  Antes do jogo começar (nenhum número marcado ainda): liga e desliga à vontade, no máximo 5 por time.
  Depois do 1º número marcado: toda mudança é SUBSTITUIÇÃO — toca na bolinha de quem está no banco (fica piscando "ENTRA")
- e depois na de quem está em quadra (ou o contrário). A troca vai para o lance a lance (guardado neste computador).
+ e depois na de quem está em quadra. Sempre começa pelo banco: tocar primeiro em quem está em quadra não muda nada (pode ser engano). A troca vai para o lance a lance (guardado neste computador).
  Tocar de novo na mesma bolinha cancela. Os 5 em quadra ganham uma aura em volta do nome e ficam em cima; o banco fica embaixo, depois de uma linha; cada grupo pela camisa.
  No banco só a bolinha responde; em quadra, tocar em qualquer lugar da linha (menos a bolinha) escolhe o jogador para a estatística. -->
 <style>
@@ -2252,8 +2252,9 @@ function clica(t,i){
   if(!comecou()){   // antes do jogo: liga e desliga
     if(dentro){ Q[t]=Q[t].filter(x=>x!==i); solta(t,i); } else { if(Q[t].length>=5) return avisa(`⚠️ ${tit(t)} já tem 5 em quadra · tire um antes`); Q[t].push(i); }
     grava('quadra',Q); PEND=null; k42Desenha(); return; }
-  // jogo começou: substituição
+  // jogo começou: substituição · começa SEMPRE pela bolinha de quem está no banco (Magno, 29/11/2026)
   if(PEND&&PEND.t===t&&PEND.i===i){ PEND=null; k42Desenha(); return avisa('Substituição cancelada'); }
+  if(dentro&&!(PEND&&PEND.t===t&&!PEND.dentro)) return avisa('🔁 A substituição começa pelo jogador do banco · toque primeiro na bolinha de quem vai ENTRAR');   // toque por engano em quem está em quadra: nada muda
   if(PEND&&PEND.t===t&&PEND.dentro!==dentro){
     const sai=dentro?i:PEND.i, entra=dentro?PEND.i:i; Q[t]=Q[t].filter(x=>x!==sai); Q[t].push(entra); grava('quadra',Q); solta(t,sai);
     const it=k42LLAdd({tipo:'sub',t,sai,entra,txt:`🔁 ${tit(t)} · Sai ${nomeDe(t,sai)} · Entra ${nomeDe(t,entra)}`});
@@ -2605,8 +2606,9 @@ function grava(fn,args,k,antes){ const s=stats[k]; if(!s) return; const mud={}; 
 ['addMade','addMiss','removeMade','removeMiss','addOther'].forEach(fn=>{ const o=window[fn]; if(typeof o!=='function') return;
   window[fn]=function(){ const k=selectedTeam+'-'+selectedPlayer, antes=Object.assign({},stats[k]||{}), args=[...arguments]; const r=o.apply(this,arguments);
     queueMicrotask(()=>{ try{ grava(fn,args,k,antes); }catch(e){} }); return r; }; });
-// substituição: tocar na bolinha de status para o relógio (antes da troca)
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.k42St'); if(!b) return;
+// substituição: só a bolinha de quem está no BANCO (com o jogo já começado) para o relógio; a de quem está em quadra não faz nada
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.k42St'); if(!b||b.classList.contains('on')) return;
+  const comecou=Object.values(stats).some(x=>Object.values(x||{}).some(v=>+v)); if(!comecou) return;
   if(typeof window.k42RelPara==='function') k42RelPara('substituição'); },true);
 // EDITA ESTAT.: ao gravar a correção, entra no lance a lance o que mudou
 if(typeof window.k42Editar==='function'){ const o=window.k42Editar; let FOTO=null;
