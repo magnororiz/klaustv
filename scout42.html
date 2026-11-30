@@ -2120,7 +2120,7 @@ h+=lin(arco(r1))+lin(arco(r2)); for(const d of [-30,30]) h+=lin(raio(d,r1,r2)); 
     .map(([z,d])=>`<path class="zn" clip-path="url(#k42fora3)" data-z="${z}" d="${d}"/>`).join('');
   h+=`<path class="zn" data-z="tM" d="M0 ${M}H${W}V${H2}H0Z"/>`;
   h+=`<g clip-path="url(#k42fora3)">`+lin(`M0 ${yq}H${x1}M${x2} ${yq}H${W}`)+lin(`M${c[0]} ${c[1]}L${fL[0]} ${fL[1]}M${c[0]} ${c[1]}L${fR[0]} ${fR[1]}`)+`</g>`; }
-const g=document.getElementById('k42Z'); g.innerHTML=h;
+const g=document.getElementById('k42Z'); g.innerHTML=h; window.k42ZN=ZN;
 const box=document.getElementById('k42Q'), tip=document.getElementById('k42Tip'), tit=document.getElementById('k42T');
 let PEND=null, PASSA=false;   // PEND = botão esperando o local; PASSA = deixa o clique seguir para o 4.0
 g.querySelectorAll('.zn').forEach(p=>{
@@ -2217,6 +2217,9 @@ const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.
 function avisa(m){ if(typeof kt_msg==='function') kt_msg(m); }
 function bloqueado(){ return (typeof KT_LEITURA!=='undefined'&&KT_LEITURA)||(typeof KT_TRAVADO!=='undefined'&&KT_TRAVADO); }
 window.k42LanceALance=()=>ler('ll',[]);
+// grava qualquer acontecimento no lance a lance deste jogo (neste computador), com quarto, relógio e placar do momento
+window.k42LLAdd=e=>{ const ll=ler('ll',[]), r=typeof window.k42RelInfo==='function'?k42RelInfo():{}, sc=t=>{ const x=document.getElementById('score'+t); return x?+x.innerText||0:0; };
+  const it=Object.assign({ts:Date.now(),q:r.q||'',rel:r.rel||'',placar:sc('A')+' x '+sc('B')},e); ll.push(it); grava('ll',ll); return it; };
 window.k42EmQuadra=(t,i)=>emQuadra()[t].includes(+i);
 // cores dos times (as mesmas do Montar Jogo e do Ao vivo · Magno, 29/11/2026)
 const KT42_CORES={"ABIG": ["#1F4E79", "#FFFFFF"], "ACEAR": ["#E2231A", "#FFFFFF"], "ASPCM": ["#2E3192", "#E2231A"], "BFR": ["#000000", "#FFFFFF"], "BSA": ["#F28C28", "#FFFFFF"], "CCL": ["#1F5FBF", "#FFFFFF"], "CESC": ["#000000", "#FFFFFF"], "CFCSN": ["#7B1E22", "#FFFFFF"], "CK": ["#1A1A1A", "#B8860B"], "CRF": ["#C8102E", "#000000"], "EEPZ": ["#1B2A4A", "#F28C28"], "FFC": ["#7A0026", "#00613C"], "IB": ["#E06A2C", "#000000"], "IDEC": ["#1F4E5F", "#A4C639"], "IG": ["#1F2E8A", "#F07A1A"], "ITDA": ["#0B1F4B", "#FFFFFF"], "JTC": ["#2E3448", "#F2D33B"], "KE": ["#000000", "#FFD200"], "MB": ["#1A1A1A", "#F28C28"], "NBC": ["#E2231A", "#000000"], "TKA": ["#1E8C3A", "#F2C200"], "TTC": ["#E2231A", "#FFFFFF"]};
@@ -2253,11 +2256,11 @@ function clica(t,i){
   if(PEND&&PEND.t===t&&PEND.i===i){ PEND=null; k42Desenha(); return avisa('Substituição cancelada'); }
   if(PEND&&PEND.t===t&&PEND.dentro!==dentro){
     const sai=dentro?i:PEND.i, entra=dentro?PEND.i:i; Q[t]=Q[t].filter(x=>x!==sai); Q[t].push(entra); grava('quadra',Q); solta(t,sai);
-    const ll=ler('ll',[]); ll.push({tipo:'sub',t,sai,entra,txt:`🔁 ${tit(t)} · Sai ${nomeDe(t,sai)} · Entra ${nomeDe(t,entra)}`,ts:Date.now()}); grava('ll',ll);
-    PEND=null; k42Desenha(); return avisa(ll[ll.length-1].txt); }
+    const it=k42LLAdd({tipo:'sub',t,sai,entra,txt:`🔁 ${tit(t)} · Sai ${nomeDe(t,sai)} · Entra ${nomeDe(t,entra)}`});
+    PEND=null; k42Desenha(); return avisa(it.txt); }
   if(!dentro&&Q[t].length<5){   // time com menos de 5 em quadra (ex.: saiu por 5 faltas): só entra
-    Q[t].push(i); grava('quadra',Q); const ll=ler('ll',[]); ll.push({tipo:'entra',t,entra:i,txt:`➕ ${tit(t)} · Entra ${nomeDe(t,i)}`,ts:Date.now()}); grava('ll',ll);
-    PEND=null; k42Desenha(); return avisa(ll[ll.length-1].txt); }
+    Q[t].push(i); grava('quadra',Q); const it=k42LLAdd({tipo:'entra',t,entra:i,txt:`➕ ${tit(t)} · Entra ${nomeDe(t,i)}`});
+    PEND=null; k42Desenha(); return avisa(it.txt); }
   PEND={t,i,dentro}; k42Desenha();
   avisa(dentro?`🔁 ${nomeDe(t,i)} vai SAIR · toque agora no jogador do banco que entra`:`🔁 ${nomeDe(t,i)} vai ENTRAR · toque agora no jogador em quadra que sai`); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&PEND){ PEND=null; k42Desenha(); } });
@@ -2442,14 +2445,17 @@ function desenha(){ if(chave()!==CH) ler();   // trocou de jogo (ou zerou o test
   const pl=document.getElementById('k42RelPl'); pl.textContent=C.anda?'⏸':'▶'; pl.classList.toggle('ini',!C.anda&&!C.fim&&r>0);
   document.getElementById('k42RelQb').classList.toggle('conf',!!CONF);
   document.getElementById('k42Rel').classList.toggle('off',bloq()||C.fim); }
+const LL=(tipo,txt)=>{ if(typeof window.k42LLAdd==='function') window.k42LLAdd({tipo,txt}); };
+window.k42RelInfo=()=>{ if(chave()!==CH) ler(); return {q:C.fim?'FIM':NQ(C.q),rel:C.fim?'00:00':mmss(resta())}; };
+window.k42RelPara=motivo=>{ if(chave()!==CH) ler(); if(!C.anda||bloq()) return false; para(); desenha(); avisa('⏸ Relógio parado'+(motivo?' · '+motivo:'')); LL('relogio','⏸ Relógio parado'+(motivo?' ('+motivo+')':'')); return true; };
 window.k42RelPlay=function(){ if(bloq()) return avisa('Este jogo está só para leitura'); if(C.fim) return avisa('Jogo encerrado');
-  if(C.anda){ para(); avisa('⏸ Relógio parado'); } else { if(resta()<=0) return avisa('Acabou o tempo · toque 2 vezes no Q para encerrar o '+NQ(C.q)); C.t0=Date.now(); C.anda=true; grava(); avisa('▶ Relógio correndo · '+NQ(C.q)); } desenha(); };
+  if(C.anda){ para(); avisa('⏸ Relógio parado'); LL('relogio','⏸ Relógio parado'); } else { if(resta()<=0) return avisa('Acabou o tempo · toque 2 vezes no Q para encerrar o '+NQ(C.q)); C.t0=Date.now(); C.anda=true; grava(); avisa('▶ Relógio correndo · '+NQ(C.q)); LL('relogio','▶ Relógio correndo'); } desenha(); };
 window.k42RelToque=()=>{ if(!document.querySelector('#k42RelB input')) k42RelPlay(); };
 window.k42RelAcerto=function(){ if(bloq()||C.fim) return; const b=document.getElementById('k42RelB'); if(b.querySelector('input')) return;
   b.innerHTML='<input inputmode="numeric" maxlength="5" placeholder="mm:ss">'; const i=b.querySelector('input'); i.focus(); let feito=0;
   const fim=ok=>{ if(feito) return; feito=1; let v=i.value.replace(/\D/g,''); b.innerHTML='';
     if(ok&&v){ v=v.padStart(3,'0'); const m=+v.slice(0,-2), sg=+v.slice(-2), ms=(m*60+sg)*1000;
-      if(sg>59||ms>DUR(C.q)) avisa('⚠️ Tempo inválido'); else { C.rest=ms; if(C.anda) C.t0=Date.now(); grava(); avisa('✎ Relógio acertado: '+mmss(ms)); } }
+      if(sg>59||ms>DUR(C.q)) avisa('⚠️ Tempo inválido'); else { const ant=mmss(resta()); C.rest=ms; if(C.anda) C.t0=Date.now(); grava(); avisa('✎ Relógio acertado: '+mmss(ms)); LL('relogio','✎ Relógio acertado de '+ant+' para '+mmss(ms)); } }
     desenha(); };
   i.onclick=e=>e.stopPropagation(); i.onkeydown=e=>{ if(e.key==='Enter') fim(1); if(e.key==='Escape') fim(0); }; i.onblur=()=>fim(1); };
 // trava a caixinha do quarto no placar parcial (o mesmo "fim" do 4.0, sem a pergunta: os 2 toques no Q já confirmam)
@@ -2457,11 +2463,12 @@ function fecha40(q){ try{ if(typeof KT_QF==='undefined'||KT_QEDIT||q!==KT_QF+1) 
 window.k42RelQuarto=function(){ if(bloq()) return avisa('Este jogo está só para leitura'); if(C.fim) return avisa('Jogo encerrado');
   if(!CONF){ CONF=1; desenha(); avisa('Toque de novo no Q para encerrar o '+NQ(C.q)); setTimeout(()=>{ CONF=0; desenha(); },3000); return; }
   CONF=0; para(); const q=C.q;
+  LL('quarto','🔔 Fim do '+NQ(q));
   if(q<4){ fecha40(q); C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); return avisa('✅ Fim do '+NQ(q)+' · o '+NQ(C.q)+' começa no ▶'); }
   if(q===4) fecha40(4);
   const ot=confirm('Fim do '+NQ(q)+'.\n\nVai ter prorrogação?\n\nOK = SIM (abre a prorrogação de 05:00, esperando o ▶)\nCancelar = NÃO (fim de jogo)');
-  if(ot){ C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); return avisa('⏱️ Prorrogação aberta · toque ▶ para começar'); }
-  if(q>4) fecha40(5); C.fim=true; C.rest=0; grava(); desenha(); avisa('🏁 Fim de jogo no relógio · para gravar, use o Finalizar jogo'); };
+  if(ot){ C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); LL('quarto','⏱️ Prorrogação · '+NQ(C.q)+' (05:00)'); return avisa('⏱️ Prorrogação aberta · toque ▶ para começar'); }
+  if(q>4) fecha40(5); C.fim=true; C.rest=0; grava(); desenha(); LL('fim','🏁 Fim de jogo no relógio'); avisa('🏁 Fim de jogo no relógio · para gravar, use o Finalizar jogo'); };
 ler(); setInterval(desenha,250); desenha();
 })();
 </script>
@@ -2557,6 +2564,58 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation(); e.preventDefault(); abre(b,t,selectedPlayer);
 },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('on')) fecha(); });
+})();
+</script>
+
+
+<!-- ===== Scout 4.2 · LANCE A LANCE COMPLETO + RELÓGIO PARA NA SUBSTITUIÇÃO (Magno, 29/11/2026) =====
+ 1) Tocar na bolinha de status (substituição) para o cronômetro; ele só volta a correr no ▶.
+ 2) Tudo o que é marcado no Scout vai para o lance a lance deste jogo (guardado neste computador, por enquanto),
+    cada um com o quarto, o tempo do relógio e o placar do momento:
+    cestas e erros de 2, 3 e LL (com o local da quadra), os botões de tirar (−), REB ofensivo/defensivo, AST, STL (ligado ao TO do adversário),
+    BLK, TO, faltas, substituições, quinteto inicial, relógio (▶ ⏸ ✎), fim de quarto, prorrogação, fim de jogo e as correções do EDITA ESTAT.
+ O lance a lance não aparece no Scout: depois vai para a planilha e para o Estatísticas ao vivo (próximo bloco). -->
+<script>
+(function(){
+const NOME={twoMade:'cesta de 2',twoMiss:'erro de 2',threeMade:'cesta de 3',threeMiss:'erro de 3',ftMade:'lance livre certo',ftMiss:'lance livre errado',
+  reb:'rebote',oreb:'rebote ofensivo',dreb:'rebote defensivo',ast:'assistência',stl:'roubo (STL)',blk:'toco (BLK)',to:'erro (TO)',foul:'falta'};
+const CAMPOS=Object.keys(NOME);
+const tit=t=>{ const e=document.getElementById('title'+t); return e?e.innerText.trim():'Time '+t; };
+const quem=(t,i)=>{ const inf=typeof KT_INFO!=='undefined'&&KT_INFO[t]&&KT_INFO[t][i], c=kt_linha(t,i); return {cam:c?c.cells[0].textContent.trim():String(i), nome:inf?inf.nome:('Jogador '+i)}; };
+const add=e=>typeof window.k42LLAdd==='function'?k42LLAdd(e):null;
+const lista=()=>typeof window.k42LanceALance==='function'?k42LanceALance():[];
+const emQ=t=>[...Array(12)].map((_,k)=>k+1).filter(i=>typeof k42EmQuadra==='function'&&k42EmQuadra(t,i));
+// quinteto inicial: grava uma vez, antes do 1º lance do jogo
+function inicio(){ if(lista().some(x=>x.tipo==='inicio')) return;
+  const q=t=>{ const l=emQ(t); return l.length?l.map(i=>{ const p=quem(t,i); return '#'+p.cam+' '+p.nome; }).join(', '):'(sem status marcado)'; };
+  add({tipo:'inicio',quinteto:{A:emQ('A'),B:emQ('B')},txt:'🏀 Quinteto inicial · '+tit('A')+': '+q('A')+' · '+tit('B')+': '+q('B')}); }
+let ULT=null;   // último roubo, para ligar ao TO do adversário
+function grava(fn,args,k,antes){ const s=stats[k]; if(!s) return; const mud={}; CAMPOS.forEach(c=>{ const d=(+s[c]||0)-(+antes[c]||0); if(d) mud[c]=d; }); if(!Object.keys(mud).length) return;
+  const [t,i]=k.split('-'), p=quem(t,+i); let campo, v;
+  if(fn==='addOther'){ campo=args[1]; v=+args[2]; } else { const tp=String(args[1]); campo=(tp==='2'?'two':tp==='3'?'three':'ft')+(/Made$/i.test(fn)?'Made':'Miss'); v=/^add/.test(fn)?1:-1; }
+  if(campo==='reb'){ if(mud.oreb) campo='oreb'; else if(mud.dreb) campo='dreb'; }
+  if(!(campo in mud)&&!(campo==='oreb'||campo==='dreb')) return;
+  let txt=(v>0?(/Made$/.test(campo)?'✅ ':/Miss$/.test(campo)?'❌ ':'➕ '):'↩️ Tirou ')+NOME[campo]+' · #'+p.cam+' '+p.nome+' ('+tit(t)+')';
+  const e={tipo:'stat',t,n:+i,cam:p.cam,nome:p.nome,campo,v};
+  if(v>0&&/^(two|three)/.test(campo)&&typeof window.k42Arremessos==='function'){ const a=k42Arremessos().slice(-1)[0];
+    if(a&&a.t===t&&+a.n===+i&&Date.now()-a.ts<3000){ e.z=a.z; e.x=a.x; e.y=a.y; const zn=window.k42ZN&&k42ZN[a.z]; if(zn) txt+=' · '+zn; } }
+  if(campo==='stl'&&v>0) ULT={t,i:+i,cam:p.cam,nome:p.nome,ts:Date.now()};
+  if(campo==='to'&&v>0&&ULT&&ULT.t!==t&&Date.now()-ULT.ts<2000){ e.roubo={t:ULT.t,n:ULT.i}; txt+=' · roubo de #'+ULT.cam+' '+ULT.nome; ULT=null; }
+  if(v>0) inicio(); e.txt=txt; add(e); }
+['addMade','addMiss','removeMade','removeMiss','addOther'].forEach(fn=>{ const o=window[fn]; if(typeof o!=='function') return;
+  window[fn]=function(){ const k=selectedTeam+'-'+selectedPlayer, antes=Object.assign({},stats[k]||{}), args=[...arguments]; const r=o.apply(this,arguments);
+    queueMicrotask(()=>{ try{ grava(fn,args,k,antes); }catch(e){} }); return r; }; });
+// substituição: tocar na bolinha de status para o relógio (antes da troca)
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.k42St'); if(!b) return;
+  if(typeof window.k42RelPara==='function') k42RelPara('substituição'); },true);
+// EDITA ESTAT.: ao gravar a correção, entra no lance a lance o que mudou
+if(typeof window.k42Editar==='function'){ const o=window.k42Editar; let FOTO=null;
+  window.k42Editar=function(){ const ligando=!document.documentElement.classList.contains('k42Ed');
+    if(ligando){ const r=o.apply(this,arguments); if(document.documentElement.classList.contains('k42Ed')) FOTO=JSON.parse(JSON.stringify(stats)); return r; }
+    const r=o.apply(this,arguments); if(!FOTO) return r; const ant=FOTO; FOTO=null; const ps=[];
+    Object.keys(stats).forEach(k=>{ const a=ant[k]||{}, s=stats[k]||{}, [t,i]=k.split('-'); const d=CAMPOS.filter(c=>c!=='reb'||!('oreb' in s)).map(c=>[c,+a[c]||0,+s[c]||0]).filter(x=>x[1]!==x[2]);
+      if(d.length){ const p=quem(t,+i); ps.push({t,n:+i,mud:d.map(([c,x,y])=>({campo:c,de:x,para:y})),txt:'#'+p.cam+' '+p.nome+' ('+tit(t)+'): '+d.map(([c,x,y])=>NOME[c]+' '+x+'→'+y).join(', ')}); } });
+    if(ps.length) add({tipo:'correcao',itens:ps,txt:'✏️ Correção (EDITA ESTAT.) · '+ps.map(x=>x.txt).join(' · ')}); return r; }; }
 })();
 </script>
 
