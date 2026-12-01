@@ -1106,7 +1106,7 @@ async function k41Abre(){ if(!K41.id) return;
   if(!r.ok||!r.jogo){ K41.bloq='Jogo não encontrado na planilha'; aviso('⚠️ '+K41.bloq+' · ficou o jogo de teste'); K41.id=''; return; }
   const j=r.jogo, m=j.meta||{}, st=j.stats||{}, ap=r.apelidos||{}; KT_OFICIAL=j.oficial||''; KT_JREF=j; KT_TESTE=!!j.teste; KT_ZERADO=+j.zerado||0;
   if((st.A&&Object.keys(st.A).length||st.B&&Object.keys(st.B).length)&&st.versao!=='4.1'&&Object.values(st.A||{}).concat(Object.values(st.B||{})).some(s=>s&&(+s.pts||+s.reb||+s.ast||+s.foul||+s.twoMiss||+s.threeMiss||+s.ftMiss)))
-    K41.bloq='Este jogo já tem números feitos no Scout 4.0 · continue nele no 4.0 (o 4.1 não grava por cima)';
+    K41.bloq=st.versao==='4.2'?'Este jogo já tem números feitos no Scout 4.2 · continue nele no 4.2 (o 4.1 não grava por cima)':'Este jogo já tem números feitos no Scout 4.0 · continue nele no 4.0 (o 4.1 não grava por cima)';
   for(const t of ['a','b']){ const tm=m['time'+t.toUpperCase()]||{}, sg=tm.sigla||'';
     const atl=(tm.atletas||[]).slice(0,12).slice().sort((x,y)=>(parseInt(x.numero,10)||999)-(parseInt(y.numero,10)||999));
     const nm=k41Nome(sg,m.avulso,tm.nome);
@@ -1153,10 +1153,11 @@ async function k41Envia(){ if(!K41.id||K41.bloq||K41.enviando||K41.leitura) retu
   const chave=k41Chave(); if(chave===K41.ultimo) return; const st=k41Corpo();
   if(!k41Tok()) return;
   K41.enviando=true; const r=await k41Api({acao:'salvarStats41',token:k41Tok(),id:K41.id,stats:st,status:C.fim?'FINAL':'',lances:k41Foto()}); K41.enviando=false;
-  if(r.ok){ K41.ultimo=chave; if(K41.msg){ K41.msg=''; aviso('📡 Gravando na planilha',1); } }
+  if(r.ok){ K41.ultimo=chave; if(K41.msg){ K41.msg=''; aviso('📡 Gravando na planilha',1); }
+    if(C.fim&&KT_OFICIAL===KT_VER){ if(KT_JREF) KT_JREF.status='FINAL'; KT_OFICIAL=''; kt_ofPintar(); } }   // Finalizar jogo / fim de partida já desliga a estatística (o servidor desliga junto · Magno, 01/12/2026)
   else if(/Sessão expirada/.test(r.erro||'')){ if(!K41.msg){ K41.msg='⚠️ Login vencido · entre de novo no site para voltar a gravar (os números ficam guardados aqui)'; aviso(K41.msg); } }
   else if(r.desligado){ KT_OFICIAL=r.oficial||''; kt_ofPintar(); aviso('⚠️ '+r.erro); }
-  else if(/Scout 4.0/.test(r.erro||'')){ K41.bloq=r.erro; aviso('⚠️ '+r.erro); }
+  else if(/Scout 4\.[02]/.test(r.erro||'')){ K41.bloq=r.erro; aviso('⚠️ '+r.erro); }
   else if(!K41.msg){ K41.msg='⚠️ Sem conexão com a planilha · os números ficam guardados aqui e vão quando voltar'; aviso(K41.msg); setTimeout(()=>K41.msg='',30000); } }
 
 // ===== ✏️ MARCANDO / 👁️ SEGUNDA TELA (Magno, 25/11/2026) · igual ao Scout 4.0 =====
@@ -1325,20 +1326,26 @@ async function kt_finalizar(bt){ if(!K41.id) return alert('Escolha primeiro o jo
   if(C.tmAb&&typeof fechaTempo==='function') fechaTempo(); pausa(); C.em=false; OT=false; document.getElementById('otMenu').classList.remove('on');
   C.fim=true; C.edit=false; reg(null,'','','Fim de partida · jogo travado','qt'); aplicaTrava(); relDesenha();
   bt.disabled=true; kt_msg('Finalizando o jogo…'); K41.ultimo=''; while(K41.enviando) await new Promise(r=>setTimeout(r,200)); await k41Envia(); bt.disabled=false;
-  if(K41.ultimo===k41Chave()){ if(KT_JREF) KT_JREF.status='FINAL'; kt_ofPintar(); kt_msg('✅ Jogo finalizado · placar final '+PL.a+' x '+PL.b+'. O Ao vivo já mostra JOGO FINALIZADO.'); kt_listarMontados(); }
+  if(K41.ultimo===k41Chave()){ if(KT_JREF) KT_JREF.status='FINAL'; kt_ofPintar(); kt_msg('✅ Jogo finalizado · placar final '+PL.a+' x '+PL.b+'. O Ao vivo já mostra JOGO FINALIZADO e a estatística foi desligada.'); kt_listarMontados(); }
   else kt_msg('⚠️ Jogo travado aqui, mas ainda não foi para a planilha · ele vai sozinho quando a conexão voltar.'); }
 // ⭐ scout oficial
 function kt_desligado(){ return !!(K41.id&&KT_JREF&&!K41.bloq&&!kt_encerrado(KT_JREF)&&KT_OFICIAL!==KT_VER); }
 // 🧪 Teste marca mesmo com a estatística desligada (só neste computador, não grava nem transmite) · jogo real só com ⭐ (Magno, 29/11/2026)
 function kt_travaMarcar(){ return kt_desligado()&&!KT_TESTE; }
 function kt_finalizado(j){ return !!(j&&j.status==='FINAL'); }
+// nada marcado (Magno, 30/11/2026): placar 0 x 0, nenhum número e nenhuma falta (vale também depois de desfazer tudo com o ↶) · aí desliga sem Finalizar
+function kt_nadaMarcado(){ if(PL.a||PL.b) return false;
+  if(Object.values(ST).some(s=>s&&Object.keys(s).some(k=>k!=='pm'&&+s[k]))) return false;
+  return ['a','b'].every(t=>(T[t].js||[]).every(j=>!+j[2]&&!+j[4])); }
+// pergunta quando outro scout está com a estatística ligada (Magno, 30/11/2026) · SIM desliga o outro e liga este · NÃO não muda nada
+function kt_perguntaOutro(){ return confirm('A estatística está ligada no Scout '+KT_OFICIAL+'. Desligar?\n\nSIM (OK): desliga o Scout '+KT_OFICIAL+' e liga a estatística aqui no Scout '+KT_VER+'.\nNÃO (Cancelar): não muda nada.'); }
 function kt_ofAviso(alerta){ const t=KT_OFICIAL?'⭐ O Scout '+KT_OFICIAL+' está ligado neste jogo. Para marcar aqui, ligue o Scout '+KT_VER+' (botão ⭐ lá em cima).':(KT_TESTE?'🧪 Teste com a estatística desligada: pode marcar, mas os números ficam só neste computador (Estatísticas ao vivo não recebe).':'⭐ Estatística desligada: toque em "⭐ Ligar estatística" lá em cima para começar a marcar (jogo real só marca com a estatística ligada).'); kt_msg(t); aviso(t); if(alerta) alert(t); }
 function kt_ofPintar(){ const b=document.getElementById('ktOficial'), f=document.getElementById('ktFaixaOficial'); if(!b) return; const j=K41.id?KT_JREF:null;
   b.className='ktOficial'; b.disabled=false;
   if(!j){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Escolha primeiro o jogo montado'; }
   else if(K41.bloq&&KT_OFICIAL!==KT_VER){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title=K41.bloq; }
   // ⭐ Liga / Desliga (Magno, 27/11/2026): ligado mostra "Desliga"; só desliga depois do Finalizar jogo (para tudo ficar salvo); desligado vira "Liga" apagado
-  else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desligar estatística'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Estatística ligada: este scout marca e a página Estatísticas ao vivo mostra. Para desligar, finalize o jogo antes (Finalizar jogo).'; }
+  else if(KT_OFICIAL===KT_VER){ b.textContent='⭐ Desligar estatística'; b.classList.add('lig'); b.title=kt_finalizado(j)?'Jogo finalizado: toque para desligar o scout':'Estatística ligada: este scout marca e a página Estatísticas ao vivo mostra. Sem nada marcado, desliga direto; com números, finalize o jogo antes (Finalizar jogo).'; }
   else if(kt_encerrado(j)){ b.textContent='⭐ Ligar estatística'; b.disabled=true; b.title='Jogo encerrado: não precisa ligar o scout (correções pelo Editar)'; }
   else if(KT_OFICIAL){ b.textContent='⭐ Estatística no '+KT_OFICIAL; b.classList.add('outro'); b.title='O Scout '+KT_OFICIAL+' está ligado neste jogo. Toque para trocar para o '+KT_VER+'.'; }
   else { b.textContent='⭐ Ligar estatística'; b.title='Ligar a estatística neste Scout '+KT_VER+': a página Estatísticas ao vivo passa a mostrar o que ele marca. Jogo real (sem 🧪 Teste) só marca com a estatística ligada.'; }
@@ -1348,32 +1355,37 @@ const kt_ofApi=(versao,ligar)=>k41Api({acao:'scoutOficial',token:k41Tok(),id:K41
 const kt_irScout=()=>{ const h=document.querySelector('header.top'); if(h) scrollTo({top:h.getBoundingClientRect().top+scrollY,behavior:'smooth'}); };
 async function kt_ofClique(){ const j=KT_JREF; if(!K41.id||!j) return alert('Escolha primeiro o jogo montado.');
   if(K41.bloq) return alert(K41.bloq);
-  if(KT_OFICIAL===KT_VER&&!kt_finalizado(j)) return alert('Para desligar o scout, finalize o jogo antes (botão Finalizar jogo).\n\nAssim tudo fica salvo na planilha.');
+  if(KT_OFICIAL===KT_VER&&!kt_finalizado(j)&&!kt_nadaMarcado()) return alert('Já tem números marcados neste jogo. Para desligar a estatística, finalize o jogo antes (botão Finalizar jogo).\n\nAssim tudo fica salvo na planilha.');
   if(kt_encerrado(j)&&KT_OFICIAL!==KT_VER) return alert('Jogo encerrado: não precisa ligar o scout. Para corrigir, use o Editar.');
   if(K41.leitura) return alert('👁️ Esta tela está como segunda tela (só leitura). Para ligar ou desligar o scout, use o aparelho que marca.');
   if(!k41Tok()) return alert('Entre no site (login) neste aparelho para ligar o scout.');
   const b=document.getElementById('ktOficial'); let r;
   if(KT_OFICIAL===KT_VER){   // desligar
-    if(!confirm('Desligar o Scout '+KT_VER+' neste jogo?\n\nOs números marcados até agora ficam gravados na planilha. Depois disso este scout para de marcar e de mandar para o Ao Vivo, até alguém ligar um scout de novo.')) return;
+    if(!confirm(kt_finalizado(j)?'Desligar a estatística do Scout '+KT_VER+' neste jogo?':'Nada foi marcado ainda neste jogo.\n\nDesligar a estatística do Scout '+KT_VER+'? O jogo continua montado, do jeito que está, e a página Estatísticas ao vivo volta para o Scout 4.0.')) return;
     b.disabled=true; kt_msg('Gravando os últimos números antes de desligar…');
     if(LOG.some(e=>e.t)||C.fim){ K41.ultimo=''; while(K41.enviando) await new Promise(r=>setTimeout(r,200)); await k41Envia();
       if(K41.ultimo!==k41Chave()){ b.disabled=false; kt_msg(''); return alert('Não consegui gravar os últimos números na planilha (sem conexão?). Tente desligar de novo daqui a pouco.'); } }
     r=await kt_ofApi(KT_VER,false); b.disabled=false;
     if(!r.ok){ if(r.oficial!==undefined) KT_OFICIAL=r.oficial; kt_ofPintar(); return alert('Não foi possível desligar: '+(r.erro||'tente de novo')); }
-    KT_OFICIAL=''; if(C.anda) pausa(); kt_ofPintar(); scrollTo({top:0,behavior:'smooth'}); kt_msg('⭐ Scout '+KT_VER+' desligado. Jogo finalizado e salvo.'); return; }
+    KT_OFICIAL=''; if(C.anda) pausa(); kt_ofPintar(); scrollTo({top:0,behavior:'smooth'}); kt_msg(kt_finalizado(j)?'⭐ Scout '+KT_VER+' desligado. Jogo finalizado e salvo.':'⭐ Estatística desligada · a página Estatísticas ao vivo volta para o Scout 4.0.'); return; }
+  b.disabled=true; const ok=await kt_ligarEstat(false); b.disabled=false;
+  if(ok){ kt_msg('⭐ Scout '+KT_VER+' LIGADO: é ele que marca e o Ao Vivo transmite. Bom jogo!'); aviso('⭐ Scout '+KT_VER+' ligado · bom jogo!',1); setTimeout(kt_irScout,400); } }
+// liga a estatística neste scout (botão ⭐ e 🧪 Teste) · jaPerguntou: a pergunta do outro scout já foi feita (Magno, 30/11/2026)
+async function kt_ligarEstat(jaPerguntou){ let r;
+  if(KT_OFICIAL===KT_VER) return true;
   if(KT_OFICIAL){   // outro scout ligado: troca
-    if(!confirm('O Scout '+KT_OFICIAL+' está ligado neste jogo.\n\nDesligar o '+KT_OFICIAL+' e ligar o Scout '+KT_VER+' aqui?\n\nAtenção: o 4.1 só continua jogo que ainda não tem números do 4.0.')) return;
-    b.disabled=true; r=await kt_ofApi(KT_OFICIAL,false);
-    if(!r.ok){ b.disabled=false; if(r.oficial!==undefined) KT_OFICIAL=r.oficial; kt_ofPintar(); return alert('Não foi possível desligar o Scout '+KT_OFICIAL+': '+(r.erro||'tente de novo')); } KT_OFICIAL=''; }
-  b.disabled=true; kt_msg('Ligando o Scout '+KT_VER+'…'); r=await kt_ofApi(KT_VER,true); b.disabled=false;
-  if(!r.ok){ KT_OFICIAL=r.oficial||''; kt_ofPintar(); return alert('Não foi possível ligar: '+(r.erro||'tente de novo')); }
+    if(!jaPerguntou&&!kt_perguntaOutro()) return false;
+    r=await kt_ofApi(KT_OFICIAL,false);
+    if(!r.ok){ if(r.oficial!==undefined) KT_OFICIAL=r.oficial; kt_ofPintar(); alert('Não foi possível desligar o Scout '+KT_OFICIAL+': '+(r.erro||'tente de novo')); return false; } KT_OFICIAL=''; }
+  kt_msg('Ligando a estatística no Scout '+KT_VER+'…'); r=await kt_ofApi(KT_VER,true);
+  if(!r.ok){ KT_OFICIAL=r.oficial||''; kt_ofPintar(); alert('Não foi possível ligar: '+(r.erro||'tente de novo')); return false; }
   KT_OFICIAL=KT_VER; K41.donoTs=Date.now(); K41.ultimo=''; kt_ofPintar();
   if(typeof FB!=='undefined'){ FB.enviado={}; if(!FB.pronto) fbCarrega(); else if(!FB.user) fbAbreEnt(); }
-  kt_msg('⭐ Scout '+KT_VER+' LIGADO: é ele que marca e o Ao Vivo transmite. Bom jogo!'); aviso('⭐ Scout '+KT_VER+' ligado · bom jogo!',1); setTimeout(kt_irScout,400); }
+  return true; }
 // confere a cada 8 s quem está ligado (outro aparelho pode ter trocado o scout)
 setInterval(async()=>{ if(!K41.id||!KT_JREF||document.hidden) return; if(kt_encerrado(KT_JREF)&&!KT_TESTE){ kt_ofPintar(); return; }
   const r=await k41Api({acao:'aoVivoJogo',id:K41.id,leve:true}); if(!r.ok||!r.jogo) return; const of=r.jogo.oficial||''; KT_JREF.status=r.jogo.status; if(!!r.jogo.teste!==KT_TESTE){ KT_TESTE=!!r.jogo.teste; kt_testePintar(); }
-  if(of!==KT_OFICIAL){ const era=KT_OFICIAL; KT_OFICIAL=of; if(era===KT_VER&&C.anda) pausa(); kt_ofPintar(); if(era===KT_VER){ kt_msg('⭐ O Scout '+KT_VER+' foi desligado'+(of?' e o Scout '+of+' foi ligado':'')+' em outro aparelho. Este scout parou de marcar.'); aviso('⭐ Este scout foi desligado em outro aparelho'); } } },8000);
+  if(of!==KT_OFICIAL){ const era=KT_OFICIAL; KT_OFICIAL=of; if(era===KT_VER&&C.anda) pausa(); kt_ofPintar(); if(era===KT_VER&&!of&&r.jogo.status==='FINAL') kt_msg('✅ Jogo finalizado · a estatística foi desligada.'); else if(era===KT_VER){ kt_msg('⭐ O Scout '+KT_VER+' foi desligado'+(of?' e o Scout '+of+' foi ligado':'')+' em outro aparelho. Este scout parou de marcar.'); aviso('⭐ Este scout foi desligado em outro aparelho'); } } },8000);
 
 /* ===== 🧪 MODO TESTE DO JOGO (Magno, 25/11/2026) · igual em todas as versões do Scout =====
    Chave ligada: tudo funciona normal (Scout, planilha, Ao Vivo, aplicativo, placar) para conferir.
@@ -1397,11 +1409,18 @@ async function kt_testeClique(){ const j=(K41.id?KT_JREF:null); if(!j) return al
   if(K41.leitura) return alert('👁️ Esta tela está como segunda tela (só leitura). Use o aparelho que marca.');
   const b=document.getElementById('ktTeste'); let r;
   if(!KT_TESTE){
-    if(!confirm('Ligar o MODO TESTE neste jogo?\n\nSó o 🧪: as teclas do Scout funcionam, mas os números ficam só neste computador (Estatísticas ao vivo não recebe).\n🧪 + ⭐ Ligar estatística: testa tudo junto (Scout, Estatísticas ao vivo, aplicativo e placar).\n\nQuando você desligar a chave 🧪, TUDO deste jogo é zerado (números, placar e lance a lance), inclusive o que já estiver marcado agora.')) return;
+    // Scout 4.1 (Magno, 30/11/2026): a 🧪 liga a estatística sozinha · Estatísticas ao vivo e o app recebem o teste
+    if(K41.bloq) return alert(K41.bloq);
+    if(!k41Tok()) return alert('Entre no site (login) neste aparelho para ligar o teste.');
+    const outro=KT_OFICIAL&&KT_OFICIAL!==KT_VER; if(outro&&!kt_perguntaOutro()) return;
+    if(!confirm('Ligar o MODO TESTE neste jogo?\n\nA estatística do Scout '+KT_VER+' liga junto: tudo funciona como num jogo de verdade (Scout, Estatísticas ao vivo, aplicativo e placar).\n\nQuando você desligar a chave 🧪, TUDO deste jogo é zerado (números, placar e lance a lance), a estatística desliga e a página Estatísticas ao vivo volta para o Scout 4.0.')) return;
     b.disabled=true; r=await kt_apiTeste(true); b.disabled=false;
     if(!r.ok) return alert('Não foi possível ligar o teste: '+(r.erro||'tente de novo'));
-    KT_TESTE=true; kt_testePintar(); kt_msg('🧪 Modo teste ligado. Pode marcar e conferir tudo; ao desligar a chave, o jogo volta zerado.'); return; }
-  if(!confirm('Desligar o teste e ZERAR este jogo?\n\nNúmeros, placar e lance a lance deste jogo são apagados e o ⭐ scout é desligado. O jogo volta como recém-montado.')) return;
+    KT_TESTE=true; kt_testePintar();
+    const ok=await kt_ligarEstat(true);
+    if(ok) setTimeout(kt_irScout,400);
+    kt_msg(ok?'🧪 Modo teste ligado, com a estatística do Scout '+KT_VER+' ligada. Pode marcar e conferir o Ao vivo e o app; ao desligar a chave, o jogo volta zerado.':'🧪 Modo teste ligado, mas a estatística não ligou · os números ficam só neste computador. Tente o ⭐ Ligar estatística.'); return; }
+  if(!confirm('Desligar o teste e ZERAR este jogo?\n\nNúmeros, placar e lance a lance deste jogo são apagados e a estatística é desligada. O jogo volta como recém-montado e a página Estatísticas ao vivo volta para o Scout 4.0.')) return;
   const h=new Date(String(j.dataHora||'').replace(' ','T')); if(!isNaN(h)&&Date.now()>=h.getTime()&&!confirm('ATENÇÃO: o horário deste jogo já chegou.\n\nSe o jogo de verdade já começou, os números dele também vão ser apagados.\n\nZerar mesmo assim?')) return;
   b.disabled=true; kt_msg('Zerando o jogo…'); const bq=K41.bloq; K41.bloq='zerando o teste'; K41.zerando=true; if(C.anda) pausa();
   for(let i=0;i<50&&K41.enviando;i++) await new Promise(ok=>setTimeout(ok,200));   // espera terminar a gravação que já estava a caminho (para ela não gravar o teste por cima do zerado)

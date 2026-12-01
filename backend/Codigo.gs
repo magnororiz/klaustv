@@ -48,7 +48,7 @@ function doPost(e) {
       case 'listarJogos': return responder(listarJogos(p.token, p.data));
       case 'excluirJogo': return responder(excluirJogo(p.token, p.id));
       case 'placarDefinir': return responder(placarDefinir(p.token, p.id));
-      case 'salvarStats': return responder(salvarStats(p.token, p.id, p.stats, p.status, p.dataHora));
+      case 'salvarStats': return responder(salvarStats(p.token, p.id, p.stats, p.status, p.dataHora, p.versao));
       case 'salvarStats41': return responder(salvarStats41(p.token, p.id, p.stats, p.status, p.lances));
       case 'scoutOficial': return responder(scoutOficial(p.token, p.id, p.versao, p.ligar));
       case 'modoTeste': return responder(modoTeste(p.token, p.id, p.ligar));
@@ -262,21 +262,29 @@ function excluirJogo(token, id) {
   abaJogos().deleteRow(j.linha); apagarAvulso(id); CacheService.getScriptCache().remove('lista');
   return { ok: true };
 }
-function salvarStats(token, id, stats, status, dataHora) {
+function salvarStats(token, id, stats, status, dataHora, versao) {
   const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
   const j = lerJogos().find(x => x.id === id); if (!j) return { ok: false, erro: 'Jogo não encontrado.' };
-  const trv = travaOficial(j, '4.0'); if (trv) return trv;
+  const v = versao === '4.2' ? '4.2' : '4.0';   // o Scout 4.2 usa esta mesma gravação, com a marca versao:'4.2' (Magno, 01/12/2026)
+  const trv = travaOficial(j, v); if (trv) return trv;
+  if (v === '4.2') { const vn = versaoNumeros(jsonOu(j.stats, {})); if (vn && vn !== '4.2') return { ok: false, erro: 'Este jogo já tem números feitos no Scout ' + vn + '. Continue nele no ' + vn + '.' }; stats = stats || {}; stats.versao = '4.2'; }
   const pl = placarDe(stats); const sh = abaJogos();
   sh.getRange(j.linha, 9, 1, 5).setValues([[JSON.stringify(stats || {}), status || j.status || '', pl[0], pl[1], new Date()]]);
+  if (status === 'FINAL') gravarOficial(id, '');   // Finalizar jogo desliga a estatística (Magno, 01/12/2026): nada fica ligado por esquecimento
   // trava do horário (26/11/2026): o Scout não grava mais o horário; só o "💾 Salvar data" do Montar Jogo muda
   const c = CacheService.getScriptCache(); c.remove('j_' + id); c.remove('lista');
   return { ok: true, placar: pl };
 }
 /* ---------- ⭐ SCOUT OFICIAL DO JOGO (Magno, 25/11/2026) ----------
-   Cada jogo em andamento tem no máximo UM scout ligado (4.0 ou 4.1). Só o scout ligado grava os números,
+   Cada jogo em andamento tem no máximo UM scout ligado (4.0, 4.1 ou 4.2 · o 4.2 entrou em 01/12/2026). Só o scout ligado grava os números,
    e o Ao Vivo transmite o que ele manda. Para trocar: desliga um e liga o outro.
    Jogo encerrado (finalizado ou 3 h depois do horário) não precisa de scout ligado: as correções seguem livres.
    A marca fica nas Propriedades do script (of_ID), com cópia no cache para o Ao Vivo não gastar cota. */
+// de qual scout são os números já gravados no jogo: '' (zerado), '4.0', '4.1' ou '4.2' (Magno, 01/12/2026)
+function versaoNumeros(ant) {
+  const tem = !!ant && ['A', 'B'].some(t => Object.values(ant[t] || {}).some(x => x && ['pts', 'reb', 'ast', 'stl', 'blk', 'to', 'foul', 'twoMiss', 'threeMiss', 'ftMiss'].some(k => Number(x[k] || 0))));
+  return tem ? (['4.1', '4.2'].indexOf(ant.versao) >= 0 ? ant.versao : '4.0') : '';
+}
 function tem40(ant) {   // jogo com números feitos no 4.0 (os zeros que o 4.0 grava ao abrir não contam)
   return !!ant && ant.versao !== '4.1' && ['A', 'B'].some(t => Object.values(ant[t] || {}).some(x => x && ['pts', 'reb', 'ast', 'stl', 'blk', 'to', 'foul', 'twoMiss', 'threeMiss', 'ftMiss'].some(k => Number(x[k] || 0))));
 }
@@ -305,14 +313,15 @@ function travaOficial(j, versao) {   // null = pode gravar
 }
 function scoutOficial(token, id, versao, ligar) {
   const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
-  if (['4.0', '4.1'].indexOf(versao) < 0) return { ok: false, erro: 'Versão do scout inválida.' };
+  if (['4.0', '4.1', '4.2'].indexOf(versao) < 0) return { ok: false, erro: 'Versão do scout inválida.' };
   const j = lerJogos().find(x => x.id === id); if (!j) return { ok: false, erro: 'Jogo não encontrado.' };
   const atual = oficialDe(id);
   if (ligar) {
     if (atual === versao) return { ok: true, oficial: atual };
     if (atual) return { ok: false, oficial: atual, erro: 'O Scout ' + atual + ' está ligado neste jogo. Desligue ele primeiro.' };
     if (jogoEncerrado(j)) return { ok: false, oficial: '', erro: 'Jogo encerrado: não precisa ligar o scout (use o Editar).' };
-    if (versao === '4.1' && tem40(jsonOu(j.stats, {}))) return { ok: false, oficial: '', erro: 'Este jogo já tem números feitos no Scout 4.0 · o 4.1 não continua um jogo do 4.0.' };
+    const vn = versaoNumeros(jsonOu(j.stats, {}));   // o 4.0 continua qualquer jogo; o 4.1 e o 4.2 só o seu ou um jogo zerado (Magno, 01/12/2026)
+    if (versao !== '4.0' && vn && vn !== versao) return { ok: false, oficial: '', erro: 'Este jogo já tem números feitos no Scout ' + vn + ' · o ' + versao + ' não continua um jogo do ' + vn + '.' };
     gravarOficial(id, versao);
     CacheService.getScriptCache().put('placar_id', id, 21600); PropertiesService.getScriptProperties().setProperty('placarJogo', id);   // placar do OBS passa a mostrar este jogo
     return { ok: true, oficial: versao };
@@ -373,12 +382,13 @@ function salvarStats41(token, id, stats, status, lances) {
   const j = lerJogos().find(x => x.id === id); if (!j) return { ok: false, erro: 'Jogo não encontrado.' };
   const ant = jsonOu(j.stats, {});
   const trv = travaOficial(j, '4.1'); if (trv) return trv;
-  if (tem40(ant)) return { ok: false, erro: 'Este jogo já tem números feitos no Scout 4.0. Continue nele no 4.0.' };
+  { const vn = versaoNumeros(ant); if (vn && vn !== '4.1') return { ok: false, erro: 'Este jogo já tem números feitos no Scout ' + vn + '. Continue nele no ' + vn + '.' }; }
   stats = stats || {}; stats.versao = '4.1';
   ['A', 'B'].forEach(t => { const o = stats[t] || {}; Object.keys(o).forEach(reg => { const s = o[reg] || {};
     s.oreb = Number(s.oreb || 0); s.dreb = Number(s.dreb || 0); s.reb = s.oreb + s.dreb; }); });
   const pl = placarDe(stats); const sh = abaJogos();
   sh.getRange(j.linha, 9, 1, 5).setValues([[JSON.stringify(stats), status || j.status || '', pl[0], pl[1], new Date()]]);
+  if (status === 'FINAL') gravarOficial(id, '');   // Finalizar jogo desliga a estatística (Magno, 01/12/2026)
   if (lances) {
     const txt = JSON.stringify(lances); const partes = [];
     for (let i = 0; i < txt.length; i += LANCES41_PEDACO) partes.push(txt.slice(i, i + LANCES41_PEDACO));

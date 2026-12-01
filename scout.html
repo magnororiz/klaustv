@@ -1724,7 +1724,7 @@ async function kt_finalizar(bt){
   const r=await kt_apiSc({acao:'salvarStats',id:KT_JOGO_ID,stats:st,status:'FINAL'}); bt.disabled=false;
   if(!r.ok){ kt_qPintar(); return alert('Não foi possível finalizar: '+(r.erro||'tente de novo')); }
   KT_SUJO=false; KT_STATS_SALVOS=st; try{ localStorage.removeItem('kt_rasc_'+KT_JOGO_ID); localStorage.removeItem('kt_scout_atual'); }catch(e){}
-  const j=KT_MONTADOS.find(x=>x.id===KT_JOGO_ID); if(j){ j.status='FINAL'; kt_listarAnteriores(j); } kt_ofPintar();   // ⭐ agora pode desligar
+  const j=KT_MONTADOS.find(x=>x.id===KT_JOGO_ID); if(j){ j.status='FINAL'; kt_listarAnteriores(j); } KT_OFICIAL=''; kt_ofPintar();   // Finalizar jogo já desliga a estatística (o servidor desliga junto · Magno, 01/12/2026)
   KT_TRAVADO=true; KT_SNAP=null; kt_pintarTrava(); kt_qPintar();
   const o=document.querySelector('#ktSelJogo option[value="'+KT_JOGO_ID+'"]'); if(o&&j) o.textContent=kt_rotuloJM(j);
   kt_msg('✅ Jogo finalizado'+(r.placar?' · placar final '+r.placar[0]+' x '+r.placar[1]:'')+'. O Ao vivo já mostra JOGO FINALIZADO.');
@@ -1999,7 +1999,7 @@ async function kt_ofClique(){ const j=kt_jogoAtual(); if(!j) return alert('Escol
 // confere a cada 8 s quem está ligado (outro aparelho pode ter trocado o scout)
 setInterval(async()=>{ if(!KT_JOGO_ID||document.hidden) return; const j=kt_jogoAtual(); if(!j||(kt_encerrado(j)&&!KT_TESTE)){ kt_ofPintar(); return; }
   const r=await kt_apiSc({acao:'aoVivoJogo',id:KT_JOGO_ID,leve:true}); if(!r.ok||!r.jogo) return; const of=r.jogo.oficial||''; if(!!r.jogo.teste!==KT_TESTE){ KT_TESTE=!!r.jogo.teste; kt_testePintar(); }
-  if(of!==KT_OFICIAL){ const era=KT_OFICIAL; KT_OFICIAL=of; kt_ofPintar(); if(era===KT_VER) kt_msg('⭐ O Scout '+KT_VER+' foi desligado'+(of?' e o Scout '+of+' foi ligado':'')+' em outro aparelho. Este scout parou de marcar.'); } },8000);
+  if(of!==KT_OFICIAL){ const era=KT_OFICIAL; KT_OFICIAL=of; if(r.jogo.status==='FINAL'&&j) j.status='FINAL'; kt_ofPintar(); if(era===KT_VER&&!of&&r.jogo.status==='FINAL') kt_msg('✅ Jogo finalizado · a estatística foi desligada.'); else if(era===KT_VER) kt_msg('⭐ O Scout '+KT_VER+' foi desligado'+(of?' e o Scout '+of+' foi ligado':'')+' em outro aparelho. Este scout parou de marcar.'); } },8000);
 kt_ofPintar();
 
 /* ===== 🧪 MODO TESTE DO JOGO (Magno, 25/11/2026) · igual em todas as versões do Scout =====
