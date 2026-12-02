@@ -737,6 +737,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   $('jogo').classList.toggle('lidAberto',kt_todosLid);
   if(KT_CARD) kt_cardDesenha();
   kt_ajustaTab();
+  kt_seloMenu(kt_modelo(j));
   if(typeof kt_mapaFooter==='function') kt_mapaFooter(j.ginasio||m.ginasio||'');
   document.querySelectorAll('#jogo table.jog .c-'+KT_ORD).forEach(e=>e.classList.add('ordOn'));
   if(Object.keys(antes).length){
@@ -1301,6 +1302,28 @@ async function kt_appInstalar(){ if(!kt_appPrompt) return; kt_appPrompt.prompt()
   fetch('https://script.google.com/macros/s/AKfycbxJBusZKcHRLpV9_qG4Gs6_8b37Dp5lj5OSXXXdcMRNrRnrO_K1sLo3MiQQ_wEjDx-S/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'visita',novo:novo})})
   .then(function(r){ return r.json(); }).then(function(r){ if(!r||!r.ok||!(r.total>0)) return; if(novo){ try{ localStorage.setItem(k,hoje); }catch(e){} }
     var el=document.getElementById('ktVisitas'); if(el){ el.textContent='👁 '+Number(r.total).toLocaleString('pt-BR')+(r.total===1?' visita':' visitas'); el.style.display=''; } }).catch(function(){}); })();
+</script>
+<style>/* carimbo do Scout PRO na faixa do menu, no espaço vazio à direita (Magno, 02/12/2026); sem espaço (logado ou celular), volta para a faixa cinza */
+.ktFaixa .ktScoutM{display:none;align-self:center;margin-left:auto;margin-right:6px;padding:4px 12px;border-radius:10px;border:1.5px solid;font:800 13px Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap;text-transform:uppercase;}
+.ktFaixa .ktScoutM.on{display:inline-flex;gap:6px;align-items:center;}
+.ktFaixa .ktScoutM{background:#0a0614;}
+.ktFaixa .ktScoutM.vS42{color:#f3dcff;border-color:#c77dff;text-shadow:0 0 4px #c77dff,0 0 10px #a855f7;box-shadow:0 0 6px #c77dff,0 0 14px #a855f7,inset 0 0 6px #a855f7;}
+.ktFaixa .ktScoutM.vS41{color:#d9ffe6;border-color:#39ff88;text-shadow:0 0 4px #39ff88,0 0 10px #16c060;box-shadow:0 0 6px #39ff88,0 0 14px #16c060,inset 0 0 6px #16c060;}
+.ktFaixa .ktScoutM.vS40{color:#dcecff;border-color:#4db8ff;text-shadow:0 0 4px #4db8ff,0 0 10px #1e88ff;box-shadow:0 0 6px #4db8ff,0 0 14px #1e88ff,inset 0 0 6px #1e88ff;}
+.ktFaixa .ktScoutM.on{animation:ktNeon 3s ease-in-out infinite;}@keyframes ktNeon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+html.ktSeloMenu .faixaCinza .vSelo{display:none;}
+</style><script>
+function kt_seloMenu(mod){ try{
+  const nav=document.querySelector('.ktFaixa'); if(!nav) return;
+  let e=nav.querySelector('.ktScoutM');
+  if(!e){ e=document.createElement('span'); e.className='ktScoutM'; e.title='Modelo de scout que está marcando este jogo'; nav.appendChild(e); }
+  e.className='ktScoutM on vS'+String(mod).replace('.','');
+  e.textContent='★ Scout PRO '+mod+' ★';
+  const cabe=nav.scrollWidth<=nav.clientWidth+1 && innerWidth>820;
+  e.classList.toggle('on',cabe);
+  document.documentElement.classList.toggle('ktSeloMenu',cabe);
+}catch(x){} }
+addEventListener('resize',()=>{ const e=document.querySelector('.ktFaixa .ktScoutM'); if(e){ const m=(e.textContent.match(/4\.\d/)||['4.0'])[0]; kt_seloMenu(m); } });
 </script>
 </body>
 </html>
