@@ -405,10 +405,10 @@ html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
 /* botões 1 · 2 no mesmo lugar do layout 1 (cantinho do Time A): o Time A ocupa 49% da largura quando os times estão lado a lado */
 #ktTeclas2 .laySeg40{margin-left:max(2px,calc(12.25% - 133.5px))}
 @media(max-width:1100px){.team.kt2{width:100%}#ktTeclas2 .laySeg40{margin-left:max(2px,calc((50% - 2 * 108px - 9px) / 2 - 18px))}}
-/* layout 3: quadro do lance a lance no lado direito das teclas (Magno, 02/12/2026) */
+/* layouts 2 e 3: quadro do lance a lance no lado direito das teclas (Magno, 02/12/2026) */
 #k42LLBox{display:none}
-@media(min-width:900px){html.lay40-3 #ktTeclas2{position:relative}
-html.lay40-3 #k42LLBox{display:flex;flex-direction:column;position:absolute;left:820px;right:14px;top:34px;bottom:14px;min-width:220px;border:1px solid #2c4a80;border-radius:10px;background:#0b1220;overflow:hidden}}
+@media(min-width:900px){html.lay40-2 #ktTeclas2,html.lay40-3 #ktTeclas2{position:relative}
+html.lay40-2 #k42LLBox,html.lay40-3 #k42LLBox{display:flex;flex-direction:column;position:absolute;left:820px;right:14px;top:34px;bottom:14px;min-width:220px;border:1px solid #2c4a80;border-radius:10px;background:#0b1220;overflow:hidden}}
 #k42LLBox .llTit{padding:6px 10px;font:800 12px Arial,sans-serif;letter-spacing:1px;color:#8fb8ff;border-bottom:1px solid #1e3358;text-transform:uppercase}
 #k42LLBox ul{list-style:none;margin:0;padding:0 6px;overflow-y:auto;flex:1}
 #k42LLBox li{display:flex;gap:7px;align-items:flex-start;padding:5px 2px;border-bottom:1px solid #18243a;font:12px/1.3 Arial,sans-serif;color:#e6edf5}
