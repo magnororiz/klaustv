@@ -2721,7 +2721,7 @@ setInterval(()=>{ if(ligada()&&!FB.carregando) carrega(); envFirebase(); },1500)
     const l=k42LanceALance()||[]; n=l.length;
     if(!l.length){ ul.innerHTML='<div class="vz">Nenhum lance marcado ainda.</div>'; return; }
     ul.innerHTML=l.slice().reverse().map(e=>{ const c=(e.t==='A'||e.t==='B')&&window.k42CorTime?k42CorTime(e.t):'';
-      return '<li><span class="h">'+es(e.q||'')+(e.rel?' · '+es(e.rel):'')+(e.placar?'<br>'+es(e.placar):'')+'</span><span class="x">'+es(e.txt||'')+'</span></li>'; }).join(''); ul.scrollTop=0; };
+      return '<li><span class="h">'+es(e.q||'')+(e.rel?' · '+es(e.rel):'')+(e.placar?'<br>'+es(e.placar):'')+'</span><span class="d"'+(c?' style="background:'+c+'"':'')+'></span><span class="x">'+es(e.txt||'')+'</span></li>'; }).join(''); ul.scrollTop=0; };
   // o quadro começa depois do relógio (ou das teclas), sem cobrir nada
   function posiciona(){ const box=document.getElementById('k42LLBox'), pai=document.getElementById('ktTeclas2'); if(!box||!pai||getComputedStyle(box).display==='none') return;
     const P=pai.getBoundingClientRect(); let dir=0;
