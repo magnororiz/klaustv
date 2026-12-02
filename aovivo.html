@@ -401,7 +401,7 @@ function kt41_filtro(k){ KT41.filtro.ver=k; if(KT_ULT) kt_render(KT_ULT); }
 // quadra inteira (Magno, 25/11/2026): metade esquerda = time A (escudo dele), metade direita = time B; cada time com seus acertos e erros.
 // Filtro: Acertos · Erros · Ambos. As duas metades são a mesma meia quadra do Scout 4.1, uma virada para cada lado.
 function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
-  const ver=KT41.filtro.ver||'amb', M=kt41_marcas(j);
+  const ver=KT41.filtro.ver||'amb', E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
   const S=40,W=15*S,Mm=14*S,cx=W/2,K=1.28,y=v=>v*S*K,cy=y(1.575),r3=6.75*S,yq=y(1.575+Math.sqrt(6.75**2-6.6**2)),x1=.9*S,x2=W-.9*S,ry3=r3*K,gw=4.9*S,gh=y(5.8),rl=1.7*S,rlY=rl,L='#e8e8e8';
   const meia=`<path d="M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0Z" fill="#fff" fill-opacity=".03"/><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}" fill="#173f86"/>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 0 ${cx+rl} ${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 1 ${cx+rl} ${gh}" stroke-dasharray="14 12"/>
@@ -422,10 +422,10 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
     ${escImg(tA,Mm-84)}${escImg(tB,Mm+20)}
     <g transform="translate(0,${W}) rotate(-90)">${pts('A')}</g><g transform="translate(${2*Mm},0) rotate(90)">${pts('B')}</g>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="0" y="0" width="${2*Mm}" height="${W}"/><line x1="${Mm}" y1="0" x2="${Mm}" y2="${W}"/><circle cx="${Mm}" cy="${W/2}" r="${1.8*S}"/></g></svg>`;
-  return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO 4.1</span></div>
+  return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO ${E42?'4.2':'4.1'}</span></div>
     <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}</div>
     <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrQ">${quadra}</div>
-    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
+    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.${E42?' Só entram os arremessos com o local tocado na quadra do Scout.':''}${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
 </script>
 <!--ktMenu-->
 <header class="ktMenu">
@@ -755,7 +755,7 @@ function kt_abasDe(j){ const m=(j&&j.meta)||{}; const nm=l=>{ const t=m['time'+l
   const v42=kt_modelo(j)==='4.2'; // 4.2: aba Lance a lance (Magno, 02/12/2026)
   const v41=kt_eh41(j); // jogo do Scout 4.1 ganha a aba Arremessos depois de Líderes (Magno, 25/11/2026)
   // 4.1 (Magno, 26/11/2026): + Lance a lance e +/- depois de Arremessos; sem a aba Medalhas
-  return KT_ABAS.slice(0,2).concat(v41?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:v42?[['lal','Lance a lance']]:[],KT_ABAS.slice(2,3),[['tA',nm('A')],['tB',nm('B')]],KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
+  return KT_ABAS.slice(0,2).concat(v41?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:v42?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:[],KT_ABAS.slice(2,3),[['tA',nm('A')],['tB',nm('B')]],KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
 let KT_CONF='todos', KT_ORDMED='G', KT_ABA='res', KT_CES=null, KT_HIS=null, KT_HIS_T=0, KT_CLA=null, KT_ORDCES='4', KT_CARREG={};
 function kt_aba(k){ KT_ABA=k; if(KT_ULT) kt_render(KT_ULT); }
 // Abas guardadas no aparelho (localStorage): aparecem na hora e são atualizadas em segundo plano. Sem mensagem nem permissão.
@@ -978,7 +978,7 @@ function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB|
    Lê os lances do jogo no servidor (planilha "Klaus TV - Lance a lance 4.2"); o mais novo em cima; atualiza a cada 5 s com o jogo ao vivo. */
 const KT42={id:null,lances:null,t:0,busy:false};
 async function kt42_carrega(id){ if(KT42.busy) return; if(KT42.id===id&&Date.now()-KT42.t<5000) return; KT42.busy=true;
-  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(KT_ABA==='lal'&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
+  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(['lal','arr','pm'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
   finally{ KT42.busy=false; } }
 function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb);
   if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id);
@@ -990,10 +990,32 @@ function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.time
   return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}<span class="vivo41">Scout PRO 4.2</span></div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
     <div class="abaNota">O mais novo em cima. Quarto, relógio do Scout e placar no momento do lance. DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
+/* Scout PRO 4.2 no Ao vivo: arremessos (local tocado na quadra) e +/- (quinteto inicial + substituições), a partir do lance a lance (Magno, 02/12/2026) */
+function kt42_lances(j){ if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id); return KT42.id===j.id?(KT42.lances||[]).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0)):null; }
+function kt42_q(q){ const s=String(q||''); let m=s.match(/(\d+)\s*º\s*Q/); if(m) return +m[1]; m=s.match(/(\d+)\s*ª\s*PR/); return m?+m[1]+4:0; }
+function kt42_marcas(j){ const L=kt42_lances(j)||[], out=[];
+  L.forEach(e=>{ if(e.tipo!=='stat'||!/^(two|three)(Made|Miss)$/.test(e.campo||'')) return; const ok=/Made$/.test(e.campo)?1:0;
+    if(+e.v>0){ if(e.x!=null&&e.y!=null) out.push({q:kt42_q(e.q),x:+e.x,y:+e.y,ok,t:String(e.t||'A').toLowerCase(),n:e.cam||e.n,z:(window.KT42ZN||{})[e.z]||e.z||'',_c:e.campo,_t:e.t,_n:e.n}); }
+    else{ for(let i=out.length-1;i>=0;i--){ const o=out[i]; if(o._c===e.campo&&o._t===e.t&&+o._n===+e.n){ out.splice(i,1); break; } } } });   // ↶ tirou: sai o último daquele tipo
+  return out; }
+function kt42_pm(j){ const L=kt42_lances(j); if(!L) return null;
+  const cams=t=>(String(t||'').match(/#([^\s,·]+)/g)||[]).map(x=>x.slice(1));
+  const Q={A:new Set(),B:new Set()}, pm={A:{},B:{}}, PT={twoMade:2,threeMade:3,ftMade:1};
+  L.forEach(e=>{ const t=e.t==='A'||e.t==='B'?e.t:null;
+    if(e.tipo==='inicio'){ const tx=String(e.txt||''), iB=tx.lastIndexOf(' · ');   // "Quinteto inicial · Time A: #.. · Time B: #.."
+      const partes=tx.split(' · ').slice(1); if(partes.length>=2){ Q.A=new Set(cams(partes[0])); Q.B=new Set(cams(partes.slice(1).join(' · '))); } }
+    else if(e.tipo==='sub'&&t){ const tx=String(e.txt||''), sai=cams((tx.split('Sai ')[1]||'').split(' · Entra')[0])[0], ent=cams(tx.split('Entra ')[1]||'')[0]; if(sai) Q[t].delete(sai); if(ent) Q[t].add(ent); }
+    else if(e.tipo==='entra'&&t){ const c=cams(String(e.txt||'').split('Entra ')[1]||'')[0]; if(c) Q[t].add(c); }
+    else if(e.tipo==='stat'&&t&&PT[e.campo]){ const p=PT[e.campo]*(+e.v||0), o=t==='A'?'B':'A';
+      Q[t].forEach(c=>pm[t][c]=(pm[t][c]||0)+p); Q[o].forEach(c=>pm[o][c]=(pm[o][c]||0)-p); } });
+  const q={A:{},B:{}}; ['A','B'].forEach(t=>Q[t].forEach(c=>q[t][c]=1)); return {pm,q}; }
+window.KT42ZN={ce:'Garrafão · perto da cesta',mL:'Meia distância curta · esquerda',mC:'Meia distância curta · frente',mR:'Meia distância curta · direita',oLC:'Meia distância longa · canto esquerdo',oLW:'Meia distância longa · 45° esquerdo',oC:'Meia distância longa · frente',oRW:'Meia distância longa · 45° direito',oRC:'Meia distância longa · canto direito',tLC:'Canto esquerdo (corner 3)',tLW:'Ala esquerda (45°)',tC:'Frente (above the break)',tRW:'Ala direita (45°)',tRC:'Canto direito (corner 3)',tM:'Meio de quadra'};
 /* ---------- Aba +/- (Scout PRO 4.1 · Magno, 26/11/2026) ----------
    Saldo do placar enquanto o jogador estava em quadra (calculado no Scout pelo quinteto inicial e pelas substituições). */
-function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado;
-  const emQ={}; if(d&&d.quadra) ['a','b'].forEach(t=>(d.quadra[t]||[]).forEach(p=>{ if(p&&p.q&&p.reg) emQ[p.reg]=1; }));
+function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, E42=kt_modelo(j)==='4.2', d=!E42&&KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado;
+  const emQ={};
+  if(E42){ const P=kt42_pm(j); if(!P) return kt_carregando('o +/-'); const pmJ=(js,l)=>js.map(p=>{ const k=String(p.numero||'').trim(); if(P.q[l][k]) emQ[p.reg]=1; return Object.assign({},p,{pm:P.pm[l][k]||0}); }); ja=pmJ(ja,'A'); jb=pmJ(jb,'B'); }
+  if(d&&d.quadra) ['a','b'].forEach(t=>(d.quadra[t]||[]).forEach(p=>{ if(p&&p.q&&p.reg) emQ[p.reg]=1; }));
   const sg=v=>v>0?'+'+v:String(v), cl=v=>v>0?'pos':v<0?'neg':'';
   const bloco=(js,s)=>{ const c=cor(s), pl=soma(js,'pts'), op=soma(js===ja?jb:ja,'pts');
     const ord=js.slice().sort((x,y)=>(+y.pm||0)-(+x.pm||0)||(parseInt(x.numero,10)||999)-(parseInt(y.numero,10)||999));
@@ -1003,10 +1025,11 @@ function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.t
       <td class="pmV ${cl(+p.pm||0)}">${sg(+p.pm||0)}</td></tr>`).join('')||'<tr><td>Sem atletas.</td></tr>'}</table></div>`; };
   return `<div class="abaTopo">± Plus/minus (+/-) · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     <div class="duas">${bloco(ja,sa)}${bloco(jb,sb)}</div>
-    <div class="abaNota">+/- é o saldo do placar (pontos do time menos pontos do adversário) enquanto o jogador estava em quadra. Ao lado do nome do time, o saldo do jogo. ${d&&d.quadra?'● = em quadra agora. ':''}Só em jogos marcados no Scout 4.1.</div>`; }
+    <div class="abaNota">+/- é o saldo do placar (pontos do time menos pontos do adversário) enquanto o jogador estava em quadra. Ao lado do nome do time, o saldo do jogo. ${(d&&d.quadra)||E42?'● = em quadra agora. ':''}${E42?'No 4.2, o +/- é calculado pelo quinteto inicial e pelas substituições marcadas no Scout.':'Só em jogos marcados no Scout 4.1.'}</div>`; }
 function kt_abaHTML(j,ja,jb){
-  if(KT_ABA==='arr'){ if(kt_eh41(j)) return kt_arrHTML(j); KT_ABA='res'; }
+  if(KT_ABA==='arr'){ if(kt_eh41(j)||kt_modelo(j)==='4.2') return kt_arrHTML(j); KT_ABA='res'; }
   if(KT_ABA==='lal'&&kt_modelo(j)==='4.2') return kt_lal42HTML(j);
+  if(KT_ABA==='pm'&&kt_modelo(j)==='4.2') return kt_pmHTML(j,ja,jb);
   if(KT_ABA==='lal'||KT_ABA==='pm'){ if(kt_eh41(j)) return KT_ABA==='lal'?kt_lalHTML(j):kt_pmHTML(j,ja,jb); KT_ABA='res'; }
   if(KT_ABA==='med'&&kt_eh41(j)) KT_ABA='res';   // 4.1 não tem Medalhas
   if(KT_ABA==='lid') return kt_lidHTML(j,ja,jb);
