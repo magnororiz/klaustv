@@ -425,7 +425,7 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
   return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO ${E42?'4.2':'4.1'}</span></div>
     <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}</div>
     <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrQ">${quadra}</div>
-    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.${E42?' Só entram os arremessos com o local tocado na quadra do Scout.':''}${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
+    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
 </script>
 <!--ktMenu-->
 <header class="ktMenu">
@@ -970,10 +970,10 @@ function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB|
   const NQ=q=>q<=4?q+'º Q':(q-4)+'ª PR';
   const dfL=nm=>window.KTPremios?KTPremios.defLance(nm):0;   // pontos do Defensor do jogo no lance (REBD +1 · ROU +2 · TOC +2) · Magno, 30/11/2026
   const li=log.map(e=>{ const c=e.t==='a'?ca:e.t==='b'?cb:'';
-    return `<li class="lal-${esc(e.k||'')}"><span class="lalH">${e.q?esc(NQ(+e.q))+' · '+kt41_rest(+e.q,+e.raw||0,anc):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.nm||'')}</b>${e.a?`<small>${esc(e.a)}${dfL(e.nm)?' · DEF +'+dfL(e.nm):''}</small>`:''}</span></li>`; }).join('');
+    return `<li class="lal-${esc(e.k||'')}"><span class="lalH">${e.q?esc(NQ(+e.q))+' · '+kt41_rest(+e.q,+e.raw||0,anc):''}${e.pl?'<br>'+esc(e.pl):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.nm||'')}</b>${e.a?`<small>${esc(e.a)}${dfL(e.nm)?' · DEF +'+dfL(e.nm):''}</small>`:''}</span></li>`; }).join('');
   return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
-    <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout). EF = eficiência · DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
+    <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout); embaixo, o placar no momento do lance. EF = eficiência · DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
 /* ---------- Aba Lance a lance do Scout PRO 4.2 (Magno, 02/12/2026) ----------
    Lê os lances do jogo no servidor (planilha "Klaus TV - Lance a lance 4.2"); o mais novo em cima; atualiza a cada 5 s com o jogo ao vivo. */
 const KT42={id:null,lances:null,t:0,busy:false};
@@ -985,11 +985,11 @@ function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.time
   if(KT42.id!==j.id) return kt_carregando('o lance a lance');
   const DEF={dreb:1,stl:2,blk:2};
   const li=(KT42.lances||[]).slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0)).map(e=>{ const c=e.t==='A'?ca:e.t==='B'?cb:'';
-    const df=e.tipo==='stat'&&+e.v>0&&DEF[e.campo]?DEF[e.campo]:0;
-    return `<li><span class="lalH">${esc(e.q||'')}${e.rel?' · '+esc(e.rel):''}${e.placar?'<br>'+esc(e.placar):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.txt||'')}</b>${df?`<small>DEF +${df}</small>`:''}</span></li>`; }).join('');
-  return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}<span class="vivo41">Scout PRO 4.2</span></div>
+    const df=e.tipo==='stat'&&+e.v>0&&DEF[e.campo]?DEF[e.campo]:0, pt=String(e.txt||'').split(' · '), cab=pt.shift(), det=pt.join(' · ')+(df?(pt.length?' · ':'')+'DEF +'+df:'');   // mesmo desenho do 4.1: título em negrito, detalhe embaixo
+    return `<li><span class="lalH">${esc(e.q||'')}${e.rel?' · '+esc(e.rel):''}${e.placar?'<br>'+esc(e.placar):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(cab)}</b>${det?`<small>${esc(det)}</small>`:''}</span></li>`; }).join('');
+  return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
-    <div class="abaNota">O mais novo em cima. Quarto, relógio do Scout e placar no momento do lance. DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
+    <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout); embaixo, o placar no momento do lance. EF = eficiência · DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
 /* Scout PRO 4.2 no Ao vivo: arremessos (local tocado na quadra) e +/- (quinteto inicial + substituições), a partir do lance a lance (Magno, 02/12/2026) */
 function kt42_lances(j){ if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id); return KT42.id===j.id?(KT42.lances||[]).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0)):null; }
 function kt42_q(q){ const s=String(q||''); let m=s.match(/(\d+)\s*º\s*Q/); if(m) return +m[1]; m=s.match(/(\d+)\s*ª\s*PR/); return m?+m[1]+4:0; }

@@ -191,7 +191,7 @@ body.leitura .lal h3 #btModo{background:#c77700;border-color:#ffb74d}
 body.leitura #faixaLeit{display:block}
 body.leitura .corpo{outline:3px solid #c77700;outline-offset:-3px}
 .lal ul{list-style:none;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#2c4a80 transparent}
-.lal li{display:grid;grid-template-columns:62px 48px 40px 14px 32px 1fr auto;align-items:center;gap:8px;height:26px;padding:0 12px;box-sizing:border-box;font-size:14px;border-bottom:1px solid #16243f;font-family:Arial,sans-serif}
+.lal li{display:grid;grid-template-columns:62px 48px 40px 46px 14px 32px 1fr auto;align-items:center;gap:8px;height:26px;padding:0 12px;box-sizing:border-box;font-size:14px;border-bottom:1px solid #16243f;font-family:Arial,sans-serif}
 .lal li:first-child{background:rgba(255,213,79,.08)}
 .lal li.vz{display:block;color:#7f93bd;font-style:italic;text-align:center;padding:14px;background:none}
 .lal li .h{color:#9fb0d6;font-family:'Oswald',Arial;letter-spacing:1px}
@@ -201,6 +201,7 @@ body.leitura .corpo{outline:3px solid #c77700;outline-offset:-3px}
 .lal li .ac{font-weight:700;font-size:13px;padding:1px 7px;border-radius:4px}
 .ac.ok{background:#1b5e20;color:#b9f6ca}.ac.er{background:#7f1d1d;color:#ffcdd2}.ac.ou{background:#1f3a6b;color:#cfe0ff}.ac.fa{background:#6b3a00;color:#ffe0b2}.ac.sb{background:#5a2a7a;color:#ecd4ff}.ac.tm{background:#0f5132;color:#c6f6d5}.ac.qt{background:#ffd54f;color:#000}.ac.cr{background:#37474f;color:#eceff1}
 .lal li .dt{color:#7f93bd;font-size:12px}
+.lal li .pl{color:#cfd8e3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* substituição: banco abre embaixo da quadra, o lance a lance encolhe (Magno, 24/11/2026) */
 .baixo{display:grid;grid-template-columns:1fr;gap:0;min-height:0}
@@ -1028,7 +1029,7 @@ function edLinha(t,n){ n=+n; const k=t+':'+n;
   desenha(); desenhaPL(); reg(t,n,j[1],'Estatística corrigida à mão','ou'); desenhaStat(); aviso(`${j[1]}: linha gravada e travada`,1); }
 // ===== LANCE A LANCE (começa vazio; só recebe o que os botões registram; mais novo em cima) =====
 const LOG=[];
-function reg(t,n,nm,a,k){ LOG.unshift({q:C.q,raw:rawAgora(),real:Date.now(),t,n,nm,a,k}); logDesenha(); histMarca(k); if(typeof cxJogo==='function') cxJogo(); }
+function reg(t,n,nm,a,k){ LOG.unshift({q:C.q,raw:rawAgora(),real:Date.now(),t,n,nm,a,k,pl:PL.a+' x '+PL.b}); /* pl = placar no momento do lance (Magno, 02/12/2026) */ logDesenha(); histMarca(k); if(typeof cxJogo==='function') cxJogo(); }
 
 // ===== ↶ DESFAZER · ↷ REFAZER (Magno, 24/11/2026) =====
 // Cada toque no ↶ desfaz a última ação (um toque de botão = uma ação, mesmo que tenha gerado 2 linhas no lance a lance).
@@ -1057,7 +1058,7 @@ const COR={a:'background:#1E5BD8;box-shadow:0 0 0 2px #fff',b:'background:#E8590
 function logDesenha(){ const ul=document.getElementById('lal');
   if(!LOG.length){ ul.innerHTML='<li class="vz">Nenhum lance registrado ainda · cada botão que você usar aparece aqui</li>'; return; }
   ul.innerHTML=LOG.map((e,i)=>{ const ant=LOG[i+1], dt=ant?'+'+mmss((e.real-ant.real)/1000).replace(/^0/,''):'';
-    return `<li><span class="h">≈${mmss(restante(e.q,e.raw))}</span><span class="dt">${dt}</span><span class="q">${NQ(e.q)}</span><span class="d" style="${e.t?COR[e.t]:''}"></span><span class="c">${e.n}</span><span>${e.nm}</span><span class="ac ${e.k}">${e.a}${defL(e.nm)?' · DEF +'+defL(e.nm):''}</span></li>`; }).join(''); }
+    return `<li><span class="h">≈${mmss(restante(e.q,e.raw))}</span><span class="dt">${dt}</span><span class="q">${NQ(e.q)}</span><span class="pl">${e.pl||''}</span><span class="d" style="${e.t?COR[e.t]:''}"></span><span class="c">${e.n}</span><span>${e.nm}</span><span class="ac ${e.k}">${e.a}${defL(e.nm)?' · DEF +'+defL(e.nm):''}</span></li>`; }).join(''); }
 // pontos do Defensor do jogo no lance a lance: rebote defensivo +1, roubo +2, toco +2 (Magno e Klaus, 30/11/2026) · a eficiência não muda
 function defL(nm){ const t=String(nm||''); return /^Rebote defensivo/i.test(t)?1:/^(Roubo de bola|Toco)\b/i.test(t)?2:0; }
 reg(null,'','','Início do 1º Q · 10:00 · relógio espera o ▶ (marque antes o quinteto inicial)','qt');
