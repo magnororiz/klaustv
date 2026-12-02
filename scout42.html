@@ -405,6 +405,16 @@ html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
 /* botões 1 · 2 no mesmo lugar do layout 1 (cantinho do Time A): o Time A ocupa 49% da largura quando os times estão lado a lado */
 #ktTeclas2 .laySeg40{margin-left:max(2px,calc(12.25% - 133.5px))}
 @media(max-width:1100px){.team.kt2{width:100%}#ktTeclas2 .laySeg40{margin-left:max(2px,calc((50% - 2 * 108px - 9px) / 2 - 18px))}}
+/* layout 3: quadro do lance a lance no lado direito das teclas (Magno, 02/12/2026) */
+#k42LLBox{display:none}
+@media(min-width:900px){html.lay40-3 #ktTeclas2{position:relative}
+html.lay40-3 #k42LLBox{display:flex;flex-direction:column;position:absolute;left:820px;right:14px;top:34px;bottom:14px;min-width:220px;border:1px solid #2c4a80;border-radius:10px;background:#0b1220;overflow:hidden}}
+#k42LLBox .llTit{padding:6px 10px;font:800 12px Arial,sans-serif;letter-spacing:1px;color:#8fb8ff;border-bottom:1px solid #1e3358;text-transform:uppercase}
+#k42LLBox ul{list-style:none;margin:0;padding:0 6px;overflow-y:auto;flex:1}
+#k42LLBox li{display:flex;gap:7px;align-items:flex-start;padding:5px 2px;border-bottom:1px solid #18243a;font:12px/1.3 Arial,sans-serif;color:#e6edf5}
+#k42LLBox li .h{min-width:64px;color:#8a97a8;font-size:11px;font-variant-numeric:tabular-nums}
+#k42LLBox li .d{width:9px;height:9px;border-radius:50%;margin-top:3px;flex:0 0 auto;background:#556}
+#k42LLBox .vz{padding:14px;color:#7f8ea3;font:12px Arial,sans-serif}
 </style>
 </head>
 
@@ -593,7 +603,7 @@ html.lay40-3 #ktTeclas2 .kt2Tit{text-align:left}
 </div>
 </div>
 <!-- ===== LAYOUT 2: um conjunto só de teclas no meio, vale para o jogador selecionado (Time A ou Time B) · Magno, 27/11/2026 ===== -->
-<div class="team kt2" id="ktTeclas2"><div class="kt2Tit">Teclas dos dois times · clique primeiro no jogador (Time A ou Time B)</div>
+<div class="team kt2" id="ktTeclas2"><div class="kt2Tit">Teclas dos dois times · clique primeiro no jogador (Time A ou Time B)</div><div id="k42LLBox"><div class="llTit">📋 Lance a lance</div><ul id="k42LLLista"></ul></div>
 <div class="buttons">
 <div class="laySeg40" title="Layout da tela do Scout"><small>LAYOUT</small><div class="lsB"><b class="on" onclick="kt_layout40(1)" title="Layout 1">1</b><b onclick="kt_layout40(2)" title="Layout 2">2</b><b onclick="kt_layout40(3)" title="Layout 3">3</b></div></div>
 
@@ -2233,8 +2243,9 @@ window.k42LanceALance=()=>ler('ll',[]);
 // grava qualquer acontecimento no lance a lance deste jogo (neste computador), com quarto, relógio e placar do momento
 window.k42LLAdd=e=>{ const ll=ler('ll',[]), r=typeof window.k42RelInfo==='function'?k42RelInfo():{}, sc=t=>{ const x=document.getElementById('score'+t); return x?+x.innerText||0:0; };
   const ts=Date.now(), ao=typeof KT_OFICIAL!=='undefined'&&KT_OFICIAL===KT_VER&&typeof KT_JOGO_ID!=='undefined'&&!!KT_JOGO_ID;   // ao = estatística ligada: vai para a planilha e o Ao vivo
-  const it=Object.assign({k:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,q:r.q||'',rel:r.rel||'',placar:sc('A')+' x '+sc('B')},ao?{ao:1}:{},e); ll.push(it); grava('ll',ll); return it; };
+  const it=Object.assign({k:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,q:r.q||'',rel:r.rel||'',placar:sc('A')+' x '+sc('B')},ao?{ao:1}:{},e); ll.push(it); grava('ll',ll); if(typeof window.k42LLPainel==='function') setTimeout(k42LLPainel,0); return it; };
 window.k42EmQuadra=(t,i)=>emQuadra()[t].includes(+i);
+window.k42CorTime=t=>corTime(t);
 // cores dos times (as mesmas do Montar Jogo e do Ao vivo · Magno, 29/11/2026)
 const KT42_CORES={"ABIG": ["#1F4E79", "#FFFFFF"], "ACEAR": ["#E2231A", "#FFFFFF"], "ASPCM": ["#2E3192", "#E2231A"], "BFR": ["#000000", "#FFFFFF"], "BSA": ["#F28C28", "#FFFFFF"], "CCL": ["#1F5FBF", "#FFFFFF"], "CESC": ["#000000", "#FFFFFF"], "CFCSN": ["#7B1E22", "#FFFFFF"], "CK": ["#1A1A1A", "#B8860B"], "CRF": ["#C8102E", "#000000"], "EEPZ": ["#1B2A4A", "#F28C28"], "FFC": ["#7A0026", "#00613C"], "IB": ["#E06A2C", "#000000"], "IDEC": ["#1F4E5F", "#A4C639"], "IG": ["#1F2E8A", "#F07A1A"], "ITDA": ["#0B1F4B", "#FFFFFF"], "JTC": ["#2E3448", "#F2D33B"], "KE": ["#000000", "#FFD200"], "MB": ["#1A1A1A", "#F28C28"], "NBC": ["#E2231A", "#000000"], "TKA": ["#1E8C3A", "#F2C200"], "TTC": ["#E2231A", "#FFFFFF"]};
 // cor da aura = cor do time (escudo/uniforme do banco da FBERJ); se for escura demais (ex.: preto), usa a 2ª cor
@@ -2702,5 +2713,23 @@ setInterval(()=>{ if(ligada()&&!FB.carregando) carrega(); envFirebase(); },1500)
 })();
 </script>
 
+<script>/* quadro do lance a lance do layout 3 (Magno, 02/12/2026): mostra tudo o que foi marcado neste jogo, o mais novo em cima */
+(function(){ let n=-1;
+  const es=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  window.k42LLPainel=function(){ const ul=document.getElementById('k42LLLista'); if(!ul||typeof window.k42LanceALance!=='function') return;
+    const l=k42LanceALance()||[]; n=l.length;
+    if(!l.length){ ul.innerHTML='<div class="vz">Nenhum lance marcado ainda.</div>'; return; }
+    ul.innerHTML=l.slice().reverse().map(e=>{ const c=(e.t==='A'||e.t==='B')&&window.k42CorTime?k42CorTime(e.t):'';
+      return '<li><span class="h">'+es(e.q||'')+(e.rel?' · '+es(e.rel):'')+(e.placar?'<br>'+es(e.placar):'')+'</span><span class="d"'+(c?' style="background:'+c+'"':'')+'></span><span>'+es(e.txt||'')+'</span></li>'; }).join(''); ul.scrollTop=0; };
+  // o quadro começa depois do relógio (ou das teclas), sem cobrir nada
+  function posiciona(){ const box=document.getElementById('k42LLBox'), pai=document.getElementById('ktTeclas2'); if(!box||!pai||getComputedStyle(box).display==='none') return;
+    const P=pai.getBoundingClientRect(); let dir=0;
+    pai.querySelectorAll('.buttons button, #k42Rel').forEach(el=>{ if(el.offsetParent===null) return; const r=el.getBoundingClientRect(); if(r.width) dir=Math.max(dir,r.right-P.left); });
+    box.style.left=Math.round(dir+16)+'px'; }
+  window.k42LLPosiciona=posiciona; addEventListener('resize',posiciona);
+  setInterval(()=>{ try{ posiciona(); const l=typeof window.k42LanceALance==='function'?k42LanceALance():[]; if((l||[]).length!==n) k42LLPainel(); }catch(x){} },1500);
+  addEventListener('load',()=>setTimeout(()=>{ try{ k42LLPainel(); }catch(x){} },500));
+})();
+</script>
 </body>
 </html>

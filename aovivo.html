@@ -752,9 +752,10 @@ const KT_ABAS=[['res','Resumo'],['lid','Líderes da partida'],['tro','Times'],['
 let KT_TMODO='jogo'; // aba Times: começa sempre em 'jogo' (Este jogo); o Klaus pode trocar para 'todos' na transmissão (Magno, 20/11)
 // depois do Resumo, Líderes e Times, uma aba para cada time do jogo (o da casa, à esquerda, primeiro); o nome troca sozinho em cada jogo
 function kt_abasDe(j){ const m=(j&&j.meta)||{}; const nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
+  const v42=kt_modelo(j)==='4.2'; // 4.2: aba Lance a lance (Magno, 02/12/2026)
   const v41=kt_eh41(j); // jogo do Scout 4.1 ganha a aba Arremessos depois de Líderes (Magno, 25/11/2026)
   // 4.1 (Magno, 26/11/2026): + Lance a lance e +/- depois de Arremessos; sem a aba Medalhas
-  return KT_ABAS.slice(0,2).concat(v41?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:[],KT_ABAS.slice(2,3),[['tA',nm('A')],['tB',nm('B')]],KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
+  return KT_ABAS.slice(0,2).concat(v41?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:v42?[['lal','Lance a lance']]:[],KT_ABAS.slice(2,3),[['tA',nm('A')],['tB',nm('B')]],KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
 let KT_CONF='todos', KT_ORDMED='G', KT_ABA='res', KT_CES=null, KT_HIS=null, KT_HIS_T=0, KT_CLA=null, KT_ORDCES='4', KT_CARREG={};
 function kt_aba(k){ KT_ABA=k; if(KT_ULT) kt_render(KT_ULT); }
 // Abas guardadas no aparelho (localStorage): aparecem na hora e são atualizadas em segundo plano. Sem mensagem nem permissão.
@@ -973,6 +974,22 @@ function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB|
   return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
     <div class="abaNota">O mais novo em cima. O horário é o tempo que faltava no quarto (aproximado, pelo relógio do Scout). EF = eficiência · DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
+/* ---------- Aba Lance a lance do Scout PRO 4.2 (Magno, 02/12/2026) ----------
+   Lê os lances do jogo no servidor (planilha "Klaus TV - Lance a lance 4.2"); o mais novo em cima; atualiza a cada 5 s com o jogo ao vivo. */
+const KT42={id:null,lances:null,t:0,busy:false};
+async function kt42_carrega(id){ if(KT42.busy) return; if(KT42.id===id&&Date.now()-KT42.t<5000) return; KT42.busy=true;
+  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(KT_ABA==='lal'&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
+  finally{ KT42.busy=false; } }
+function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb);
+  if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id);
+  if(KT42.id!==j.id) return kt_carregando('o lance a lance');
+  const DEF={dreb:1,stl:2,blk:2};
+  const li=(KT42.lances||[]).slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0)).map(e=>{ const c=e.t==='A'?ca:e.t==='B'?cb:'';
+    const df=e.tipo==='stat'&&+e.v>0&&DEF[e.campo]?DEF[e.campo]:0;
+    return `<li><span class="lalH">${esc(e.q||'')}${e.rel?' · '+esc(e.rel):''}${e.placar?'<br>'+esc(e.placar):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.txt||'')}</b>${df?`<small>DEF +${df}</small>`:''}</span></li>`; }).join('');
+  return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}<span class="vivo41">Scout PRO 4.2</span></div>
+    ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
+    <div class="abaNota">O mais novo em cima. Quarto, relógio do Scout e placar no momento do lance. DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
 /* ---------- Aba +/- (Scout PRO 4.1 · Magno, 26/11/2026) ----------
    Saldo do placar enquanto o jogador estava em quadra (calculado no Scout pelo quinteto inicial e pelas substituições). */
 function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado;
@@ -989,6 +1006,7 @@ function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.t
     <div class="abaNota">+/- é o saldo do placar (pontos do time menos pontos do adversário) enquanto o jogador estava em quadra. Ao lado do nome do time, o saldo do jogo. ${d&&d.quadra?'● = em quadra agora. ':''}Só em jogos marcados no Scout 4.1.</div>`; }
 function kt_abaHTML(j,ja,jb){
   if(KT_ABA==='arr'){ if(kt_eh41(j)) return kt_arrHTML(j); KT_ABA='res'; }
+  if(KT_ABA==='lal'&&kt_modelo(j)==='4.2') return kt_lal42HTML(j);
   if(KT_ABA==='lal'||KT_ABA==='pm'){ if(kt_eh41(j)) return KT_ABA==='lal'?kt_lalHTML(j):kt_pmHTML(j,ja,jb); KT_ABA='res'; }
   if(KT_ABA==='med'&&kt_eh41(j)) KT_ABA='res';   // 4.1 não tem Medalhas
   if(KT_ABA==='lid') return kt_lidHTML(j,ja,jb);
