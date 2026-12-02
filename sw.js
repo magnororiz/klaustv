@@ -3,7 +3,7 @@
  * v2 (20/11/2026): pede sempre a versão nova ao site e a página se recarrega sozinha quando sai atualização.
  * Sem internet, abre a última cópia guardada das páginas e imagens do próprio site.
  * Nunca guarda os dados do jogo (servidor Google): os números sempre vêm ao vivo. */
-const CACHE = 'klaustv-app-v12'; // v12 (01/12/2026): selo Scout PRO 4.0 / 4.1 / 4.2 no jogo
+const CACHE = 'klaustv-app-v13'; // v13 (02/12/2026): carimbo neon Scout PRO na faixa do menu do Ao vivo
 const BASICO = ['aovivo.html', 'manifest.webmanifest', 'logo_klaustv_tv.png', 'bola_fiba.png', 'app/icone-192.png', 'app/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
