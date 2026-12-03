@@ -113,6 +113,20 @@ body.sub .corpo{grid-template-rows:1fr 196px}
 /* ESTATÍSTICAS (Magno, 24/11/2026): cobre os times e a quadra; um time em cima, outro embaixo, com rolagem · em ordem de camisa, como no Scout 4.0 */
 #stPainel{grid-column:1/3;grid-row:1;z-index:4;display:none;overflow:auto;background:#0b1220;border:1px solid #2a3b5c;border-radius:8px;padding:8px 10px}
 body.stat #stPainel{display:block}
+/* PLACAR POR QUARTO no painel ESTATÍSTICAS (Magno, 03/12/2026): faixa baixa, rola junto com as tabelas */
+#pqBox{display:flex;align-items:center;gap:22px;margin:6px 0 10px;padding:5px 14px;border:2px solid #ffd54f;border-radius:9px;background:#0f2346}
+#pqBox .pqT{color:#ffd54f;font:900 12px Arial;letter-spacing:1px;line-height:1.25;white-space:nowrap}
+#pqBox .pqG{display:grid;grid-template-columns:150px repeat(5,72px) 84px;gap:3px 8px;align-items:center}
+#pqBox .pqG>b{font:700 11px Arial;color:#cfd8e3;text-align:center}
+#pqBox .pqN{font:800 13px Arial;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pqBox .pqIn{width:100%;height:28px;box-sizing:border-box;text-align:center;font:800 16px Arial;border-radius:6px;border:2px solid #c9a400;background:#fff8d6;color:#000;padding:0;-moz-appearance:textfield;appearance:textfield}
+#pqBox .pqIn::-webkit-outer-spin-button,#pqBox .pqIn::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#pqBox .pqIn:focus{outline:none;border-color:#ff9800;background:#fff}
+#pqBox .pqIn[readonly]{background:#e9eef4;border-color:#8fa3c8;cursor:default}
+#pqBox .pqIn.cur{box-shadow:0 0 0 2px #e8590c}
+#pqBox .pqVz{text-align:center;color:#556;font:700 15px Arial}
+#pqBox .pqTot{text-align:center;font:900 20px Arial;color:#ffd54f;border-left:2px solid #2d5ca8}
+#pqBox .pqAj{color:#cfd8e3;font:12px Arial;line-height:1.45}
 #stPainel h3{display:flex;align-items:center;gap:8px;font:700 15px Arial;letter-spacing:1px;color:#fff;margin:4px 0 6px}#stPainel h3 img{height:24px}
 #stPainel table{width:100%;border-collapse:collapse;margin-bottom:12px;font:14px Arial;color:#e8eefc}
 #stPainel th{background:#4a8ff0;color:#fff;font-weight:700;padding:6px 4px;text-align:center;position:sticky;top:-8px;z-index:1}
@@ -1009,7 +1023,41 @@ function desenhaStat(){ const on=document.body.classList.contains('stat'), b=doc
     h+=`<h3>${esc&&esc.getAttribute('src')?`<img src="${esc.getAttribute('src')}" alt="">`:''}${T[t].nome.toUpperCase()}${t==='a'?cxHTML():''}</h3><table><tr><th>Camisa</th><th>Nome</th><th>PTS</th><th>2PT</th><th>3PT</th><th>LL</th><th title="Rebote ofensivo">OREB</th><th title="Rebote defensivo">DREB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>F</th><th>EFF</th><th title="Editar a linha">✏️</th></tr>${lin}
      <tr class="tot"><td colspan="2">TOTAL</td><td>${tt.pts}</td><td>${pc(tt.twoMade,tt.twoMade+tt.twoMiss)}</td><td>${pc(tt.threeMade,tt.threeMade+tt.threeMiss)}</td><td>${pc(tt.ftMade,tt.ftMade+tt.ftMiss)}</td><td>${tt.oreb}</td><td>${tt.dreb}</td><td>${tt.ast}</td><td>${tt.stl}</td><td>${tt.blk}</td><td>${tt.tov}</td><td>${tt.f}</td><td class="ef">${tt.eff}</td><td></td></tr></table>`; }
   if(qiPre()) h=`<span class="qiAv">🏀 Quinteto inicial: toque na bolinha dos 5 titulares de cada time (${T.a.nome} ${qiConta('a')}/${qiMax('a')} · ${T.b.nome} ${qiConta('b')}/${qiMax('b')}). Depois do ▶, só por SUBST.</span>`+h;
+  h=h.replace(/^(<span class="qiAv">[\s\S]*?<\/span>)?/,m=>m+pqHTML());   // a faixa dos quartos fica logo abaixo do aviso do quinteto
   document.getElementById('stPainel').innerHTML=h; }
+
+// ===== PLACAR POR QUARTO editável (Magno, 03/12/2026) =====
+// Fica no alto do painel ESTATÍSTICAS e rola junto com as tabelas. Clica no quarto, digita e Enter passa ao próximo.
+// O TOTAL é sempre a soma dos pontos dos jogadores: o quarto em andamento (ou o último, com o jogo encerrado) se calcula sozinho
+// e recebe a diferença de qualquer correção nos quartos já fechados. Vai para a planilha e o Ao vivo como qualquer marcação.
+function pqCur(){ return Math.max(1,Math.min(C.q,5))-1; }
+function pqAcerta(){ const c=pqCur(); for(const t of ['a','b']){ const pq=K41.PQ[t]; let s=0; for(let i=0;i<5;i++) s+=pq[i]||0; const d=PL[t]-s; if(d) pq[c]+=d; } }
+function pqTrava(){ return !!((typeof K41!=='undefined'&&K41.leitura)||(C.fim&&!C.edit)); }
+function pqHTML(){ pqAcerta(); const c=pqCur(), tv=pqTrava();
+  let g='<b></b>'+['1º Q','2º Q','3º Q','4º Q','OT'].map(x=>`<b>${x}</b>`).join('')+'<b>TOTAL</b>';
+  for(const t of ['a','b']){ g+=`<span class="pqN" title="${T[t].nome}">${T[t].nome.toUpperCase()}</span>`;
+    for(let i=0;i<5;i++){ const v=K41.PQ[t][i]||0;
+      if(i>c) g+='<span class="pqVz">–</span>';
+      else if(i===c) g+=`<input class="pqIn cur" type="number" readonly value="${v}" title="${C.fim?'Último período: recebe a diferença das correções':'Quarto em andamento: se calcula sozinho'}">`;
+      else g+=`<input class="pqIn" type="number" min="0" inputmode="numeric" id="pq_${t}${i}" data-t="${t}" data-i="${i}" value="${v}"${tv?' readonly title="Partida travada · escolha ✏️ Editar na caixinha"':' title="Clique, digite e aperte Enter"'}>`; }
+    g+=`<span class="pqTot">${PL[t]}</span>`; }
+  return `<div id="pqBox"><div class="pqT">PLACAR POR<br>QUARTO ✏️</div><div class="pqG">${g}</div><div class="pqAj">Clique no quarto, digite e aperte <b>Enter</b>. O TOTAL é a soma dos pontos dos jogadores: a diferença vai para o quarto ${C.fim?'final':'em andamento'} (o de borda laranja).</div></div><!--pq-->`; }
+function pqGrava(el){ if(!el||el.readOnly||el.dataset.gr==='1') return true; const t=el.dataset.t, i=+el.dataset.i, c=pqCur(), pq=K41.PQ[t];
+  const v=el.value.trim()===''?0:Number(el.value); if(!Number.isInteger(v)||v<0){ el.value=pq[i]; aviso('Use só números inteiros, de 0 para cima'); return false; }
+  const d=v-(pq[i]||0); if(!d) return true;
+  if((pq[c]||0)-d<0){ el.value=pq[i]; aviso(`Não fecha com o total (${PL[t]}): o ${c<4?(c+1)+'º quarto':'OT'} ficaria negativo. Corrija primeiro os pontos dos jogadores.`); return false; }
+  pq[i]=v; pq[c]-=d; el.dataset.gr='1';
+  const cx=el.closest('.pqG').querySelectorAll('.pqIn.cur')[t==='a'?0:1]; if(cx) cx.value=pq[c];
+  aviso(`${T[t].nome}: ${i<4?(i+1)+'º Q':'OT'} = ${v} · ${c<4?(c+1)+'º Q':'OT'} = ${pq[c]}`,1); return true; }
+document.addEventListener('focusin',e=>{ const i=e.target; if(i&&i.classList&&i.classList.contains('pqIn')&&!i.readOnly){ i.dataset.gr=''; try{ i.select(); }catch(x){} } });
+document.addEventListener('mouseup',e=>{ const i=e.target; if(i&&i.classList&&i.classList.contains('pqIn')&&!i.readOnly&&i.dataset.ms!=='1'){ i.dataset.ms='1'; e.preventDefault(); i.select(); } });
+document.addEventListener('focusout',e=>{ const i=e.target; if(i&&i.classList&&i.classList.contains('pqIn')){ delete i.dataset.ms; pqGrava(i); } });
+document.addEventListener('wheel',e=>{ const i=e.target; if(i&&i.classList&&i.classList.contains('pqIn')&&document.activeElement===i) i.blur(); },{passive:true});
+document.addEventListener('keydown',e=>{ const i=e.target; if(!(i&&i.classList&&i.classList.contains('pqIn'))) return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); return; }
+  if(e.key==='Escape'){ e.preventDefault(); i.value=K41.PQ[i.dataset.t][+i.dataset.i]; i.dataset.gr='1'; i.blur(); return; }
+  if(e.key==='Enter'){ e.preventDefault(); if(!pqGrava(i)) return; const l=[...document.querySelectorAll('#pqBox .pqIn:not([readonly])')], k=l.indexOf(i);
+    if(k>=0&&k<l.length-1) l[k+1].focus(); else i.blur(); } });
 
 // ✏️ da linha (Magno, 25/11/2026): 1º toque libera os números da linha; 2º toque grava e trava.
 // PTS, REB e EFF se refazem sozinhos e o placar do time acompanha a diferença de pontos. Vai para o lance a lance e o ↶ desfaz.
