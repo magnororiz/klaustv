@@ -126,7 +126,25 @@ body.stat #stPainel{display:block}
 #pqBox .pqIn.cur{box-shadow:0 0 0 2px #e8590c}
 #pqBox .pqVz{text-align:center;color:#556;font:700 15px Arial}
 #pqBox .pqTot{text-align:center;font:900 20px Arial;color:#ffd54f;border-left:2px solid #2d5ca8}
-#pqBox .pqAj{color:#cfd8e3;font:12px Arial;line-height:1.45}
+#pqBox{flex-wrap:wrap;row-gap:8px}
+#pqBox .pqAj{color:#cfd8e3;font:12px Arial;line-height:1.45;flex:1;min-width:260px}
+#pqBox .prBt{display:flex;flex-direction:column;gap:5px}
+#pqBox .prBt button{background:#1e5bd8;color:#fff;border:0;border-radius:7px;padding:6px 12px;font:700 12px Arial;cursor:pointer;white-space:nowrap}
+#pqBox .prBt button:hover{filter:brightness(1.15)}
+.prL{flex-basis:100%;border-top:1px solid #2d5ca8;padding-top:8px;display:flex;align-items:stretch;gap:10px}
+.prT{color:#ffd54f;font:900 12px Arial;letter-spacing:1px;line-height:1.25;width:96px;flex:none;align-self:center}
+.prT small{display:block;font:400 11px Arial;color:#9fb3c8;letter-spacing:0;margin-top:2px}
+.prC{background:#14284f;border:1px solid #2d5ca8;border-radius:8px;padding:5px 10px;min-width:0;flex:1}
+.prC .k{font:800 10px Arial;color:#ffd54f;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prU{margin-top:3px}.prU+.prU{border-top:1px dashed #2d5ca8;padding-top:3px}
+.prC .prTm{font:800 11px Arial;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:brightness(1.35)}
+.prC .nm{font:800 14px Arial;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prC .v{font:11px Arial;color:#9fb3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prC .v i{font-style:normal;color:#ffd54f;font-weight:800}
+.prC .vz{color:#556;font:700 15px Arial;margin-top:6px}
+.prC.dup{flex:2.6}.prC.dup .ls{display:flex;flex-wrap:wrap;gap:4px 14px}.prC.dup .prU{border-top:0;padding-top:0;min-width:170px}
+.prC.esc{background:#2a2410;border-color:#c9a400}
+.prC.esc select{width:100%;margin:2px 0;padding:3px 6px;border-radius:6px;border:1px solid #c9a400;background:#fff8d6;font:700 13px Arial;color:#000}
 #stPainel h3{display:flex;align-items:center;gap:8px;font:700 15px Arial;letter-spacing:1px;color:#fff;margin:4px 0 6px}#stPainel h3 img{height:24px}
 #stPainel table{width:100%;border-collapse:collapse;margin-bottom:12px;font:14px Arial;color:#e8eefc}
 #stPainel th{background:#4a8ff0;color:#fff;font-weight:700;padding:6px 4px;text-align:center;position:sticky;top:-8px;z-index:1}
@@ -466,7 +484,7 @@ html.k41sem main.corpo .bt:not(#btStat),html.k41sem main.corpo .jg,html.k41sem #
     <div class="bt az" id="btStat" onclick="clicaStat()" title="Estatísticas completas dos dois times">ESTATÍSTICAS</div><div class="bt2"><div class="bt undo off" id="btUn" onclick="desfaz()" title="Desfazer a última ação">↶</div><div class="bt undo off" id="btRe" onclick="refaz()" title="Refazer a ação desfeita">↷</div><div id="laySeg"><b class="on" title="Layout 1" onclick="layout(1)">1</b><b title="Layout 2" onclick="layout(2)">2</b><b title="Layout 3" onclick="layout(3)">3</b></div></div>
   </section>
 </main>
-<div id="aviso"></div><div id="fbEnt"><div class="cx"><h4>ENTRAR NO SCOUT</h4><p>Só na 1ª vez neste aparelho. Liga o envio de cada lance para o Ao Vivo. Depois o aparelho fica lembrado.</p><label>Usuário do scout</label><input id="fbEm" type="email" value="scout@klaustv.com" autocomplete="username"><label>Senha</label><input id="fbSe" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')fbEntra()"><div class="er" id="fbEr"></div><div class="bt"><button class="nao" onclick="fbFechaEnt()">Agora não</button><button class="si" onclick="fbEntra()">Entrar</button></div></div></div><div id="faixaLeit">👁️ SEGUNDA TELA — só leitura · acompanhando o que o outro aparelho marca</div><div id="otMenu"><div>Vai ter tempo extra?<small id="otTx">Fim do 4º Q</small><button class="si" onclick="respOT(1)">SIM</button><button class="nao" onclick="respOT(0)">NÃO</button></div></div>
+<div id="ktSumula"></div><script src="sumula.js"></script><div id="aviso"></div><div id="fbEnt"><div class="cx"><h4>ENTRAR NO SCOUT</h4><p>Só na 1ª vez neste aparelho. Liga o envio de cada lance para o Ao Vivo. Depois o aparelho fica lembrado.</p><label>Usuário do scout</label><input id="fbEm" type="email" value="scout@klaustv.com" autocomplete="username"><label>Senha</label><input id="fbSe" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')fbEntra()"><div class="er" id="fbEr"></div><div class="bt"><button class="nao" onclick="fbFechaEnt()">Agora não</button><button class="si" onclick="fbEntra()">Entrar</button></div></div></div><div id="faixaLeit">👁️ SEGUNDA TELA — só leitura · acompanhando o que o outro aparelho marca</div><div id="otMenu"><div>Vai ter tempo extra?<small id="otTx">Fim do 4º Q</small><button class="si" onclick="respOT(1)">SIM</button><button class="nao" onclick="respOT(0)">NÃO</button></div></div>
 <div id="feMenu" onclick="if(event.target===this) fechaFE()"><div class="cx"><h4><b id="feTit">FALTA ESPECIAL · escolha o tipo</b><span onclick="fechaFE()">✕ fechar</span></h4><div class="op" id="feOp"></div></div></div>
 
 <script>
@@ -1041,7 +1059,48 @@ function pqHTML(){ pqAcerta(); const c=pqCur(), tv=pqTrava();
       else if(i===c) g+=`<input class="pqIn cur" type="number" readonly value="${v}" title="${C.fim?'Último período: recebe a diferença das correções':'Quarto em andamento: se calcula sozinho'}">`;
       else g+=`<input class="pqIn" type="number" min="0" inputmode="numeric" id="pq_${t}${i}" data-t="${t}" data-i="${i}" value="${v}"${tv?' readonly title="Partida travada · escolha ✏️ Editar na caixinha"':' title="Clique, digite e aperte Enter"'}>`; }
     g+=`<span class="pqTot">${PL[t]}</span>`; }
-  return `<div id="pqBox"><div class="pqT">PLACAR POR<br>QUARTO ✏️</div><div class="pqG">${g}</div><div class="pqAj">Clique no quarto, digite e aperte <b>Enter</b>. O TOTAL é a soma dos pontos dos jogadores: a diferença vai para o quarto ${C.fim?'final':'em andamento'} (o de borda laranja).</div></div><!--pq-->`; }
+  return `<div id="pqBox"><div class="pqT">PLACAR POR<br>QUARTO ✏️</div><div class="pqG">${g}</div><div class="pqAj">Quartos: clique, digite e <b>Enter</b>. A diferença vai para o quarto ${C.fim?'final':'em andamento'} (borda laranja).<br>Prêmios: o Scout calcula sozinho; só os <b>Destaques</b> são escolhidos por vocês.</div><div class="prBt"><button type="button" onclick="prExporta('pdf')">📄 PDF do jogo</button><button type="button" onclick="prExporta('img')">🖼️ Imagem WhatsApp</button></div>${prHTML()}</div><!--pq-->`; }
+
+// ===== PRÊMIOS no painel ESTATÍSTICAS (Magno, 03/12/2026) =====
+// MVP, Cestinha, Líder de rebote, Defensor (regra 4.1/4.2) e Duplo-duplo e acima: automáticos, mesmas regras do 4.0/4.2 e do Ao vivo.
+// Destaques: um de cada time, escolhidos pela equipe (sem escolha, vai o de maior eficiência do time). Cartão: time · nome e sobrenome · número do prêmio.
+const prG=(p,k)=>k==='reb'?(+p.s.oreb||0)+(+p.s.dreb||0):(+p.s[k]||0);
+function prJs(){ const out=[]; for(const t of ['a','b']) for(const j of T[t].js){ const s=ST[t+j[0]]||{};
+  out.push({k:t+j[0],t,num:j[0],reg:String(K41.reg[t][j[0]]||''),nome:(K41.nm[t]&&K41.nm[t][j[0]])||j[1],tn:T[t].nome,s}); } return out; }
+const prDef=p=>prG(p,'reb')+prG(p,'stl')+prG(p,'blk');
+function prOrd(js,cr){ return js.filter(p=>cr[0](p)>0).sort((a,b)=>{ for(const f of cr){ const d=f(b)-f(a); if(d) return d; } return 0; }); }
+function prCalc(){ const js=prJs(), E=p=>prG(p,'eff'), P=p=>prG(p,'pts'), R=p=>prG(p,'reb');
+  const mvp=prOrd(js,[E,P,R,prDef]).slice(0,1);
+  const ce=prOrd(js,[P,E]); const ces=ce.length?ce.filter(p=>P(p)===P(ce[0])):[];
+  const reb=prOrd(js,[R,prDef,E,P]).slice(0,1);
+  const def=window.KTPremios?KTPremios.defensores(js,prG,true).slice(0,1):[];
+  const dup=window.KTPremios?KTPremios.duplos(js,prG):[];
+  const dst=t=>{ const r=K41.dest[t]&&js.find(p=>p.t===t&&p.reg===K41.dest[t]); return r||prOrd(js.filter(p=>p.t===t),[E,P])[0]||null; };
+  return {js,mvp,ces,reb,def,dup,dA:dst('a'),dB:dst('b')}; }
+function prPlanilha(){ const c=prCalc(); return [['0','','','',''],['1','','','',''],['2','','','',''],['3','','','',''],
+  ['4','',K41.dest.a?'1':'','',c.dA?c.dA.reg:''],['5','',K41.dest.b?'1':'','',c.dB?c.dB.reg:'']]; }
+const prCor=t=>{ const m=/#[0-9a-f]{3,6}/i.exec(COR[t]||''); return m?m[0]:'#fff'; };   // cor do time (a mesma do lance a lance)
+const prE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function prUm(p,info){ return `<div class="prU"><div class="prTm" style="color:${prCor(p.t)}">${prE(p.tn)}</div><div class="nm">#${p.num} ${prE(p.nome)}</div><div class="v">${info}</div></div>`; }
+function prCard(k,ps,info,cl){ return `<div class="prC${cl?' '+cl:''}"><div class="k">${k}</div>${ps.length?ps.map(p=>prUm(p,info(p))).join(''):'<div class="vz">—</div>'}</div>`; }
+function prHTML(){ const c=prCalc(), tv=pqTrava();
+  const sel=t=>{ const sg=prOrd(c.js.filter(p=>p.t===t),[p=>prG(p,'eff'),p=>prG(p,'pts')])[0], ps=c.js.filter(p=>p.t===t).sort((a,b)=>a.num-b.num);
+    return `<select onchange="prDest('${t}',this.value)"${tv?' disabled':''}><option value="">${sg?'Automático: #'+sg.num+' '+prE(sg.nome):'Automático (maior eficiência)'}</option>${ps.map(p=>`<option value="${p.reg}"${K41.dest[t]&&K41.dest[t]===p.reg?' selected':''}>#${p.num} ${prE(p.nome)}</option>`).join('')}</select>`; };
+  const dC=(t,p)=>`<div class="prC esc"><div class="k">🌟 Destaque ${prE(T[t].nome)}</div><div class="prTm" style="color:${prCor(t)}">${prE(T[t].nome)}</div>${sel(t)}<div class="v">${p?prG(p,'pts')+' pts · '+prG(p,'reb')+' reb · '+prG(p,'ast')+' ast':'&nbsp;'}</div></div>`;
+  return `<div class="prL"><div class="prT">🏆 PRÊMIOS<small>automáticos</small></div>`
+   +prCard('⭐ MVP do jogo',c.mvp,p=>'EFF '+prG(p,'eff')+' · '+prG(p,'pts')+' pts')
+   +prCard('🔥 Cestinha do jogo',c.ces,p=>prG(p,'pts')+' pontos')
+   +prCard('🏀 Líder de rebote',c.reb,p=>prG(p,'reb')+' rebotes ('+prG(p,'oreb')+' O · '+prG(p,'dreb')+' D)')
+   +prCard('🛡️ Defensor do jogo',c.def,p=>(window.KTPremios?KTPremios.defPontos(p,prG,true):0)+' pts def ('+prG(p,'dreb')+' rebd · '+prG(p,'stl')+' rou · '+prG(p,'blk')+' toc)')
+   +`<div class="prC dup"><div class="k">⭐ Duplo-duplo e acima</div><div class="ls">${c.dup.length?c.dup.map(d=>prUm(d.p,'<i>'+prE(d.nome.toUpperCase())+'</i> '+prE(d.txt))).join(''):'<div class="vz">—</div>'}</div></div>`
+   +dC('a',c.dA)+dC('b',c.dB)+'</div>'; }
+function prDest(t,v){ if(pqTrava()) return; K41.dest[t]=v||''; desenhaStat(); aviso(v?'🌟 Destaque escolhido · vai para a planilha e o Ao vivo':'🌟 Destaque volta a ser automático (maior eficiência)',1); }
+async function prExporta(tipo){ if(!K41.id||!KT_JREF) return aviso('Escolha primeiro o jogo montado');
+  if(!window.KTSumula) return aviso('Gerador do PDF ainda carregando · tente de novo');
+  const j=Object.assign({},KT_JREF,{stats:Object.assign(k41Corpo(),{versao:'4.1'}),oficial:'4.1'}); delete j.stats.editor;
+  const m=j.meta||{}, ap={}; for(const t of ['a','b']) for(const n in K41.reg[t]){ const x=T[t].js.find(q=>q[0]==n); if(x&&K41.nm[t][n]&&x[1]!==K41.nm[t][n]) ap[K41.reg[t][n]]=x[1]; }
+  aviso('Gerando '+(tipo==='pdf'?'o PDF':'a imagem')+'…',1);
+  if(await KTSumula.exportar(tipo,j,{nomeTime:t=>kt_nomeTime(Object.assign({avulso:m.avulso},m['time'+t]||{})),apelidos:ap})) aviso((tipo==='pdf'?'📄 PDF':'🖼️ Imagem')+' do jogo gerado',1); }
 function pqGrava(el){ if(!el||el.readOnly||el.dataset.gr==='1') return true; const t=el.dataset.t, i=+el.dataset.i, c=pqCur(), pq=K41.PQ[t];
   const v=el.value.trim()===''?0:Number(el.value); if(!Number.isInteger(v)||v<0){ el.value=pq[i]; aviso('Use só números inteiros, de 0 para cima'); return false; }
   const d=v-(pq[i]||0); if(!d) return true;
@@ -1122,7 +1181,7 @@ const K41_CURTO={"BSA":"Basquete S.A.","BFR":"Botafogo","CRF":"Flamengo","CFCSN"
 // camisas: [listras ou cor lisa, borda, número] · time sem cor cadastrada: A azul, B laranja
 const K41_CAMISA={CRF:FLA,TTC:TIJ,BFR:[['#000000','#FFFFFF'],'#000000','#E8B923'],FFC:[['#7A1E2C','#00613C','#FFFFFF'],'#FFFFFF','#FFFFFF']};
 const K41_PADRAO={a:[['#1E5BD8'],'#FFFFFF','#FFFFFF'],b:[['#E8590C'],'#FFFFFF','#FFFFFF']};
-const K41={id:new URLSearchParams(location.search).get('jogo')||'',lista:null,reg:{a:{},b:{}},bloq:'',ultimo:'',enviando:false,PQ:{a:[0,0,0,0,0],b:[0,0,0,0,0]},msg:''};
+const K41={id:new URLSearchParams(location.search).get('jogo')||'',lista:null,reg:{a:{},b:{}},bloq:'',ultimo:'',enviando:false,PQ:{a:[0,0,0,0,0],b:[0,0,0,0,0]},msg:'',nm:{a:{},b:{}},dest:{a:'',b:''}};
 document.documentElement.classList.toggle('k41sem',!K41.id);   // sem jogo montado: Scout apagado e travado (Magno, 27/11/2026)
 const k41Tok=()=>{ try{ return localStorage.getItem('klaustv_token_v1')||''; }catch(e){ return ''; } };
 async function k41Api(d){ try{ const r=await fetch(K41_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}); return await r.json(); }catch(e){ return {ok:false,erro:'Sem conexão com a planilha.'}; } }
@@ -1143,11 +1202,11 @@ function k41Escolhe(id){ if(id===K41.id) return;
 async function k41Lista(){ const r=await k41Api({acao:'aoVivoLista'}); K41.lista=r.ok?(r.jogos||[]):[]; if(document.body.classList.contains('stat')) desenhaStat(); }
 function k41CorLog(lis){ const c=lis[0]; return c.length===1?`background:${c[0]};box-shadow:0 0 0 2px #fff`:`background:repeating-linear-gradient(180deg,${c.map((x,i)=>`${x} ${i*3}px ${i*3+3}px`).join(',')})`; }
 // foto completa do jogo (o mesmo que o ↶ usa) + relógio + pontos por quarto
-function k41Foto(){ const c=Object.assign({},C,{raw:rawAgora(),anda:false,trava:true}); delete c.t0; return {v:'4.1',ts:Date.now(),te:!!KT_TESTE,foto:JSON.parse(histFoto()),C:c,PQ:K41.PQ,OT,anda:!!C.anda}; }
+function k41Foto(){ const c=Object.assign({},C,{raw:rawAgora(),anda:false,trava:true}); delete c.t0; return {v:'4.1',ts:Date.now(),te:!!KT_TESTE,foto:JSON.parse(histFoto()),C:c,PQ:K41.PQ,dest:K41.dest,OT,anda:!!C.anda}; }
 function k41Guarda(){ if(!K41.id||K41.zerando) return;   // 🧪 zerando: não guarda mais nada neste aparelho (senão o jogo de teste volta ao recarregar · Magno, 26/11/2026)
   try{ localStorage.setItem('kt41_'+K41.id,JSON.stringify(k41Foto())); }catch(e){} }
 function k41Volta(o){ const f=o.foto; histVolta(JSON.stringify(f)); HI.h=[JSON.stringify(f)]; HI.i=0; desenhaUR();
-  Object.assign(C,o.C,{t0:performance.now(),anda:false,trava:true}); K41.PQ=o.PQ||K41.PQ;
+  Object.assign(C,o.C,{t0:performance.now(),anda:false,trava:true}); K41.PQ=o.PQ||K41.PQ; if(o.dest) K41.dest=o.dest;
   if(o.OT) perguntaOT(); if(C.fim) aplicaTrava(); desenhaFT(); relDesenha(); cxJogo(); }
 async function k41Abre(){ if(!K41.id) return;
   aviso('Abrindo o jogo…',1);
@@ -1159,15 +1218,16 @@ async function k41Abre(){ if(!K41.id) return;
   for(const t of ['a','b']){ const tm=m['time'+t.toUpperCase()]||{}, sg=tm.sigla||'';
     const atl=(tm.atletas||[]).slice(0,12).slice().sort((x,y)=>(parseInt(x.numero,10)||999)-(parseInt(y.numero,10)||999));
     const nm=k41Nome(sg,m.avulso,tm.nome);
-    T[t].nome=nm; T[t].lis=K41_CAMISA[sg]||K41_PADRAO[t]; COR[t]=k41CorLog(T[t].lis); K41.reg[t]={};
+    T[t].nome=nm; T[t].lis=K41_CAMISA[sg]||K41_PADRAO[t]; COR[t]=k41CorLog(T[t].lis); K41.reg[t]={}; K41.nm[t]={};
     T[t].js=atl.map((a,i)=>{ const n=parseInt(a.numero,10); const w=String(a.nome||'').trim().split(/\s+/); const curto=w.length>1?w[0]+' '+w[w.length-1]:(w[0]||'');
-      K41.reg[t][n]=a.reg; return [n,ap[a.reg]||a.apelido||curto,0,0]; }).filter(x=>!isNaN(x[0]));
+      K41.reg[t][n]=a.reg; K41.nm[t][n]=curto; return [n,ap[a.reg]||a.apelido||curto,0,0]; }).filter(x=>!isNaN(x[0]));
     const esc=m.avulso?(tm.escudo||''):('escudos/'+encodeURIComponent(sg)+'.png');
     document.querySelectorAll(`.top .tm.${t} img, #col${t.toUpperCase()} .cab img`).forEach(im=>{ if(esc){ im.src=esc; im.style.visibility=''; } else im.style.visibility='hidden'; });
     document.querySelector(`.top .tm.${t} .nm`).textContent=nm.toUpperCase();
     const cab=document.querySelector(`#col${t.toUpperCase()} .cab`); cab.lastChild.textContent=`${t.toUpperCase()} · ${String(sg||nm).slice(0,4).toUpperCase()}`;
     document.getElementById('tm'+t.toUpperCase()).title=`Pedido de tempo do ${nm}: 1º toque inicia, 2º toque encerra`; }
   ST={}; PL.a=0; PL.b=0; FT.a=0; FT.b=0; MARCAS.length=0; escTempo();
+  K41.dest={a:'',b:''}; if(Array.isArray(st.prem)) st.prem.forEach(x=>{ if((+x[0]===4||+x[0]===5)&&x[2]==='1'&&x[4]) K41.dest[+x[0]===4?'a':'b']=String(x[4]); });   // Destaques escolhidos (Magno, 03/12/2026)
   // volta do ponto em que estava: o mais novo entre este aparelho e a planilha
   let loc=null; try{ loc=JSON.parse(localStorage.getItem('kt41_'+K41.id)||'null'); }catch(e){}
   if(loc&&st.versao!=='4.1'&&Date.now()-(loc.ts||0)>2*3600e3){ loc=null; try{ localStorage.removeItem('kt41_'+K41.id); }catch(e){} }   // teste antigo que nunca foi para a planilha: descarta
@@ -1194,6 +1254,7 @@ function k41Corpo(){ const out={A:{},B:{},periodos:{A:[],B:[]}};
         oreb:v('oreb'),dreb:v('dreb'),reb:v('oreb')+v('dreb'),ast:v('ast'),stl:v('stl'),blk:v('blk'),to:v('tov'),foul:+j[2]||0,eff:v('eff'),pm:v('pm')}; }
     const pq=K41.PQ[t]; for(let i=0;i<5;i++) soma+=pq[i]||0; const d=PL[t]-soma; if(d) pq[Math.min(C.q,5)-1]+=d;   // pontos novos entram no período atual (prorrogações somadas no 5º)
     out.periodos[T2]=C.q<=4?pq.slice(0,4).map((x,i)=>i<C.q?x:null).concat([null]):pq.slice(); }
+  try{ out.prem=prPlanilha(); }catch(e){}
   out.qFech=Math.min(5,C.em?C.q-1:C.q); out.editor={dev:K41_DEV,ts:K41.donoTs||Date.now()}; return out; }
 const k41Chave=()=>JSON.stringify(k41Corpo())+'|'+LOG.length+'|'+MARCAS.length+'|'+C.fim+'|'+HI.i;
 async function k41Envia(){ if(!K41.id||K41.bloq||K41.enviando||K41.leitura) return; if(kt_desligado()) return;   // ⭐ scout desligado: não grava
