@@ -529,6 +529,7 @@ function kt_init(){
 async function kt_abrirMaisProximo(){
   const s=$('selCat'); s.value='Sub-12';
   const r=await api({acao:'aoVivoLista',categoria:''});
+  if(r&&r.atualizacao) window.KT_ATUAL=r.atualizacao;
   if(!r.ok||!r.jogos||!r.jogos.length){ kt_lista(); return; }
   const agora=Date.now(); const vivos=r.jogos.filter(j=>status(j)==='vivo');
   const dist=j=>{ const d=dataJogo(j); return d?Math.abs(d.getTime()-agora):1e15; };
@@ -544,6 +545,7 @@ async function kt_lista(abrir,silencio){
   const cat=$('selCat').value, sel=$('selJogo');
   if(!silencio) sel.innerHTML='<option>Carregando jogos...</option>';
   const r=await api({acao:'aoVivoLista',categoria:cat});
+  if(r&&r.atualizacao) window.KT_ATUAL=r.atualizacao;   // nº da atualização do servidor, embaixo do carimbo (Magno, 02/12/2026)
   if(!r.ok){ if(!silencio) sel.innerHTML='<option value="">Não foi possível carregar agora</option>'; return; }
   const tempo=j=>{ const d=dataJogo(j); return d?d.getTime():0; };
   kt_jogos=r.jogos.sort((a,b)=>tempo(b)-tempo(a)); // data decrescente: os jogos mais distantes no futuro em cima, os antigos embaixo
@@ -1347,6 +1349,7 @@ async function kt_appInstalar(){ if(!kt_appPrompt) return; kt_appPrompt.prompt()
 <style>/* carimbo do Scout PRO na faixa do menu, no espaço vazio à direita (Magno, 02/12/2026); sem espaço (logado ou celular), volta para a faixa cinza */
 .ktFaixa .ktScoutM{display:none;align-self:center;margin-left:auto;margin-right:6px;padding:4px 12px;border-radius:10px;border:1.5px solid;font:800 13px Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap;text-transform:uppercase;}
 .ktFaixa .ktScoutM.on{display:inline-flex;gap:6px;align-items:center;}
+/* nº da atualização embaixo do carimbo, letra branca (Magno, 02/12/2026) */.ktFaixa .ktScoutM.on.comAtu{flex-direction:column;gap:1px;padding:3px 12px 2px;line-height:1.1;}.ktFaixa .ktScoutM .ktAtu{font:600 9px Arial,sans-serif;letter-spacing:1px;color:#fff;text-shadow:none;text-transform:none;opacity:.95;}
 .ktFaixa .ktScoutM{background:#0a0614;}
 .ktFaixa .ktScoutM.vS42{color:#f3dcff;border-color:#c77dff;text-shadow:0 0 4px #c77dff,0 0 10px #a855f7;box-shadow:0 0 6px #c77dff,0 0 14px #a855f7,inset 0 0 6px #a855f7;}
 .ktFaixa .ktScoutM.vS41{color:#d9ffe6;border-color:#39ff88;text-shadow:0 0 4px #39ff88,0 0 10px #16c060;box-shadow:0 0 6px #39ff88,0 0 14px #16c060,inset 0 0 6px #16c060;}
@@ -1360,6 +1363,7 @@ function kt_seloMenu(mod){ try{
   if(!e){ e=document.createElement('span'); e.className='ktScoutM'; e.title='Modelo de scout que está marcando este jogo'; nav.appendChild(e); }
   e.className='ktScoutM on vS'+String(mod).replace('.','');
   e.textContent='★ Scout PRO '+mod+' ★';
+  if(window.KT_ATUAL){ const a=document.createElement('span'); a.className='ktAtu'; a.textContent='Atualização '+window.KT_ATUAL; e.appendChild(a); e.classList.add('comAtu'); }
   const cabe=nav.scrollWidth<=nav.clientWidth+1 && innerWidth>820;
   e.classList.toggle('on',cabe);
   document.documentElement.classList.toggle('ktSeloMenu',cabe);
