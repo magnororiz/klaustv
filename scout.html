@@ -289,6 +289,11 @@ html.ktLeitura .ktQck,html.ktLeitura .ktQed,html.ktJogoTravado .ktQck,html.ktJog
 .ktQ span{font-weight:800;color:#ffd54f;text-transform:uppercase;letter-spacing:1px;font-size:12px;}
 .ktQ label{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;}
 .ktQ input{width:56px;box-sizing:border-box;padding:6px 4px;border-radius:7px;border:1px solid #2c3e50;text-align:center;font-size:15px;font-weight:800;}
+/* Magno, 03/12/2026: no ✏️ editar, clica no quarto e digita o placar (sem setinhas de +1/−1; o número já vem selecionado) */
+.ktQ input{-moz-appearance:textfield;appearance:textfield;}
+.ktQ input::-webkit-outer-spin-button,.ktQ input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ktQ input:not([readonly]){background:#fff8d6;border-color:#c9a400;cursor:text;}
+.ktQ input:not([readonly]):focus{outline:2px solid #ff9800;background:#fff;}
 .ktCabTx .teamTitle{margin:0 0 2px;}
 .ktJMsep{flex-basis:100%;height:0;}
 .ktJMmsg{grid-column:1/-1;text-align:center;font-size:12.5px;color:#9fb3c8;min-height:0;}
@@ -1698,6 +1703,16 @@ function kt_qPintar(){
     for(let q=1;q<=5;q++){ const el=document.getElementById('ktQ'+t+q); el.readOnly=!KT_QEDIT; el.classList.toggle('ktQcur',!KT_QEDIT&&q===KT_QF+1); }
   });
 }
+/* Magno, 03/12/2026: editar o quarto digitando. Clicou na caixinha liberada → o número fica todo selecionado (é só digitar por cima);
+   Enter ou Tab passa para o próximo quarto; a rodinha do mouse e as setas ↑↓ não mexem mais de 1 em 1. */
+document.addEventListener('focusin',e=>{ const i=e.target; if(i&&i.matches&&i.matches('.ktQ input')&&!i.readOnly) try{ i.select(); }catch(x){} });
+document.addEventListener('mouseup',e=>{ const i=e.target; if(i&&i.matches&&i.matches('.ktQ input')&&!i.readOnly&&document.activeElement===i&&i.dataset.qsel!=='1'){ i.dataset.qsel='1'; e.preventDefault(); i.select(); } });
+document.addEventListener('focusout',e=>{ const i=e.target; if(i&&i.dataset) delete i.dataset.qsel; });
+document.addEventListener('wheel',e=>{ const i=e.target; if(i&&i.matches&&i.matches('.ktQ input')&&document.activeElement===i) i.blur(); },{passive:true});
+document.addEventListener('keydown',e=>{ const i=e.target; if(!(i&&i.matches&&i.matches('.ktQ input'))) return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); return; }
+  if(e.key==='Enter'){ e.preventDefault(); const m=/^ktQ([AB])(\d)$/.exec(i.id); if(!m) return; const q=+m[2], t=m[1];
+    const nx=q<5?document.getElementById('ktQ'+t+(q+1)):(t==='A'?document.getElementById('ktQB1'):null); if(nx) nx.focus(); else i.blur(); } });
 function kt_qClique(q){ if(KT_QEDIT){ if(q===KT_QF) kt_qReabrir(); } else if(q===KT_QF+1) kt_qFechar(q); }
 function kt_qFechar(q){
   if(q!==KT_QF+1||KT_QEDIT) return; kt_qAuto();
