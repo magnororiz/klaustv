@@ -2056,13 +2056,13 @@ async function kt_testeClique(){ const j=kt_jogoAtual(); if(!j) return alert('Es
     KT_TESTE=true; kt_testePintar();
     const ok=await kt_ligarEstat(true);
     kt_msg(ok?'🧪 Modo teste ligado, com a estatística do Scout '+KT_VER+' ligada. Pode marcar e conferir o Ao vivo e o app; ao desligar a chave, o jogo volta zerado.':'🧪 Modo teste ligado, mas a estatística não ligou · os números ficam só neste computador. Tente o ⭐ Ligar estatística.'); return; }
-  if(!confirm('Desligar o teste e ZERAR este jogo?\n\nNúmeros, placar e lance a lance deste jogo são apagados e a estatística é desligada. O jogo volta como recém-montado e a página Estatísticas ao vivo volta para o Scout 4.0.')) return;
-  const h=new Date(String(j.dataHora||'').replace(' ','T')); if(!isNaN(h)&&Date.now()>=h.getTime()&&!confirm('ATENÇÃO: o horário deste jogo já chegou.\n\nSe o jogo de verdade já começou, os números dele também vão ser apagados.\n\nZerar mesmo assim?')) return;
+  if(!(new Date(String(j.dataHora||'').replace(' ','T'))<=Date.now())&&!confirm('Desligar o teste e ZERAR este jogo?\n\nNúmeros, placar e lance a lance deste jogo são apagados e a estatística é desligada. O jogo volta como recém-montado e a página Estatísticas ao vivo volta para o Scout 4.0.')) return;
+  const h=new Date(String(j.dataHora||'').replace(' ','T')); if(!isNaN(h)&&Date.now()>=h.getTime()&&!confirm('ATENÇÃO: o horário deste jogo já chegou.\n\nNada vai ser apagado: os números do jogo de verdade ficam. Só a marca de teste é desligada.\n\nDesligar o teste?')) return;
   b.disabled=true; kt_msg('Zerando o jogo…'); KT_ZERANDO=true; clearTimeout(KT_RAPIDO_T);
   r=await kt_apiTeste(false);
   if(!r.ok){ KT_ZERANDO=false; b.disabled=false; kt_msg(''); return alert('Não foi possível zerar: '+(r.erro||'tente de novo')); }
   try{ localStorage.removeItem('kt_rasc_'+KT_JOGO_ID); }catch(e){}
-  kt_msg('✅ Jogo zerado. Recarregando…'); setTimeout(()=>location.reload(),600); }
+  kt_msg(r&&r.zerado===false?'✅ Teste desligado · o jogo já tinha começado, nada foi apagado. Recarregando…':'✅ Jogo zerado. Recarregando…'); setTimeout(()=>location.reload(),600); }
 const kt_apiTeste=ligar=>kt_apiSc({acao:'modoTeste',id:KT_JOGO_ID,ligar});
 kt_testePintar();
 </script>
@@ -2733,4 +2733,4 @@ setInterval(()=>{ if(ligada()&&!FB.carregando) carrega(); envFirebase(); },1500)
 })();
 </script>
 </body>
-</html>
+    </html>
