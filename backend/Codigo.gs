@@ -252,6 +252,7 @@ function salvarJogo(token, j) {
 }
 function listarJogos(token, data) {
   const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
+  if (protegerTodos_()) CacheService.getScriptCache().remove('lista');   // 🛡️ 02/12/2026
   let js = lerJogos();
   if (data) js = js.filter(x => String(x.dataHora).slice(0, 10) === data);
   return { ok: true, jogos: js.map(x => ({ id: x.id, categoria: x.categoria, dataHora: x.dataHora, ginasio: x.ginasio, jogoFed: x.jogoFed, meta: jsonOu(x.meta, {}), status: x.status, placarA: x.placarA, placarB: x.placarB })) };
@@ -353,16 +354,77 @@ function modoTeste(token, id, ligar) {
   if (ligar) {
     if (em) return { ok: true, teste: true };
     if (jogoEncerrado(j)) return { ok: false, teste: false, erro: 'Jogo encerrado: o modo teste é só para jogo que ainda vai acontecer.' };
+    if (naJanela_(j)) return { ok: false, teste: false, erro: 'Faltam menos de ' + HORAS_TRAVA_TESTE + ' h para este jogo: ele está travado e pronto para o jogo de verdade. Não pode mais ser testado.' };
     gravarPropJogo('te_', id, '1'); return { ok: true, teste: true };
   }
   if (!em) return { ok: false, teste: false, erro: 'Este jogo não está em modo teste · nada foi zerado.' };
+  if (jaComecou_(j)) { liberarTeste_(j, 'desligou o teste depois do horário (não zera)'); return { ok: true, teste: false, zerado: false, liberado: true }; }
+  zerarTeste_(j, 'desligou o teste');
+  return { ok: true, teste: false, zerado: true };
+}
+/* ---------- 🛡️ PROTEÇÃO DO JOGO DE VERDADE (Magno, 02/12/2026) ----------
+   Regra "à prova de erro":
+   • 6 h antes do horário o 🧪 não liga mais (o jogo fica travado para teste).
+   • Se o 🧪 ficou ligado, o próprio sistema arruma o jogo quando entra nas 6 h:
+     antes do horário → guarda cópia, zera tudo, desliga 🧪 e ⭐ · o jogo fica pronto para o Scout 4.0;
+     depois do horário (o jogo de verdade já começou ou acabou) → NUNCA zera: só desliga o 🧪 e guarda cópia.
+   • Desligar o 🧪 depois do horário também não zera mais nada.
+   • Toda vez que algo seria apagado, antes vai uma cópia para a aba "Backup Jogos" do Banco do Site.
+   • RODO (Magno, 02/12/2026 · v42): ao entrar nas 6 h, UMA vez por jogo, antes do horário, o jogo é zerado de qualquer jeito
+     (números, placar, status, lance a lance 4.1/4.2, ⭐ e 🧪) e o "zerado" muda: os aparelhos jogam fora cronômetro e rascunhos velhos.
+     Segurança: se o jogo foi gravado nos últimos 20 min (alguém marcando agora), o rodo espera. Depois do horário, nunca zera.
+     A ⭐ (4.0, 4.1 ou 4.2) continua livre para ligar a qualquer momento; só o 🧪 fica proibido nas 6 h.
+     Se o horário do jogo for mudado no "💾 Salvar data", o rodo vale de novo para o horário novo.
+   A verificação roda sozinha quando alguém abre o Ao vivo, o Scout ou a lista de jogos. */
+const HORAS_TRAVA_TESTE = 6;
+const ATUALIZACAO = 42;   // número da atualização do Apps Script · aparece no site (Magno, 02/12/2026): subir 1 a cada implantação nova
+const MIN_ATIVO_RODO = 20;
+function horaJogo_(j) { const d = j.dataHora instanceof Date ? j.dataHora : new Date(String(j.dataHora || '').replace(' ', 'T')); return isNaN(d) ? null : d.getTime(); }
+function naJanela_(j) { const h = horaJogo_(j); return h !== null && Date.now() >= h - HORAS_TRAVA_TESTE * 3600e3; }
+function jaComecou_(j) { if (j.status === 'FINAL') return true; const h = horaJogo_(j); return h !== null && Date.now() >= h; }
+function abaBackupJogos_() {
+  const ss = SpreadsheetApp.openById(PLANILHA_ID); let sh = ss.getSheetByName('Backup Jogos');
+  if (!sh) { sh = ss.insertSheet('Backup Jogos'); sh.getRange(1, 1, 1, 10).setValues([['quando', 'motivo', 'id', 'categoria', 'dataHora', 'status', 'placarA', 'placarB', 'stats', 'lance a lance 4.1']]); sh.setFrozenRows(1); }
+  return sh;
+}
+function backupJogo_(j, motivo) {
+  try {
+    let l41 = '';
+    try { const la = abaLances41(); if (la.getLastRow() > 1) { const v = la.getRange(2, 1, la.getLastRow() - 1, Math.min(la.getLastColumn(), 6)).getValues(); const r = v.find(x => x[0] === j.id); if (r) l41 = r.slice(3).join('').slice(0, 49000); } } catch (e) {}
+    abaBackupJogos_().appendRow([new Date(), motivo, j.id, j.categoria, String(j.dataHora), j.status || '', j.placarA || 0, j.placarB || 0, String(j.stats || '').slice(0, 49000), l41]);
+    return true;
+  } catch (e) { return false; }
+}
+function zerarTeste_(j, motivo) {
+  const id = j.id; if (String(j.stats || '').replace(/[{}\s]/g, '') || j.status) backupJogo_(j, motivo);   // cópia só quando tem algo
   abaJogos().getRange(j.linha, 9, 1, 5).setValues([['', '', 0, 0, new Date()]]);   // números, status e placar voltam ao original
   const la = abaLances41(); if (la.getLastRow() > 1) { const ids = la.getRange(2, 1, la.getLastRow() - 1, 1).getValues().map(r => r[0]); const i = ids.indexOf(id); if (i >= 0) la.deleteRow(i + 2); }
   apagarLances42(id);   // lance a lance do 4.2 (planilha própria) também volta zerado
   gravarOficial(id, ''); gravarPropJogo('te_', id, ''); gravarPropJogo('ze_', id, Date.now());
   CacheService.getScriptCache().remove('l41_' + id);
-  return { ok: true, teste: false, zerado: true };
 }
+function liberarTeste_(j, motivo) { backupJogo_(j, motivo); gravarPropJogo('te_', j.id, ''); }
+function precisaRodo_(j) { return naJanela_(j) && !jaComecou_(j) && propJogo('pr_', j.id) !== '1'; }
+function ativoAgora_(j) { const a = j.atualizado instanceof Date ? j.atualizado.getTime() : new Date(j.atualizado).getTime(); return !isNaN(a) && Date.now() - a < MIN_ATIVO_RODO * 60e3; }
+// 🛡️ arruma um jogo que entrou nas 6 h: 🧪 esquecido e o rodo · true se mexeu
+function protegerJogo_(j) {
+  if (!j || !naJanela_(j)) return false;
+  if (propJogo('te_', j.id) !== '1' && !precisaRodo_(j)) return false;
+  const lk = LockService.getScriptLock(); let meu = false;
+  try { meu = !lk.hasLock() && lk.tryLock(15000); } catch (e) {}
+  try {
+    const te = propJogo('te_', j.id) === '1';
+    if (jaComecou_(j)) { if (!te) return false; liberarTeste_(j, 'automático: teste ainda ligado no horário do jogo (não zera)'); return true; }
+    if (!te && !precisaRodo_(j)) return false;   // outro acesso já arrumou
+    if (!te && ativoAgora_(j)) return false;      // alguém marcando agora: o rodo tenta de novo depois
+    zerarTeste_(j, 'automático: rodo ' + HORAS_TRAVA_TESTE + ' h antes do jogo' + (te ? ' (teste estava ligado)' : ''));
+    gravarPropJogo('pr_', j.id, '1');
+    return true;
+  } finally { if (meu) lk.releaseLock(); }
+}
+function protegerTodos_() { let n = 0; try { lerJogos().forEach(j => { if (protegerJogo_(j)) n++; }); } catch (e) {} return n; }
+// para rodar à mão no editor: arruma todos os jogos agora
+function protegerJogosAgora() { const n = protegerTodos_(); Logger.log('Jogos arrumados: ' + n); return n; }
 /* ---------- Scout PRO 4.1 (Magno, 25/11/2026) ----------
    Função própria do 4.1 (o salvarStats do 4.0 fica intocado).
    Os números vão para a MESMA linha do jogo na aba JogosKT, no formato que o resto do site já lê
@@ -475,6 +537,7 @@ function salvarData(token, id, dataHora) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(dataHora || ''))) return { ok: false, erro: 'Data inválida.' };
   const j = lerJogos().find(x => x.id === id); if (!j) return { ok: false, erro: 'Jogo não encontrado.' };
   const c = abaJogos().getRange(j.linha, 3); c.setNumberFormat('@'); c.setValue(String(dataHora).slice(0, 16));
+  gravarPropJogo('pr_', id, '');   // 🛡️ horário novo: o rodo vale de novo
   const k = CacheService.getScriptCache(); k.remove('j_' + id); k.remove('lista');
   return { ok: true };
 }
@@ -484,13 +547,15 @@ function aoVivoLista(categoria) {
     lista = lerJogos().map(x => ({ id: x.id, categoria: x.categoria, dataHora: x.dataHora instanceof Date ? x.dataHora.toISOString() : String(x.dataHora),
       timeA: x.timeA, timeB: x.timeB, placarA: Number(x.placarA || 0), placarB: Number(x.placarB || 0), status: x.status, ginasio: x.ginasio, avulso: !!jsonOu(x.meta, {}).avulso }));
     c.put('lista', JSON.stringify(lista), 20);
+    if (!c.get('rodoT')) { c.put('rodoT', '1', 300); if (protegerTodos_()) { c.remove('lista'); return aoVivoLista(categoria); } }   // 🛡️ rodo (02/12/2026)
   }
   if (categoria === '__AV') lista = lista.filter(x => x.avulso);
   else if (categoria) lista = lista.filter(x => x.categoria === categoria && !x.avulso);
-  return { ok: true, jogos: lista, agora: new Date().toISOString() };
+  return { ok: true, jogos: lista, agora: new Date().toISOString(), atualizacao: ATUALIZACAO };
 }
 // leve = só os números do jogo, sem a lista de fotos e apelidos (o Ao vivo pede assim nas atualizações de 5 em 5 s, para gastar menos internet)
 function aoVivoJogo(id, leve) {
+  if (propJogo('te_', id) === '1' || propJogo('pr_', id) !== '1') { try { const r0 = aoVivoJogoCompleto(id); if (r0 && r0.ok && (propJogo('te_', id) === '1' || precisaRodo_(r0.jogo)) && protegerJogo_(lerJogos().find(x => x.id === id))) CacheService.getScriptCache().remove('j_' + id); } catch (e) {} }   // 🛡️ 02/12/2026 (só lê a planilha se o jogo precisa)
   const r = aoVivoJogoCompleto(id);
   if (r && r.ok && r.jogo) { r.jogo.oficial = oficialDe(id); r.jogo.teste = propJogo('te_', id) === '1'; r.jogo.zerado = Number(propJogo('ze_', id) || 0); }   // ⭐ scout ligado · 🧪 modo teste · quando foi zerado
   if (leve && r && r.ok) return { ok: true, leve: true, jogo: r.jogo, agora: r.agora };
