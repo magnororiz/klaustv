@@ -188,10 +188,12 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .mv .fw{position:relative;width:104px;height:104px;grid-row:span 2}
 .mv .fw img.ft{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #ffd54f;background:#223}
 .mv .fw svg{position:absolute;right:-12px;bottom:-8px;width:48px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
-.mv .nm{font:700 21px 'Oswald','Arial Narrow',Arial;letter-spacing:.5px;line-height:1.15;margin-top:4px;padding-right:70px}
+.mv .nm{font:700 21px 'Oswald','Arial Narrow',Arial;letter-spacing:.5px;line-height:1.15;margin-top:4px}
 .mv .nm small{display:block;font:600 13px Arial;color:#ffd54f;letter-spacing:0}
 .mv .tm{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfd8e3;font-weight:700}
 .mv .tm img{width:26px;height:26px;object-fit:contain}
+.mv .escG{position:absolute;top:40px;right:14px;width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}   /* escudo grande do time do MVP (Magno, 04/12/2026) */
+.mv .nm,.mv .tm{padding-right:92px}
 .mv .qt{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin-top:8px;border-top:1px solid #2d4670;padding-top:8px}
 .mv .qt b{font:700 34px 'Oswald',Arial;color:#ffd54f;line-height:1}
 .mv .qt span{font-size:13px;color:#9fb3c8}
@@ -298,7 +300,7 @@ function kt_mvps(){
     const nj=(R[c].jogos||[]).length;
     return top.map(a=>{ const ap=apel(a.reg); const q=qMvp(a);
       return `<div class="mv" style="--c:${cor(a.sig)}"><span class="cat">${esc(c)}</span>
-        <div class="fw"><img class="ft" src="${foto(a.reg)}" alt="" onerror="this.src='bola_fiba.png'">${TROFEU}</div>
+        ${D.escudos[a.sig]?`<img class="escG" src="${D.escudos[a.sig]}" alt="${esc(nomeT(a.sig,FED.equipes))}">`:''}<div class="fw"><img class="ft" src="${foto(a.reg)}" alt="" onerror="this.src='bola_fiba.png'">${TROFEU}</div>
         <div class="nm">${esc(nome2(nomeAt(a.reg)))}${ap?`<small>"${esc(ap)}"</small>`:''}</div>
         <div class="tm">${D.escudos[a.sig]?`<img src="${D.escudos[a.sig]}" alt="">`:''}${esc(nomeT(a.sig,FED.equipes))}</div>
         <div class="qt"><b>${q}×</b><span>MVP do jogo em ${nj} ${nj===1?'jogo narrado':'jogos narrados'} da categoria · eficiência média ${mEff(a).toFixed(1).replace('.',',')} nesses jogos</span></div>
