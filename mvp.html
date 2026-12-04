@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Klaus TV · MVP do Ano 2026</title>
+<title>Klaus TV · MVPs de 2026</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 
@@ -171,7 +171,12 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 <!--/ktMenu-->
 <style>
 .mvpHero{background:radial-gradient(circle at 15% 0%,#3a2a00 0%,#0f1a2e 55%);border:1px solid #6b5300;border-radius:16px;padding:20px 24px;margin-bottom:16px;display:flex;gap:22px;align-items:center}
-.mvpHero .tro{width:110px;flex:none;filter:drop-shadow(0 6px 14px rgba(255,200,0,.35))}
+.mvpHero .troC{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.mvpHero .tro{width:110px;flex:none;filter:drop-shadow(0 6px 14px rgba(255,200,0,.35));transition:width .6s}
+.mvpHero .leia{display:none;background:#ffd54f;color:#111;border:0;border-radius:20px;padding:5px 14px;font:800 13px Arial;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mvpHero .corpoTx{max-height:400px;overflow:hidden;transition:max-height .8s ease,opacity .6s}
+.mvpHero.fech{padding:12px 20px}.mvpHero.fech .tro{width:64px}.mvpHero.fech .leia{display:block}
+.mvpHero.fech .corpoTx{max-height:0;opacity:0}.mvpHero.fech h1{margin:0;font-size:38px}
 .mvpHero h1{margin:0 0 8px;font:700 34px 'Oswald','Arial Narrow',Arial;letter-spacing:1px;color:#ffd54f;text-transform:uppercase}
 .mvpHero p{margin:0 0 8px;color:#dbe4ef;font-size:14.5px;line-height:1.55}
 .mvpHero p:last-child{margin-bottom:0}
@@ -212,20 +217,20 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 @media(max-width:700px){.mvpHero{flex-direction:column;text-align:center}.mvpHero h1{font-size:26px}}
 </style>
 <div class="pag">
-  <div class="mvpHero">
-    <svg class="tro" viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="ouro" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#c99712"/></linearGradient></defs>
+  <div class="mvpHero" id="hero">
+    <div class="troC"><svg class="tro" viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="ouro" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#c99712"/></linearGradient></defs>
       <path d="M22 14h76v20c0 26-16 44-38 48C38 78 22 60 22 34z" fill="url(#ouro)"/><path d="M22 22H8c0 18 8 30 22 32M98 22h14c0 18-8 30-22 32" fill="none" stroke="url(#ouro)" stroke-width="7" stroke-linecap="round"/>
       <rect x="52" y="80" width="16" height="20" fill="url(#ouro)"/><rect x="34" y="100" width="52" height="12" rx="3" fill="url(#ouro)"/><rect x="26" y="112" width="68" height="18" rx="4" fill="#1b1b1b" stroke="#c99712" stroke-width="2"/>
       <text x="60" y="126" text-anchor="middle" font-family="Oswald,Arial" font-weight="700" font-size="12" fill="#ffd54f">MVP 2026</text>
-      <path d="M60 26l5 10 11 1.6-8 7.8 2 11-10-5.3-10 5.3 2-11-8-7.8 11-1.6z" fill="#fff8d6" opacity=".95"/></svg>
-    <div>
-      <h1>MVP do Ano 2026</h1>
-      <p>O <b>MVP do Ano</b> reconhece, em cada categoria, o atleta que mais vezes foi o <b>MVP do jogo</b> (o jogador mais valioso da partida) nas transmissões do <b>Klaus TV</b> em 2026. O MVP de cada jogo é o atleta de maior eficiência em quadra, calculada pelo Basket RJ Stats PRO. Em caso de empate no número de MVPs, vence quem foi mais vezes cestinha do jogo, depois defensor do jogo e, por fim, destaque do time.</p>
+      <path d="M60 26l5 10 11 1.6-8 7.8 2 11-10-5.3-10 5.3 2-11-8-7.8 11-1.6z" fill="#fff8d6" opacity=".95"/></svg><button type="button" class="leia" onclick="kt_leia()">📖 Leia</button></div>
+    <div class="txt">
+      <h1>MVPs de 2026</h1>
+      <div class="corpoTx"><p>O <b>MVP do Ano</b> reconhece, em cada categoria, o atleta que mais vezes foi o <b>MVP do jogo</b> (o jogador mais valioso da partida) nas transmissões do <b>Klaus TV</b> em 2026. O MVP de cada jogo é o atleta de maior eficiência em quadra, calculada pelo Basket RJ Stats PRO. Em caso de empate no número de MVPs, vence quem foi mais vezes cestinha do jogo, depois defensor do jogo e, por fim, destaque do time.</p>
       <p>Por transparência: o prêmio considera <b>somente os jogos transmitidos e estatisticados pelo Klaus TV</b>, e não a temporada completa da FBERJ. As equipes que contrataram mais transmissões tiveram mais jogos com estatística e, naturalmente, seus atletas tiveram mais chances de somar prêmios.</p>
-      <p>Isso não tira nada do mérito de quem chegou lá. Para ser MVP é preciso ser o melhor em quadra naquele jogo, e por trás de cada título existe também o investimento de clubes, famílias e atletas em construir a estatística e a história do jogador, do time e da categoria. <b>Parabéns aos MVPs de 2026!</b></p>
+      <p>Isso não tira nada do mérito de quem chegou lá. Para ser MVP é preciso ser o melhor em quadra naquele jogo, e por trás de cada título existe também o investimento de clubes, famílias e atletas em construir a estatística e a história do jogador, do time e da categoria. <b>Parabéns aos MVPs de 2026!</b></p></div>
     </div>
   </div>
-  <div class="mvpTit">🏆 Os MVPs do Ano por categoria</div>
+  <div class="mvpTit">🏆 Os MVPs de 2026 por categoria</div>
   <div id="mvps"><div class="vazio">Carregando os jogos narrados de 2026…</div></div>
 
   <div class="flt2"><div class="topo"><h2>🔎 Prêmios e fundamentos</h2>
@@ -328,10 +333,12 @@ async function kt_init(){
   const rs=await Promise.all(cats.map(c=>api({acao:'atletasKT',categoria:c,ano:ANO})));
   cats.forEach((c,i)=>{ if(rs[i]&&rs[i].ok&&(rs[i].jogos||[]).length){ R[c]=rs[i]; P[c]=soma(c); } });
   kt_mvps();
-  const cs=D.ordem.filter(c=>P[c]); $('fCat').innerHTML='<option value="">Todas</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');
+  const cs=D.ordem.filter(c=>P[c]); $('fCat').innerHTML=cs.map(c=>`<option>${esc(c)}</option>`).join(''); $('fCat').value=cs.includes('Sub-12')?'Sub-12':cs[0];   // cada categoria concorre só com ela mesma
   kt_rank();
   $('atual').textContent='Dados: jogos narrados pelo Klaus TV em '+ANO+' ('+cs.map(c=>c+': '+R[c].jogos.length).join(' · ')+') · nomes da FBERJ.';
 }
+function kt_leia(){ $('hero').classList.toggle('fech'); }
+setTimeout(()=>$('hero').classList.add('fech'),5000);   // texto fica 5 s e recolhe; o botão 📖 Leia abre de novo (Magno, 04/12/2026)
 kt_init();
 </script>
 
