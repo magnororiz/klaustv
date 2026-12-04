@@ -176,7 +176,14 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .mvpHero .leia{display:none;background:#ffd54f;color:#111;border:0;border-radius:20px;padding:5px 14px;font:800 13px Arial;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .mvpHero .corpoTx{max-height:400px;overflow:hidden;transition:max-height .8s ease,opacity .6s}
 .mvpHero.fech{padding:12px 20px}.mvpHero.fech .tro{width:64px}.mvpHero.fech .leia{display:block}
-.mvpHero.fech .corpoTx{max-height:0;opacity:0}.mvpHero.fech h1{margin:0;font-size:38px}
+.mvpHero.fech .corpoTx{max-height:0;opacity:0}
+.mvpHero .h1L{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.mvpHero .escMv{display:none;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.mvpHero.fech .escMv{display:flex;animation:escIn .8s ease}
+@keyframes escIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mvpHero .escMv div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mvpHero .escMv img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+.mvpHero .escMv small{font:700 11px Arial;color:#ffd54f;white-space:nowrap}.mvpHero.fech h1{margin:0;font-size:38px}
 .mvpHero h1{margin:0 0 8px;font:700 34px 'Oswald','Arial Narrow',Arial;letter-spacing:1px;color:#ffd54f;text-transform:uppercase}
 .mvpHero p{margin:0 0 8px;color:#dbe4ef;font-size:14.5px;line-height:1.55}
 .mvpHero p:last-child{margin-bottom:0}
@@ -226,7 +233,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
       <text x="60" y="126" text-anchor="middle" font-family="Oswald,Arial" font-weight="700" font-size="12" fill="#ffd54f">MVP 2026</text>
       <path d="M60 26l5 10 11 1.6-8 7.8 2 11-10-5.3-10 5.3 2-11-8-7.8 11-1.6z" fill="#fff8d6" opacity=".95"/></svg><button type="button" class="leia" onclick="kt_leia()">📖 Leia</button></div>
     <div class="txt">
-      <h1>MVPs de 2026</h1>
+      <div class="h1L"><h1>MVPs de 2026</h1><div class="escMv" id="escMv"></div></div>
       <div class="corpoTx"><p>O <b>MVP do Ano</b> reconhece, em cada categoria, o atleta que mais vezes foi o <b>MVP do jogo</b> (o jogador mais valioso da partida) nas transmissões do <b>Klaus TV</b> em 2026. O MVP de cada jogo é o atleta de maior eficiência em quadra, calculada pelo Basket RJ Stats PRO. Em caso de empate no número de MVPs, vence quem foi mais vezes cestinha do jogo, depois defensor do jogo e, por fim, destaque do time.</p>
       <p>Por transparência: o prêmio considera <b>somente os jogos transmitidos e estatisticados pelo Klaus TV</b>, e não a temporada completa da FBERJ. As equipes que contrataram mais transmissões tiveram mais jogos com estatística e, naturalmente, seus atletas tiveram mais chances de somar prêmios.</p>
       <p>Isso não tira nada do mérito de quem chegou lá. Para ser MVP é preciso ser o melhor em quadra naquele jogo, e por trás de cada título existe também o investimento de clubes, famílias e atletas em construir a estatística e a história do jogador, do time e da categoria. <b>Parabéns aos MVPs de 2026!</b></p></div>
@@ -299,7 +306,7 @@ function kt_mvps(){
     const ls=Object.values(P[c]).filter(qMvp).sort(cmp); const top=ls.filter(a=>cmp(a,ls[0])===0);
     const nj=(R[c].jogos||[]).length;
     return top.map(a=>{ const ap=apel(a.reg); const q=qMvp(a);
-      return `<div class="mv" style="--c:${cor(a.sig)}"><span class="cat">${esc(c)}</span>
+      return `<div class="mv" data-sig="${a.sig}" data-cat="${esc(c)}" style="--c:${cor(a.sig)}"><span class="cat">${esc(c)}</span>
         ${D.escudos[a.sig]?`<img class="escG" src="${D.escudos[a.sig]}" alt="${esc(nomeT(a.sig,FED.equipes))}">`:''}<div class="fw"><img class="ft" src="${foto(a.reg)}" alt="" onerror="this.src='bola_fiba.png'">${TROFEU}</div>
         <div class="nm">${esc(nome2(nomeAt(a.reg)))}${ap?`<small>"${esc(ap)}"</small>`:''}</div>
         <div class="tm">${D.escudos[a.sig]?`<img src="${D.escudos[a.sig]}" alt="">`:''}${esc(nomeT(a.sig,FED.equipes))}</div>
@@ -335,6 +342,8 @@ async function kt_init(){
   const rs=await Promise.all(cats.map(c=>api({acao:'atletasKT',categoria:c,ano:ANO})));
   cats.forEach((c,i)=>{ if(rs[i]&&rs[i].ok&&(rs[i].jogos||[]).length){ R[c]=rs[i]; P[c]=soma(c); } });
   kt_mvps();
+  { const tm={}; document.querySelectorAll('.mv').forEach(x=>{ const s=x.dataset.sig, c=x.dataset.cat; (tm[s]=tm[s]||[]).push(c); });
+    $('escMv').innerHTML=Object.entries(tm).map(([s,cs])=>D.escudos[s]?`<div title="${esc(nomeT(s,FED.equipes))}"><img src="${D.escudos[s]}" alt=""><small>${cs.map(esc).join(' · ')}</small></div>`:'').join(''); }   // logos dos times dos MVPs, aparecem quando o texto recolhe (Magno, 04/12/2026)
   const cs=D.ordem.filter(c=>P[c]); $('fCat').innerHTML=cs.map(c=>`<option>${esc(c)}</option>`).join(''); $('fCat').value=cs.includes('Sub-12')?'Sub-12':cs[0];   // cada categoria concorre só com ela mesma
   kt_rank();
   $('atual').textContent='Dados: jogos narrados pelo Klaus TV em '+ANO+' ('+cs.map(c=>c+': '+R[c].jogos.length).join(' · ')+') · nomes da FBERJ.';
