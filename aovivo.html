@@ -1046,7 +1046,7 @@ let PR_CAT='Sub-12', PR_EQ='', PR_TIPO='mvp', PR_VER=50, PR_FED=null, PR_R={}, P
 const PR_KS=['pts','twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','reb','ast','stl','blk','to','foul','eff'];
 const PR_TIPOS={mvp:['MVP do jogo',a=>a.mvp],ces:['Cestinha do jogo',a=>a.ces],reb:['Líder de rebote',a=>a.reb],def:['Defensor do jogo',a=>a.def],dest:['Destaque do time',a=>a.dest],
   d2:['Duplo-duplo',a=>a.d2],d3:['Triplo-duplo',a=>a.d3],d4:['Quádruplo-duplo',a=>a.d4],d5:['Quíntuplo-duplo',a=>a.d5],
-  tot:['Prêmios somados',a=>a.mvp+a.ces+a.reb+a.def+a.dest+a.d2+a.d3+a.d4+a.d5],
+  tot:['Todos os prêmios',a=>a.mvp+a.ces+a.reb+a.def+a.dest+a.d2+a.d3+a.d4+a.d5],
   f_reb:['Rebotes',a=>a.f.reb,1],f_ast:['Assistências',a=>a.f.ast,1],f_stl:['Roubos de bola',a=>a.f.stl,1],f_blk:['Tocos',a=>a.f.blk,1],f_eff:['Eficiência média',a=>a.jogos?a.f.eff/a.jogos:0,2]};
 const prNome2=n=>{ const w=String(n||'').trim().split(/\s+/).filter(Boolean); return w.length<=1?(w[0]||''):w[0]+' '+w[w.length-1]; };
 function prNomeAt(reg){ const E=(PR_FED&&PR_FED.elencos)||{}; for(const c in E) for(const s in E[c]){ const x=E[c][s].find(r=>String(r[0])===String(reg)); if(x) return x[1]; } return String(reg); }
@@ -1080,7 +1080,7 @@ function kt_preHTML(){
   const tipos=Object.entries(PR_TIPOS);
   const topo=`<div class="abaTopo">🏆 Prêmios 2026 · eleitos pelo Klaus TV</div>
     <div class="preF"><label>Categoria${sel('cat',PR_CAT,cats.map(c=>[c,c]))}</label><label>Equipe${sel('eq',PR_EQ,[['','Todas']].concat(sgs.map(s=>[s,D.curto[s]||s])))}</label>
-    <label>Filtrar por<select onchange="prMuda('tipo',this.value)"><optgroup label="Prêmios dos jogos">${tipos.filter(([k])=>!k.startsWith('f_')).map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup><optgroup label="Fundamentos (total na temporada)">${tipos.filter(([k])=>k.startsWith('f_')).map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup></select></label>
+    <label>Filtrar por<select onchange="prMuda('tipo',this.value)"><option value="tot"${PR_TIPO==='tot'?' selected':''}>Todos os prêmios</option><optgroup label="Prêmios dos jogos">${tipos.filter(([k])=>!k.startsWith('f_')&&k!=='tot').map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup><optgroup label="Fundamentos (total na temporada)">${tipos.filter(([k])=>k.startsWith('f_')).map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup></select></label>
     <a class="preLk" href="mvp.html" target="_blank">🏆 Ver os MVPs de 2026</a></div>`;
   if(!P) return topo+`<div class="vazio" style="padding:30px;text-align:center;color:#9fb3c8">${PR_CARR[PR_CAT]?'Carregando os jogos narrados do '+esc(PR_CAT)+'…':'Não foi possível carregar agora. Tente de novo em instantes.'}</div>`;
   let ls=Object.values(P); if(PR_EQ) ls=ls.filter(a=>a.sig===PR_EQ); ls=ls.filter(a=>f(a)>0).sort((a,b)=>f(b)-f(a)||b.f.eff-a.f.eff);
