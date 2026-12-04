@@ -88,6 +88,18 @@ body{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff;margin:0;padding
 @media(max-width:520px){.placar .nome{display:none;}.placar{grid-template-columns:8px 1fr 70px 30px 70px 1fr 8px;}.placar .nomeA,.placar .nomeB{display:none;}}
 .abas{display:flex;gap:4px;margin:16px 0 10px 0;border-bottom:2px solid #1e5bd8;}
 .abas span{padding:9px 18px;background:#1e5bd8;border-radius:8px 8px 0 0;font-weight:700;}
+.preF{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 12px}
+.preF label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9fb3c8;min-width:160px}
+.preF select{padding:8px 10px;border-radius:8px;border:none;font-size:14px;font-weight:700}
+.preF .preLk{margin-left:auto;background:#ffd54f;color:#111;text-decoration:none;font-weight:800;font-size:13px;padding:8px 14px;border-radius:20px}
+.preT{width:100%;border-collapse:collapse;background:#fff;color:#111;border-radius:12px;overflow:hidden}
+.preT th{background:#12315e;color:#fff;font-size:12.5px;padding:9px 8px;text-align:center}.preT th.l,.preT td.l{text-align:left}
+.preT td{padding:6px 8px;border-bottom:1px solid #e3e8ef;text-align:center;font-size:14px}.preT tr:nth-child(even) td{background:#f5f7fa}
+.preT .pft{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#ddd;vertical-align:middle}
+.preT td.l b{display:block}.preT td.l small{color:#c27c00;font-weight:700}
+.preT .ptm{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.preT .ptm img{width:24px;height:24px;object-fit:contain}
+.preT .val{font:700 20px 'Oswald',Arial;color:#12315e}.preT .pos{font-weight:800;color:#555}
+.preMais{display:block;margin:10px auto;background:#1e5bd8;color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer}
 .abas{flex-wrap:wrap;}.abas span{background:#1c2738;color:#9fb3c8;cursor:pointer;user-select:none;}.abas span.on{background:#1e5bd8;color:#fff;}
 .cesAtu{font-weight:600;font-size:.85em;color:#555;background:#fff3cd;border:1px solid #f0d58c;border-radius:999px;padding:2px 10px;} /* data da planilha de cestinhas da FBERJ (Magno, 22/11/2026) */
 .abaTopo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e4e7ec;font-weight:800;}
@@ -750,7 +762,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   if(pAntes){ [...$('jogo').querySelectorAll('.placar .pts')].forEach((e,i)=>{ if(e.textContent!==pAntes[i]) e.classList.add('mudou'); }); }
 }
 /* ---------- Abas: Times, Cestinhas, Medalhas, Classificação ---------- */
-const KT_ABAS=[['res','Resumo'],['lid','Líderes da partida'],['tro','Times'],['ces','Cestinhas'],['med','Medalhas'],['cla','Classificação']];
+const KT_ABAS=[['res','Resumo'],['lid','Líderes da partida'],['tro','Times'],['ces','Cestinhas'],['med','Medalhas'],['cla','Classificação'],['pre','Prêmios']];   // Prêmios: última aba, a mesma tabela da página MVPs de 2026 (Magno, 04/12/2026)
 let KT_TMODO='jogo'; // aba Times: começa sempre em 'jogo' (Este jogo); o Klaus pode trocar para 'todos' na transmissão (Magno, 20/11)
 // depois do Resumo, Líderes e Times, uma aba para cada time do jogo (o da casa, à esquerda, primeiro); o nome troca sozinho em cada jogo
 function kt_abasDe(j){ const m=(j&&j.meta)||{}; const nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
@@ -1028,7 +1040,60 @@ function kt_pmHTML(j,ja,jb){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.t
   return `<div class="abaTopo">± Plus/minus (+/-) · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     <div class="duas">${bloco(ja,sa)}${bloco(jb,sb)}</div>
     <div class="abaNota">+/- é o saldo do placar (pontos do time menos pontos do adversário) enquanto o jogador estava em quadra. Ao lado do nome do time, o saldo do jogo. ${(d&&d.quadra)||E42?'● = em quadra agora. ':''}${E42?'No 4.2, o +/- é calculado pelo quinteto inicial e pelas substituições marcadas no Scout.':'Só em jogos marcados no Scout 4.1.'}</div>`; }
+/* ===== Aba PRÊMIOS (Magno, 04/12/2026): mesma tabela da página MVPs de 2026 · abre em Sub-12 · Equipe: todas · MVP do jogo =====
+   Carrega só a categoria escolhida (atletasKT), uma vez por visita; nomes da FBERJ (dadosFed) uma vez só. */
+let PR_CAT='Sub-12', PR_EQ='', PR_TIPO='mvp', PR_VER=50, PR_FED=null, PR_R={}, PR_P={}, PR_CARR={};
+const PR_KS=['pts','twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','reb','ast','stl','blk','to','foul','eff'];
+const PR_TIPOS={mvp:['MVP do jogo',a=>a.mvp],ces:['Cestinha do jogo',a=>a.ces],reb:['Líder de rebote',a=>a.reb],def:['Defensor do jogo',a=>a.def],dest:['Destaque do time',a=>a.dest],
+  d2:['Duplo-duplo',a=>a.d2],d3:['Triplo-duplo',a=>a.d3],d4:['Quádruplo-duplo',a=>a.d4],d5:['Quíntuplo-duplo',a=>a.d5],
+  tot:['Prêmios somados',a=>a.mvp+a.ces+a.reb+a.def+a.dest+a.d2+a.d3+a.d4+a.d5],
+  f_reb:['Rebotes',a=>a.f.reb,1],f_ast:['Assistências',a=>a.f.ast,1],f_stl:['Roubos de bola',a=>a.f.stl,1],f_blk:['Tocos',a=>a.f.blk,1],f_eff:['Eficiência média',a=>a.jogos?a.f.eff/a.jogos:0,2]};
+const prNome2=n=>{ const w=String(n||'').trim().split(/\s+/).filter(Boolean); return w.length<=1?(w[0]||''):w[0]+' '+w[w.length-1]; };
+function prNomeAt(reg){ const E=(PR_FED&&PR_FED.elencos)||{}; for(const c in E) for(const s in E[c]){ const x=E[c][s].find(r=>String(r[0])===String(reg)); if(x) return x[1]; } return String(reg); }
+function prSoma(g0){ const out={}; (g0.jogos||[]).forEach(g=>{
+    const js=g.p.map(r=>{ const s={}; PR_KS.forEach((k,i)=>s[k]=+r[3+i]||0); return {reg:String(r[0]),lado:r[1],sig:r[2],s}; }); const V=(p,k)=>p.s[k];
+    const pr=Array.isArray(g.prem)?g.prem:[]; const man=i=>{ const x=pr.find(y=>+y[0]===i&&y[2]==='1'&&y[4]); return x?js.filter(p=>p.reg===String(x[4])):null; };
+    const ord=cr=>js.filter(p=>cr[0](p)>0).sort((a,b)=>{ for(const f of cr){ const d=f(b)-f(a); if(d) return d; } return 0; });
+    const DS=p=>V(p,'reb')+V(p,'stl')+V(p,'blk');
+    const mvp=man(0)||ord([p=>V(p,'eff'),p=>V(p,'pts'),p=>V(p,'reb'),DS]).slice(0,1);
+    let ces=man(1); if(!ces){ const mx=Math.max(0,...js.map(p=>V(p,'pts'))); ces=mx>0?js.filter(p=>V(p,'pts')===mx):[]; }
+    const reb=man(2)||ord([p=>V(p,'reb'),DS,p=>V(p,'eff'),p=>V(p,'pts')]).slice(0,1);
+    const def=man(3)||js.filter(p=>V(p,'reb')>=1&&V(p,'blk')>=1&&V(p,'stl')>=1).sort((a,b)=>DS(b)-DS(a)||V(b,'reb')-V(a,'reb')||V(b,'blk')-V(a,'blk')||V(b,'stl')-V(a,'stl')).slice(0,1);
+    const dest=['A','B'].map((l,i)=>{ const x=pr.find(y=>+y[0]===4+i&&y[4]); const t=js.filter(p=>p.lado===l); const p=x?t.find(q=>q.reg===String(x[4])):null;
+      return p||t.filter(q=>V(q,'eff')>0||V(q,'pts')>0).sort((a,b)=>V(b,'eff')-V(a,'eff')||V(b,'pts')-V(a,'pts'))[0]; }).filter(Boolean);
+    js.forEach(p=>{ const a=out[p.reg]||(out[p.reg]={reg:p.reg,sig:p.sig,jogos:0,mvp:0,ces:0,reb:0,def:0,dest:0,d2:0,d3:0,d4:0,d5:0,f:{reb:0,ast:0,stl:0,blk:0,eff:0}});
+      if(PR_KS.some(k=>k!=='eff'&&p.s[k])) a.jogos++; a.sig=p.sig; ['reb','ast','stl','blk','eff'].forEach(k=>a.f[k]+=p.s[k]);
+      const n=['pts','reb','ast','blk','stl'].filter(k=>V(p,k)>=10).length; if(n>=2) a['d'+Math.min(n,5)]++; });
+    [['mvp',mvp],['ces',ces],['reb',reb],['def',def],['dest',dest]].forEach(([k,ps])=>ps.forEach(p=>out[p.reg][k]++)); });
+  return out; }
+async function prCarrega(cat){ if(PR_CARR[cat]) return; PR_CARR[cat]=1;
+  const [f,r]=await Promise.all([PR_FED?null:api({acao:'dadosFed'}),api({acao:'atletasKT',categoria:cat,ano:'2026'})]);
+  if(f&&f.ok) PR_FED=f; if(r&&r.ok){ PR_R[cat]=r; PR_P[cat]=prSoma(r); } else PR_CARR[cat]=0;
+  if(KT_ABA==='pre'&&KT_ULT) kt_render(KT_ULT); }
+function prMuda(k,v){ if(k==='cat'){ PR_CAT=v; PR_EQ=''; } if(k==='eq') PR_EQ=v; if(k==='tipo') PR_TIPO=v; PR_VER=50; if(KT_ULT) kt_render(KT_ULT); }
+function kt_preHTML(){
+  const cats=D.ordem.filter(c=>c!=='Adulto'); if(!cats.includes(PR_CAT)) PR_CAT=cats[0];
+  const P=PR_P[PR_CAT]; if(!P) prCarrega(PR_CAT);
+  const t=PR_TIPOS[PR_TIPO], f=t[1];
+  const sel=(k,v,ops)=>`<select onchange="prMuda('${k}',this.value)">${ops.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+  const sgs=P?[...new Set(Object.values(P).map(a=>a.sig))].sort((x,y)=>(D.curto[x]||x).localeCompare(D.curto[y]||y,'pt-BR')):[];
+  const tipos=Object.entries(PR_TIPOS);
+  const topo=`<div class="abaTopo">🏆 Prêmios 2026 · eleitos pelo Klaus TV</div>
+    <div class="preF"><label>Categoria${sel('cat',PR_CAT,cats.map(c=>[c,c]))}</label><label>Equipe${sel('eq',PR_EQ,[['','Todas']].concat(sgs.map(s=>[s,D.curto[s]||s])))}</label>
+    <label>Filtrar por<select onchange="prMuda('tipo',this.value)"><optgroup label="Prêmios dos jogos">${tipos.filter(([k])=>!k.startsWith('f_')).map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup><optgroup label="Fundamentos (total na temporada)">${tipos.filter(([k])=>k.startsWith('f_')).map(([k,x])=>`<option value="${k}"${k===PR_TIPO?' selected':''}>${x[0]}</option>`).join('')}</optgroup></select></label>
+    <a class="preLk" href="mvp.html" target="_blank">🏆 Ver os MVPs de 2026</a></div>`;
+  if(!P) return topo+`<div class="vazio" style="padding:30px;text-align:center;color:#9fb3c8">${PR_CARR[PR_CAT]?'Carregando os jogos narrados do '+esc(PR_CAT)+'…':'Não foi possível carregar agora. Tente de novo em instantes.'}</div>`;
+  let ls=Object.values(P); if(PR_EQ) ls=ls.filter(a=>a.sig===PR_EQ); ls=ls.filter(a=>f(a)>0).sort((a,b)=>f(b)-f(a)||b.f.eff-a.f.eff);
+  if(!ls.length) return topo+`<div class="vazio" style="padding:30px;text-align:center;color:#9fb3c8">Ninguém com ${esc(t[0].toLowerCase())} neste filtro.</div>`;
+  let pos=0, ult=null; const lin=ls.map((a,i)=>{ const v=f(a); if(v!==ult){ pos=i+1; ult=v; } const ap=KT_AP[a.reg]||'';
+    const val=t[2]===2?v.toFixed(1).replace('.',','):v, med=t[2]===1&&a.jogos?(v/a.jogos).toFixed(1).replace('.',','):'';
+    return `<tr><td class="pos">${pos}º</td><td><img class="pft" src="${KT_FOTOS[a.reg]||'bola_fiba.png'}" alt="" onerror="this.src='bola_fiba.png'"></td><td class="l"><b>${esc(prNome2(prNomeAt(a.reg)))}</b>${ap?`<small>${esc(ap)}</small>`:''}</td>
+      <td class="l"><span class="ptm"><img src="${escudo(a.sig)}" alt="">${esc(D.curto[a.sig]||a.sig)}</span></td><td>${a.jogos}</td><td class="val">${val}</td>${t[2]===1?`<td>${med}</td>`:''}</tr>`; });
+  return topo+`<table class="preT"><tr><th>Pos.</th><th></th><th class="l">Atleta</th><th class="l">Equipe</th><th>Jogos narrados</th><th>${esc(t[0])}</th>${t[2]===1?'<th>Média por jogo</th>':''}</tr>${lin.slice(0,PR_VER).join('')}</table>`
+    +(lin.length>PR_VER?`<button class="preMais" onclick="PR_VER=1e9;kt_render(KT_ULT)">▼ Ver todos (${lin.length})</button>`:'')
+    +`<div class="abaNota">Só jogos narrados pelo Klaus TV em 2026 no ${esc(PR_CAT)} (${(PR_R[PR_CAT].jogos||[]).length} jogos). Prêmios: quantas vezes o atleta ganhou, com as mesmas regras da página MVPs de 2026. Fundamentos: soma da temporada e média por jogo.</div>`; }
 function kt_abaHTML(j,ja,jb){
+  if(KT_ABA==='pre') return kt_preHTML();
   if(KT_ABA==='arr'){ if(kt_eh41(j)||kt_modelo(j)==='4.2') return kt_arrHTML(j); KT_ABA='res'; }
   if(KT_ABA==='lal'&&kt_modelo(j)==='4.2') return kt_lal42HTML(j);
   if(KT_ABA==='pm'&&kt_modelo(j)==='4.2') return kt_pmHTML(j,ja,jb);
