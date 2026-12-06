@@ -1061,10 +1061,11 @@ function prSoma(g0){ const out={}; (g0.jogos||[]).forEach(g=>{
     const def=man(3)||js.filter(p=>V(p,'reb')>=1&&V(p,'blk')>=1&&V(p,'stl')>=1).sort((a,b)=>DS(b)-DS(a)||V(b,'reb')-V(a,'reb')||V(b,'blk')-V(a,'blk')||V(b,'stl')-V(a,'stl')).slice(0,1);
     const dest=['A','B'].map((l,i)=>{ const x=pr.find(y=>+y[0]===4+i&&y[4]); const t=js.filter(p=>p.lado===l); const p=x?t.find(q=>q.reg===String(x[4])):null;
       return p||t.filter(q=>V(q,'eff')>0||V(q,'pts')>0).sort((a,b)=>V(b,'eff')-V(a,'eff')||V(b,'pts')-V(a,'pts'))[0]; }).filter(Boolean);
-    js.forEach(p=>{ const a=out[p.reg]||(out[p.reg]={reg:p.reg,sig:p.sig,jogos:0,mvp:0,ces:0,reb:0,def:0,dest:0,d2:0,d3:0,d4:0,d5:0,f:{reb:0,ast:0,stl:0,blk:0,eff:0}});
-      if(PR_KS.some(k=>k!=='eff'&&p.s[k])) a.jogos++; a.sig=p.sig; ['reb','ast','stl','blk','eff'].forEach(k=>a.f[k]+=p.s[k]);
+    js.forEach(p=>{ const a=out[p.reg]||(out[p.reg]={reg:p.reg,sig:p.sig,jogos:0,mvp:0,ces:0,reb:0,def:0,dest:0,d2:0,d3:0,d4:0,d5:0,mvpL:[],f:{pts:0,reb:0,ast:0,stl:0,blk:0,to:0,eff:0}});
+      if(PR_KS.some(k=>k!=='eff'&&p.s[k])) a.jogos++; a.sig=p.sig; ['pts','reb','ast','stl','blk','to','eff'].forEach(k=>a.f[k]+=p.s[k]);
       const n=['pts','reb','ast','blk','stl'].filter(k=>V(p,k)>=10).length; if(n>=2) a['d'+Math.min(n,5)]++; });
-    [['mvp',mvp],['ces',ces],['reb',reb],['def',def],['dest',dest]].forEach(([k,ps])=>ps.forEach(p=>out[p.reg][k]++)); });
+    [['mvp',mvp],['ces',ces],['reb',reb],['def',def],['dest',dest]].forEach(([k,ps])=>ps.forEach(p=>out[p.reg][k]++));
+    mvp.forEach(p=>out[p.reg].mvpL.push({eff:p.s.eff,opp:(js.find(q=>q.lado!==p.lado)||{}).sig||'',d:g.d})); });
   return out; }
 async function prCarrega(cat){ if(PR_CARR[cat]) return; PR_CARR[cat]=1;
   const [f,r]=await Promise.all([PR_FED?null:api({acao:'dadosFed'}),api({acao:'atletasKT',categoria:cat,ano:'2026'})]);
@@ -1087,11 +1088,28 @@ function kt_preHTML(){
   if(!ls.length) return topo+`<div class="vazio" style="padding:30px;text-align:center;color:#9fb3c8">Ninguém com ${esc(t[0].toLowerCase())} neste filtro.</div>`;
   let pos=0, ult=null; const lin=ls.map((a,i)=>{ const v=f(a); if(v!==ult){ pos=i+1; ult=v; } const ap=KT_AP[a.reg]||'';
     const val=t[2]===2?v.toFixed(1).replace('.',','):v, med=t[2]===1&&a.jogos?(v/a.jogos).toFixed(1).replace('.',','):'';
-    return `<tr><td class="pos">${pos}º</td><td><img class="pft" src="${KT_FOTOS[a.reg]||'bola_fiba.png'}" alt="" onerror="this.src='bola_fiba.png'"></td><td class="l"><b>${esc(prNome2(prNomeAt(a.reg)))}</b>${ap?`<small>${esc(ap)}</small>`:''}</td>
+    return `<tr><td class="pos">${pos}º</td><td><img class="pft" src="${KT_FOTOS[a.reg]||'bola_fiba.png'}" alt="" onerror="this.src='bola_fiba.png'" onclick="kt_preCard('${a.reg}')" style="cursor:pointer"></td><td class="l" onclick="kt_preCard('${a.reg}')" style="cursor:pointer"><b>${esc(prNome2(prNomeAt(a.reg)))}</b>${ap?`<small>${esc(ap)}</small>`:''}</td>
       <td class="l"><span class="ptm"><img src="${escudo(a.sig)}" alt="">${esc(D.curto[a.sig]||a.sig)}</span></td><td>${a.jogos}</td><td class="val">${val}</td>${t[2]===1?`<td>${med}</td>`:''}</tr>`; });
   return topo+`<table class="preT"><tr><th>Pos.</th><th></th><th class="l">Atleta</th><th class="l">Equipe</th><th>Jogos narrados</th><th>${esc(t[0])}</th>${t[2]===1?'<th>Média por jogo</th>':''}</tr>${lin.slice(0,PR_VER).join('')}</table>`
     +(lin.length>PR_VER?`<button class="preMais" onclick="PR_VER=1e9;kt_render(KT_ULT)">▼ Ver todos (${lin.length})</button>`:'')
     +`<div class="abaNota">Só jogos narrados pelo Klaus TV em 2026 no ${esc(PR_CAT)} (${(PR_R[PR_CAT].jogos||[]).length} jogos). Prêmios: quantas vezes o atleta ganhou, com as mesmas regras da página MVPs de 2026. Fundamentos: soma da temporada e média por jogo.</div>`; }
+/* Janelinha do atleta na aba Prêmios (Magno, 06/12/2026): mesma janela das outras abas, com os prêmios e a temporada da categoria escolhida */
+function kt_preCard(reg){ const a=(PR_P[PR_CAT]||{})[String(reg)]; if(!a) return; KT_CARD=null;
+  const c=cor(a.sig), nm=prNomeAt(a.reg), ap=KT_AP[a.reg]||'', q=a.jogos, f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+  const cel=(v,s,d)=>`<div class="ci" title="${d}"><b>${v}</b><span>${s}</span></div>`;
+  const pr=[['mvp','MVP','MVP do jogo'],['ces','CEST.','Cestinha do jogo'],['reb','REB','Líder de rebote do jogo'],['def','DEF','Defensor do jogo'],['dest','DEST.','Destaque do time'],['d2','2-DUPLO','Duplo-duplo'],['d3','3-DUPLO','Triplo-duplo'],['d4','4-DUPLO','Quádruplo-duplo'],['d5','5-DUPLO','Quíntuplo-duplo']];
+  const tot=pr.reduce((t,[k])=>t+a[k],0);
+  const pills=pr.filter(([k])=>a[k]).map(([k,,d])=>`<span class="cPill kSel${k==='mvp'?' kMvp':k==='ces'?' kCes':k==='def'?' kDef':''}">${a[k]}× ${d}</span>`).join('');
+  const dt=d=>{ const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})/); return m?m[2]+'/'+m[1]:''; };
+  const mvps=a.mvpL.length?`<div class="cTit">Eficiência nos jogos em que foi MVP<small>${a.mvpL.length}× MVP do jogo</small></div><div class="cGrid">${a.mvpL.slice().sort((x,y)=>String(x.d).localeCompare(String(y.d))).map(x=>cel(x.eff,'x '+esc(x.opp)+' · '+dt(x.d),'Eficiência contra '+(D.curto[x.opp]||x.opp))).join('')}</div>`:'';
+  let z=document.getElementById('ktCard'); if(!z){ z=document.createElement('div'); z.id='ktCard'; z.onclick=e=>{ if(e.target===z) kt_cardFecha(); }; document.body.appendChild(z); }
+  z.innerHTML=`<div class="card" style="--cor:${c}"><button class="cX" onclick="kt_cardFecha()" title="Fechar">✕</button>
+    <div class="cTopo"><img class="cFoto" src="${KT_FOTOS[a.reg]||'bola_fiba.png'}" alt="" onclick="kt_zoom(this.src,'${esc(nm).replace(/'/g,'')}')">
+      <div class="cNm"><div class="cN">${esc(nm)}</div>${ap?`<div class="cAp">${esc(ap)}</div>`:''}
+        <div class="cTm"><img src="${escudo(a.sig)}" alt="">${esc(D.curto[a.sig]||a.sig)} · ${esc(PR_CAT)}</div>${pills?`<div class="cPills" style="display:flex">${pills}</div>`:''}</div></div>
+    <div class="cTit">Prêmios 2026 · ${esc(PR_CAT)}<small>eleitos pelo Klaus TV · ${tot} no total</small></div><div class="cGrid">${pr.map(([k,s,d])=>cel(a[k],s,d)).join('')}</div>
+    ${mvps}
+    <div class="cTit">Temporada 2026 · ${esc(PR_CAT)}<small>soma dos jogos narrados pelo Klaus TV</small></div><div class="cGrid cTemp">${cel(q,'JOGOS','Jogos narrados')}${[['pts','PTS','Pontos'],['reb','REB','Rebotes'],['ast','AST','Assistências'],['stl','ROU','Roubos de bola'],['blk','TOC','Tocos']].map(([k,s,d])=>cel(a.f[k],s,d)).join('')}${cel(q?f1(a.f.eff/q):'0,0','EF<small> méd.</small>','Eficiência média por jogo')}</div></div>`; }
 function kt_abaHTML(j,ja,jb){
   if(KT_ABA==='pre') return kt_preHTML();
   if(KT_ABA==='arr'){ if(kt_eh41(j)||kt_modelo(j)==='4.2') return kt_arrHTML(j); KT_ABA='res'; }
