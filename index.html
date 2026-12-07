@@ -145,32 +145,61 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
   document.addEventListener('click',function(e){ if(!m.contains(e.target)) fecha(); }); window.addEventListener('scroll',fecha,{passive:true}); window.addEventListener('resize',fecha); })();</script>
 </header>
 <script>
+/* ktMenu em movimento: nuvem de partículas que flui do Cristo até a bola, passando atrás das imagens e do menu · só na página Início (Magno, 07/12/2026)
+   Leve: só a faixa do cabeçalho, quadros no ritmo da tela (fluido), para quando sai da tela ou a aba fica em segundo plano; "reduzir movimento" mostra o desenho parado */
 (function(){
  const cv=document.getElementById('ktMenuCanvas'); if(!cv) return;
+ const c=cv.getContext('2d');
  function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t));}
  const pedra=[222,228,238], laranja=[205,88,40], creme=[240,232,218];
- function desenhar(){
-  const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
-  cv.width=r.width*dpr; cv.height=r.height*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr);
-  const W=r.width,H=r.height; let seed=7; const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
-  const ini=Math.min(125,W*0.16), fim=W-Math.min(150,W*0.22);
-  const g=c.createLinearGradient(0,0,W,0);
-  g.addColorStop(0,'rgba(222,228,238,0.10)'); g.addColorStop(0.5,'rgba(180,150,120,0.06)'); g.addColorStop(1,'rgba(205,88,40,0.20)');
-  c.fillStyle=g; c.fillRect(0,0,W,H);
-  const n=Math.round(W*0.9);
-  for(let i=0;i<n;i++){
-   const t=rnd(); const x=ini+(fim-ini)*t;
-   const dens=Math.max(1-t*1.6,0)+Math.max(t*1.6-0.6,0)+0.25; if(rnd()>dens) continue;
-   const y=H*0.5+(rnd()-0.5)*H*(0.35+0.6*Math.abs(t-0.5));
-   const alvo=(rnd()<0.3)?creme:laranja; const col=mix(pedra,alvo,Math.min(1,Math.max(0,(t-0.15)/0.75)));
-   const a=0.25+0.55*(Math.abs(t-0.5)*1.6); const s=0.6+rnd()*2.2*(1-Math.abs(t-0.5));
-   c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${Math.min(a,0.85)})`;
-   c.beginPath(); c.arc(x,y,s,0,Math.PI*2); c.fill();
+ const parado=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let W=0,H=0,ini=0,fim=0,P=[],fundo=null,vivo=true,visivel=true,ult=0,relogio=0;
+ function medir(){
+  const r=cv.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+  W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); c.setTransform(dpr,0,0,dpr,0,0);
+  ini=Math.min(125,W*0.16); fim=W-Math.min(150,W*0.22);
+  fundo=c.createLinearGradient(0,0,W,0);
+  fundo.addColorStop(0,'rgba(222,228,238,0.10)'); fundo.addColorStop(0.5,'rgba(180,150,120,0.06)'); fundo.addColorStop(1,'rgba(205,88,40,0.20)');
+  const n=Math.round(Math.min(W,1800)*(W<700?0.40:0.60)); P=[];
+  for(let i=0;i<n;i++) P.push(nova(-0.35+Math.random()*1.40));   // nuvem mais larga que o cabeçalho: cobre a faixa inteira na ida e no reverso (algumas saem pelas bordas)
+ }
+ function nova(t){ const alvo=Math.random()<0.3?creme:laranja;
+  return {t, t0:t, v:0.26+Math.random()*0.10, d:(Math.random()-0.5)*2, f:Math.random()*6.28, s:0.6+Math.random()*2.2, alvo, b:Math.random()<0.06}; }
+ // centro da "fumaça": ondula devagar ao longo do caminho e do tempo
+ function centro(t,tm){ return H*0.50+Math.sin(t*5.2-tm*0.32)*H*0.12+Math.sin(t*11+tm*0.5)*H*0.04; }
+ function quadro(tm){
+  c.clearRect(0,0,W,H); c.fillStyle=fundo; c.fillRect(0,0,W,H);
+  for(const p of P){
+   const x=W*p.t; if(x<-8||x>W+8) continue;             // cabeçalho inteiro, de ponta a ponta, atrás das imagens
+   const t=Math.min(1,Math.max(0,p.t));
+   const larg=H*(0.40+0.14*Math.abs(t-0.5));            // ocupa a altura toda, inclusive atrás do menu
+   const y=centro(t,tm)+p.d*larg+Math.sin(tm*0.7+p.f)*3;
+   const col=mix(pedra,p.alvo,Math.min(1,Math.max(0,(t-0.15)/0.75)));
+   let a=0.32+0.48*(Math.abs(t-0.5)*1.6);
+   const s=p.s*(1-0.6*Math.abs(t-0.5))*(p.b?1.6:1)+0.3;
+   if(p.b){ c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${Math.min(a,0.85)*0.25})`; c.beginPath(); c.arc(x,y,s*2.6,0,6.283); c.fill(); }
+   c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${Math.min(a,0.9)})`; c.beginPath(); c.arc(x,y,s,0,6.283); c.fill();
   }
  }
- desenhar(); let tm; window.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(desenhar,150);});
+ // reverso (Magno, 07/12/2026): a nuvem anda do Cristo até a bola; quando chega no fim, desacelera e faz o movimento contrário (como vídeo de trás para frente)
+ // até voltar à posição inicial, e recomeça dali · nenhuma partícula some nem pula
+ const IDA=14;   // segundos de ida (o reverso leva o mesmo tempo)
+ function fase(seg){ return (1-Math.cos(Math.PI*seg/IDA))/2; }   // 0 → 1 → 0, freando suave nas viradas
+ function passo(){ const u=fase(relogio); for(const p of P){ p.t=p.t0+p.v*u; } return u*IDA; }
+ function laco(ag){ if(!vivo||!visivel){ ult=0; return; }
+  requestAnimationFrame(laco);
+  const dt=ult?Math.min((ag-ult)/1000,0.05):0; ult=ag; relogio+=dt; quadro(passo()); }
+ function liga(){ if(!parado && vivo && visivel && !ult) requestAnimationFrame(laco); }
+ medir(); quadro(0);
+ if(parado) return;                                            // "reduzir movimento": fica parado
+ document.addEventListener('visibilitychange',()=>{ visivel=!document.hidden; liga(); });
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{ vivo=e[0].isIntersecting; liga(); }).observe(cv);
+ let tm; window.addEventListener('resize',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ medir(); quadro(passo()); },150); });
+ liga();
 })();
 </script>
+<style>/* só na Início: faixa azul um pouco transparente para as partículas aparecerem passando por baixo do menu (Magno, 07/12/2026) */
+.ktFaixa{background:linear-gradient(90deg,rgba(30,91,216,0) 0,rgba(30,91,216,0) 100px,rgba(30,91,216,.78) 170px,rgba(30,91,216,.78) calc(100% - 170px),rgba(30,91,216,0) calc(100% - 70px))!important;}</style>
 <!--/ktMenu-->
 <section class="hero">
   <div class="fundo"></div><div class="veu"></div>
