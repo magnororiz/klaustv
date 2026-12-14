@@ -180,7 +180,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
       <label class="fl">Fase<select id="selFase" onchange="kt_desenha()"></select></label>
       <label class="fl grande">Equipe<select id="selEq" onchange="kt_desenha()"></select></label></div>
     <p class="intro">A súmula é o documento oficial de cada jogo, preenchido pela mesa da FBERJ. O Klaus TV guarda uma cópia de cada súmula, então ela continua aqui mesmo depois que a federação tirar do ar.</p>
-    <p class="intro" style="border-left:4px solid #f5c400;padding:10px 14px;background:rgba(245,196,0,.08);border-radius:6px"><b>📊 Súmula conta o placar. O Klaus TV conta o jogo inteiro.</b> Nos jogos com o botão <b>Estatísticas</b>, o Klaus TV estava lá: cada rebote, assistência, roubo de bola, toco e a eficiência de cada atleta foram registrados lance a lance, com MVP e destaques do jogo. Nos jogos que mostram só a súmula, o Klaus TV não foi contratado — e esses números se perderam para sempre. Quer o seu time com estatística completa, transmissão e destaques para guardar? Fale com o Klaus TV.</p>
+    <p class="intro" style="border-left:4px solid #f5c400;padding:10px 14px;background:rgba(245,196,0,.08);border-radius:6px"><b>📊 A súmula é o documento oficial do jogo, publicado pela FBERJ.</b> O placar de cada jogo é o que a própria FBERJ escreveu no nome do arquivo da súmula. Se o placar do nome não bater com o da súmula, o acerto deve ser pedido à FBERJ.<br><br><b>O Klaus TV conta o jogo inteiro.</b> Nos jogos com o botão <b>Estatísticas</b>, o Klaus TV estava lá: cada rebote, assistência, roubo de bola, toco e a eficiência de cada atleta foram registrados lance a lance, com MVP e destaques do jogo. Nos jogos que mostram só o botão <b>Súmula</b>, o Klaus TV não foi contratado — e esses números se perderam para sempre. Quer o seu time com estatística completa, transmissão e destaques para guardar? Fale com o Klaus TV.</p>
     <div class="ler"><div><b>1 · Placar por quarto</b>Na súmula, "Pontuação por período" mostra quantos pontos cada time fez em cada quarto.</div>
       <div><b>2 · Pontos de cada atleta</b>O "Resumo técnico" lista os pontos de cada atleta, quarto a quarto, e o total.</div>
       <div><b>3 · Faltas</b>Ao lado do nome ficam as faltas marcadas pela arbitragem. Com 5, o atleta sai do jogo.</div></div>
@@ -208,8 +208,28 @@ let S=null, kt_res='';
 document.querySelectorAll('#res button').forEach(b=>b.onclick=()=>{ kt_res=b.dataset.r; document.querySelectorAll('#res button').forEach(x=>x.classList.toggle('on',x===b)); kt_desenha(); });
 function dt(s){ const m=String(s||'').match(/(\d\d)\/(\d\d)\/(\d{4})/); return m?m[3]+m[2]+m[1]:''; }
 function faseDe(j){ if(j.fase) return j.fase; const p=String(j.pasta||'').replace(/^\s*\d+\s*-\s*/,'').trim().toLowerCase(); return p? p.charAt(0).toUpperCase()+p.slice(1):''; }
+/* Placar pelo nome do arquivo da súmula (Magno, 14/12/2026): a súmula é o documento oficial da FBERJ; o placar e os times
+   mostrados são os que a FBERJ escreveu no nome do arquivo ("Jg 113 - FFC 63 x 70 BFR"). A tabela de jogos só dá a data e a fase,
+   e apenas quando os times dela são os mesmos do arquivo. Sem cestinha e sem destaques (a FBERJ não publica isso jogo a jogo com segurança). */
+const KT_ARQ=/^\s*(?:jg|jogo)\.?\s*(?:n[º°o]?\.?\s*)?\d+\s*[-–,]?\s*(.+?)\s+(\d+)\s*[xX×]\s*(\d+)\s*[-–,]?\s+(.+?)\s*$/i;
+function kt_peloArquivo(L){
+  const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
+  const cont={};   // apelido do arquivo -> sigla: aprende com os jogos em que o arquivo e a tabela concordam na posição
+  const nomeArq=o=>String(o.arquivo||'').replace(/\.(pdf|jpe?g|png)$/i,'').trim();
+  L.forEach(o=>{ const m=nomeArq(o).match(KT_ARQ); if(!m) return; [[m[1],o.a],[m[4],o.b]].forEach(([t,s])=>{ if(!s) return; const k=norm(t); (cont[k]=cont[k]||{})[s]=(cont[k][s]||0)+1; }); });
+  const sig=t=>{ const k=norm(t); if(S.equipes&&S.equipes[k]!==undefined) return k; const c=cont[k]; if(!c) return k; const best=Object.keys(c).sort((x,y)=>c[y]-c[x])[0]; return c[best]>=2?best:k; };
+  L.forEach(o=>{ const m=nomeArq(o).match(KT_ARQ);
+    o.tabA=o.a; o.tabB=o.b; delete o.ca; delete o.cb;
+    if(!m){ o.a=o.b=''; o.pa=o.pb=''; o.semNome=1; return; }
+    o.a=sig(m[1]); o.b=sig(m[4]); o.pa=m[2]; o.pb=m[3]; o.nomeA=m[1].trim(); o.nomeB=m[4].trim();
+    const conhece=x=>!!(S.equipes&&S.equipes[x]!==undefined), pos=(x,y)=>x===y||!conhece(x);   // time escrito de outro jeito no arquivo (ex.: CAMPOS) não derruba o jogo
+    const igual=(o.a===o.tabA&&o.b===o.tabB)||(o.a===o.tabB&&o.b===o.tabA)||(pos(o.a,o.tabA)&&pos(o.b,o.tabB)&&(o.a===o.tabA||o.b===o.tabB));
+    if(!igual){ o.data=''; o.hora=''; o.fase=''; o.difTab=1; }          // a tabela fala de outro jogo: não usar a data/fase dela
+    if(o.kt&&!(o.kt.time&&o.kt.time[o.a]&&o.kt.time[o.b])) delete o.kt;  // estatística do Klaus só se for o mesmo confronto
+  });
+}
 function jogos(){
-  if($('selNaipe').value==='F') return (S.feminino||[]).map(r=>({cat:r[0],fase:r[1],num:r[2],data:r[3],hora:r[4],a:r[5],b:r[6],gin:r[7],pa:r[8],pb:r[9],fem:1}));
+  if($('selNaipe').value==='F') return (S.feminino||[]).map(r=>({cat:r[0],fase:r[1],num:r[2],data:r[3],hora:r[4],a:r[5],b:r[6],gin:r[7],pa:'',pb:'',jogado:!!(r[8]||r[9]),fem:1}));
   return S.lista;
 }
 function kt_cats(){ const ls=jogos(); const cats=D.ordem.filter(c=>ls.some(j=>j.cat===c)).concat([...new Set(ls.map(j=>j.cat))].filter(c=>!D.ordem.includes(c)));
@@ -220,21 +240,16 @@ function kt_eqs(){ const ls=jogos().filter(j=>j.cat===$('selCat').value);
   const ve=$('selEq').value; $('selEq').innerHTML='<option value="">Todas</option>'+es.map(s=>`<option value="${esc(s)}">${esc(nomeT(s,S.equipes))}</option>`).join(''); if(es.includes(ve)) $('selEq').value=ve; }
 function card(j){
   const temP=j.pa!==''&&j.pa!=null&&j.pb!==''&&j.pb!=null, va=temP&&+j.pa>+j.pb, vb=temP&&+j.pb>+j.pa;
-  const t=(s,dir)=>`<div class="t ${dir?'dir':''}">${escudo(s)}<span>${esc(nomeT(s,S.equipes)||'—')}</span></div>`;
-  const dest=[];
-  if(j.ca||j.cb){ dest.push(`<div><span>Cestinha ${esc(nomeT(j.a,S.equipes))}</span><span>${j.ca?esc(abrev(j.ca[0]))+' · '+j.ca[1]+' pts':'—'}</span></div>`); dest.push(`<div><span>Cestinha ${esc(nomeT(j.b,S.equipes))}</span><span>${j.cb?esc(abrev(j.cb[0]))+' · '+j.cb[1]+' pts':'—'}</span></div>`); }
-  if(j.kt&&j.kt.mvp) dest.push(`<div><span><span class="mvpS">MVP</span></span><span>${esc(abrev(j.kt.mvp[0]))} · ${esc(nomeT(j.kt.mvp[2],S.equipes))} · EF ${j.kt.mvp[1]}</span></div>`);
-  let tim=''; if(j.kt&&j.kt.time&&j.kt.time[j.a]&&j.kt.time[j.b]){ const A=j.kt.time[j.a],B=j.kt.time[j.b]; tim=`<div class="tim">${[['reb','Rebotes'],['ast','Assistências'],['stl','Roubos'],['blk','Tocos'],['eff','Eficiência']].map(([k,n])=>`<div>${A[k]}</div><div class="m">${n}</div><div class="r">${B[k]}</div>`).join('')}</div>`; }
+  const t=(s,dir)=>`<div class="t ${dir?'dir':''}">${escudo(s)}<span>${esc((S.equipes&&S.equipes[s]!==undefined||D.curto[s])?nomeT(s,S.equipes):(s||'—'))}</span></div>`;
   const d=j.data?j.data+(j.hora?' · '+j.hora:''):'';
-  return `<div class="card"><div class="top"><span>${esc(d||'Data a definir')}${faseDe(j)?' · '+esc(faseDe(j)):''}</span><span class="nj">${j.num?'Jogo '+esc(j.num):''}</span></div>
+  return `<div class="card"><div class="top"><span>${esc(d||(j.difTab?'Data: ver súmula':'Data a definir'))}${faseDe(j)?' · '+esc(faseDe(j)):''}</span><span class="nj">${j.num?'Jogo '+esc(j.num):''}</span></div>
     <div class="pl"><div class="b" style="background:${cor(j.a)}"></div>${t(j.a)}<div class="p ${va?'v':''}">${temP?esc(j.pa):''}</div><div class="x">x</div><div class="p ${vb?'v':''}">${temP?esc(j.pb):''}</div>${t(j.b,1)}<div class="b" style="background:${cor(j.b)}"></div></div>
-    ${dest.length?`<div class="dest">${dest.join('')}</div>`:''}${tim}
     ${j.fem?'<div class="sem">A FBERJ ainda não publica a súmula dos jogos do feminino.</div>':`<div class="bt">${j.id?`<a class="s" href="https://drive.google.com/file/d/${esc(j.id)}/view" target="_blank" rel="noopener">📄 Ver súmula</a>`:''}${j.kt?`<a class="e" href="aovivo.html?cat=${encodeURIComponent(j.cat)}&jogo=${encodeURIComponent(j.kt.id)}" target="_blank" rel="noopener">📊 Estatísticas</a>`:''}</div>`}</div>`;
 }
 function kt_desenha(){
   const cat=$('selCat').value, fase=$('selFase').value, eq=$('selEq').value;
   let ls=jogos().filter(j=>j.cat===cat && (!fase||(faseDe(j))===fase) && (!eq||j.a===eq||j.b===eq) && (!kt_res||j.kt));
-  if($('selNaipe').value==='F') ls=ls.filter(j=>j.pa||j.pb);
+  if($('selNaipe').value==='F') ls=ls.filter(j=>j.jogado);
   ls.sort((x,y)=>dt(y.data).localeCompare(dt(x.data))||(+y.num||0)-(+x.num||0));
   $('res').style.display=$('selNaipe').value==='F'?'none':'';
   if(!ls.length){ $('conteudo').innerHTML='<div class="vazio">Nenhum jogo encontrado com esses filtros.</div>'; return; }
@@ -244,7 +259,7 @@ function kt_desenha(){
 async function kt_init(){
   const r=await api({acao:'dadosSumulas'});
   if(!r.ok){ $('conteudo').innerHTML='<div class="vazio">'+esc(r.erro||'Não foi possível carregar as súmulas agora.')+'</div>'; return; }
-  S=r; kt_cats(); const pc=new URL(location).searchParams.get('cat'); if(pc&&[...$('selCat').options].some(o=>o.value===pc)){ $('selCat').value=pc; kt_eqs(); }
+  S=r; kt_peloArquivo(S.lista); kt_cats(); const pc=new URL(location).searchParams.get('cat'); if(pc&&[...$('selCat').options].some(o=>o.value===pc)){ $('selCat').value=pc; kt_eqs(); }
   kt_desenha();
   $('atual').textContent='Fonte: súmulas oficiais da FBERJ · cópia do Klaus TV'+(S.atualizado?' · atualizada em '+S.atualizado:'');
 }
