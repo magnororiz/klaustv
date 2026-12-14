@@ -806,15 +806,17 @@ function backupFBERJ() {
     const sh = fedAba('FBERJ_Atletas', ['categoria', 'sigla', 'matricula', 'nome', 'entrouEm', 'vistoNaFBERJ']);
     const v = sh.getDataRange().getValues(); const idx = {};
     for (let i = 1; i < v.length; i++) idx[v[i][0] + '|' + v[i][1] + '|' + String(v[i][2])] = i + 1;
-    const novos = []; const vistos = [];
-    Object.keys(e.atletas).forEach(k => { const a = e.atletas[k]; if (idx[k]) vistos.push(idx[k]); else novos.push([a.cat, a.sig, "'" + a.reg, a.nome, agora, agora]); });
+    const novos = []; const vistos = []; const renom = [];   // renom: FBERJ corrigiu o nome do atleta (Magno, 14/12/2026)
+    Object.keys(e.atletas).forEach(k => { const a = e.atletas[k]; if (idx[k]) { vistos.push(idx[k]); if (a.nome && String(v[idx[k] - 1][3]) !== a.nome) renom.push([idx[k], a.nome]); } else novos.push([a.cat, a.sig, "'" + a.reg, a.nome, agora, agora]); });
+    renom.forEach(([l, nm]) => sh.getRange(l, 4).setValue(nm));
     if (novos.length) sh.getRange(sh.getLastRow() + 1, 1, novos.length, 6).setValues(novos);
     if (vistos.length && v.length > 1) { const col = sh.getRange(2, 6, v.length - 1, 1).getValues(); vistos.forEach(l => col[l - 2][0] = agora); sh.getRange(2, 6, v.length - 1, 1).setValues(col); }
     const eq = fedAba('FBERJ_Equipes', ['sigla', 'nome']); const ev = eq.getDataRange().getValues(); const tem = {};
-    for (let i = 1; i < ev.length; i++) tem[ev[i][0]] = 1;
+    for (let i = 1; i < ev.length; i++) tem[ev[i][0]] = i + 1;
+    let renEq = 0; Object.keys(e.equipes).forEach(s => { if (tem[s] && e.equipes[s] && String(ev[tem[s] - 1][1]) !== e.equipes[s]) { eq.getRange(tem[s], 2).setValue(e.equipes[s]); renEq++; } });   // FBERJ corrigiu o nome da equipe
     const novEq = Object.keys(e.equipes).filter(s => !tem[s]).map(s => [s, e.equipes[s]]);
     if (novEq.length) eq.getRange(eq.getLastRow() + 1, 1, novEq.length, 2).setValues(novEq);
-    det.push('Elenco: ' + n + ' atletas lidos, ' + novos.length + ' novos' + (novEq.length ? ', ' + novEq.length + ' equipes novas' : ''));
+    det.push('Elenco: ' + n + ' atletas lidos, ' + novos.length + ' novos' + (renom.length ? ', ' + renom.length + ' nomes corrigidos' : '') + (novEq.length ? ', ' + novEq.length + ' equipes novas' : '') + (renEq ? ', ' + renEq + ' nomes de equipe corrigidos' : ''));
     // cestinhas: troca só se veio completo
     const sr = fedAba('FBERJ_Cestinhas', ['categoria', 'sigla', 'matricula', 'nome', 'total', 'tres', 'jogos', 'media']);
     const antR = Math.max(0, sr.getLastRow() - 1);
@@ -1013,14 +1015,21 @@ function sumListar(paiId) {
 }
 function backupSumulas() {
   const ini = Date.now(); const sh = fedAba('FBERJ_Sumulas', ['origemId', 'categoria', 'fase', 'arquivo', 'copiaId', 'bytes', 'criadoNaFBERJ', 'copiadoEm']);
-  const feitos = {}; sh.getDataRange().getValues().slice(1).forEach(r => { if (r[0] && r[4]) feitos[r[0]] = 1; });
+  const sv = sh.getDataRange().getValues(); const feitos = {};   // origemId -> linha (a mais nova, se tiver mais de uma)
+  sv.forEach((r, i) => { if (i && r[0] && r[4]) feitos[r[0]] = i + 1; });
+  const mudou = [];   // já copiado, mas a FBERJ mudou o nome, a pasta ou o conteúdo (Magno, 14/12/2026)
   const raiz = sumPasta(SUM_RAIZ); const pend = [];
   // percorre categoria > fase > arquivos (e arquivos soltos em qualquer nível)
   const andar = (id, caminho) => sumListar(id).forEach(f => {
     if (f.mimeType === 'application/vnd.google-apps.folder') { if (caminho.length < 3) andar(f.id, caminho.concat([f.name])); }
     else if (!feitos[f.id]) pend.push({ f: f, caminho: caminho });
+    else { const r = sv[feitos[f.id] - 1]; const cat = caminho[0] || '', fase = caminho.slice(1).join(' / ');
+      if (Number(f.size || 0) && Number(r[5] || 0) && Number(f.size) !== Number(r[5])) pend.push({ f: f, caminho: caminho, troca: 1 });   // conteúdo novo: copia de novo (a cópia antiga fica guardada)
+      else if (String(r[3]) !== f.name || String(r[1]) !== cat || String(r[2]) !== fase) mudou.push({ l: feitos[f.id], f: f, cat: cat, fase: fase, copia: r[4] }); }
   });
   andar(FED_SUMULAS_ID, []);
+  let ren = 0;
+  mudou.forEach(m => { try { sh.getRange(m.l, 2, 1, 3).setValues([[m.cat, m.fase, m.f.name]]); if (m.copia) Drive.Files.update({ name: m.f.name }, m.copia, null, { supportsAllDrives: true }); ren++; } catch (e) {} });
   let n = 0; const novas = []; const pastas = {};
   for (const p of pend) {
     if (Date.now() - ini > 270000) break;
@@ -1037,8 +1046,8 @@ function backupSumulas() {
   // continua sozinho em 2 minutos se ainda faltar
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'backupSumulasContinuar').forEach(t => ScriptApp.deleteTrigger(t));
   if (faltam > 0) ScriptApp.newTrigger('backupSumulasContinuar').timeBased().after(120000).create();
-  if (n || faltam) fedAba('FBERJ_Backup', ['quando', 'resultado', 'detalhes']).appendRow([new Date(), faltam ? 'EM ANDAMENTO' : 'OK', 'Súmulas: ' + n + ' copiadas agora' + (faltam ? ', faltam ' + faltam : '')]);
-  CacheService.getScriptCache().remove('sum_n');
+  if (n || faltam || ren) fedAba('FBERJ_Backup', ['quando', 'resultado', 'detalhes']).appendRow([new Date(), faltam ? 'EM ANDAMENTO' : 'OK', 'Súmulas: ' + n + ' copiadas agora' + (ren ? ', ' + ren + ' com nome/pasta corrigidos pela FBERJ' : '') + (faltam ? ', faltam ' + faltam : '')]);
+  CacheService.getScriptCache().removeAll(['sum_n', 'cal_n']);
   return { ok: true, copiadas: n, faltam: faltam, pasta: raiz.getUrl() };
 }
 function backupSumulasContinuar() { return backupSumulas(); }
@@ -1145,7 +1154,7 @@ function dadosSumulas() {
     if (t) { o.fase = t[1]; o.data = t[3]; o.hora = t[4]; o.a = t[5]; o.b = t[6]; o.pa = t[8]; o.pb = t[9]; o.gin = t[7];
       o.ca = cest(cat, t[1], t[5], t[6]); o.cb = cest(cat, t[1], t[6], t[5]); }
     const k = kt[cat + '|' + num]; if (k) o.kt = k;
-    return o; }).filter((o, i, arr) => !o.num || arr.findIndex(x => x.cat === o.cat && x.num === o.num) === i); // mesma súmula com dois nomes de arquivo: mostra uma só
+    return o; }).filter((o, i, arr) => { if (!o.num) return true; for (let k = arr.length - 1; k >= 0; k--) if (arr[k].cat === o.cat && arr[k].num === o.num) return k === i; return true; }); // mesmo jogo com duas súmulas: mostra a mais nova (Magno, 14/12/2026)
   const se = ss.getSheetByName('FBERJ_Equipes'); const equipes = {}; if (se) se.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) equipes[r[0]] = r[1]; });
   // feminino (só tabela, ainda sem súmulas)
   const sf = ss.getSheetByName('FBERJ_TabelaFem'); const fem = sf ? sf.getDataRange().getDisplayValues().slice(1).filter(r => r[0] && r[5] && r[6]) : [];
