@@ -396,7 +396,7 @@ function kt41_aplica(j){ const d=KT41.dado; if(!d||KT41.id!==j.id||!kt41_valido(
 // ⭐ quem transmite é o scout ligado no jogo (Magno, 25/11/2026); jogo sem scout ligado segue a marca gravada nos números
 // modelo do scout do jogo (Magno, 01/12/2026): o ligado agora; desligado ou jogo encerrado, o modelo em que os números foram feitos; sem nada, 4.0 (o padrão)
 function kt_modelo(j){ const of=String((j&&j.oficial)||''), v=String(((j&&j.stats)||{}).versao||''); return ['4.1','4.2'].includes(of)?of:of==='4.0'?'4.0':['4.1','4.2'].includes(v)?v:'4.0'; }
-/* Rebote ofensivo e defensivo (Magno, 14/12/2026): só aparece quando os números vêm do Scout 4.2; jogo do 4.0 (ou soma com jogos do 4.0) fica só com o total */
+/* Rebote ofensivo e defensivo (Magno, 14/12/2026): só aparece quando os números vêm do Scout 4.1 ou 4.2; jogo do 4.0 (ou soma com jogos do 4.0) fica só com o total */
 const kt_rebOD=o=>`<small class="rebOD">${+o.oreb||0} ofens. · ${+o.dreb||0} def.</small>`;
 function kt_eh41(j){ const of=(j&&j.oficial)||''; return of?of==='4.1':((j&&j.stats)||{}).versao==='4.1'; }
 function kt41_planilha(j){ const v41=kt_eh41(j);
@@ -684,7 +684,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   const top3=(js,k)=>js.filter(p=>(+p[k]||0)!==0).sort(ordem(k)).slice(0,3);
   const nomeJ=p=>esc(p.apelido||kt_nome2(p.nome));
   const lider=cats.map(([k,t],idx)=>{ const a=top3(ja,k), b=top3(jb,k);
-    const lado=(p,dir)=>p?`<div class="lado ${dir?'dir':''}"><img src="${foto(p.reg)}" alt="" onclick="kt_card('${p.reg}','${p.lado}')"><div class="n"><span class="lidNm" onclick="kt_card('${p.reg}','${p.lado}')">${nomeJ(p)}</span>${(k==='eff'&&p.reg===mvp)?'<br><span class="kSel kMvp" title="MVP do jogo">MVP</span>':''}${(k==='pts'&&cestJ(p))?'<br><span class="kSel kCes" title="Cestinha do jogo">Cestinha</span>':''}</div><div class="v">${+p[k]||0}${(k==='reb'&&kt_modelo(j)==='4.2')?kt_rebOD(p):''}</div></div>`:`<div class="lado ${dir?'dir':''}" style="color:#999;">—</div>`;
+    const lado=(p,dir)=>p?`<div class="lado ${dir?'dir':''}"><img src="${foto(p.reg)}" alt="" onclick="kt_card('${p.reg}','${p.lado}')"><div class="n"><span class="lidNm" onclick="kt_card('${p.reg}','${p.lado}')">${nomeJ(p)}</span>${(k==='eff'&&p.reg===mvp)?'<br><span class="kSel kMvp" title="MVP do jogo">MVP</span>':''}${(k==='pts'&&cestJ(p))?'<br><span class="kSel kCes" title="Cestinha do jogo">Cestinha</span>':''}</div><div class="v">${+p[k]||0}${(k==='reb'&&['4.1','4.2'].includes(kt_modelo(j)))?kt_rebOD(p):''}</div></div>`:`<div class="lado ${dir?'dir':''}" style="color:#999;">—</div>`;
     // 2º e 3º lugar: clicar no nome abre o cartão do jogador, igual à foto do 1º (Magno, 20/11)
     const seg=i=>`<div>${a[i]?`<span class="lidNm" onclick="kt_card('${a[i].reg}','${a[i].lado}')">${nomeJ(a[i])}</span><span>${+a[i][k]||0}</span>`:''}</div><div class="dir">${b[i]?`<span class="lidNm" onclick="kt_card('${b[i].reg}','${b[i].lado}')">${nomeJ(b[i])}</span><span>${+b[i][k]||0}</span>`:''}</div>`;
     return (idx===3?`<div id="lidExtra" style="${kt_todosLid?'':'display:none'}">`:'')+`<div class="bloco"><div class="tit"><div class="b" style="background:${ca}"></div><img src="${escudo(sa)}" alt=""><div>${t}</div><img src="${escudo(sb)}" alt=""><div class="b" style="background:${cb}"></div></div>
@@ -849,7 +849,7 @@ function kt_atlSomar(j,R){ const KS=R.ks, out={}; const V=(p,k)=>+p.s[k]||0;
     mvp.forEach(p=>out[p.reg].mvp++); ces.forEach(p=>out[p.reg].ces++); def.forEach(p=>out[p.reg].def++); dup.forEach(d=>{ if(d.n>=2&&d.n<=5) out[d.p.reg]['d'+d.n]++; }); });
   Object.values(out).forEach(o=>o.effM=o.qtd?Math.round(o.eff*10/o.qtd)/10:0);
   const porTime={}; jogos.forEach(g=>(g.sigs||[]).forEach(x=>{ if(x) porTime[x]=(porTime[x]||0)+1; }));
-  const so42=sig=>{ const g=jogos.filter(x=>(x.sigs||[]).includes(sig)); return !!g.length&&KS.includes('oreb')&&g.every(x=>x.v==='4.2'); };   // todos os jogos do time somados vieram do Scout 4.2 (Magno, 14/12/2026)
+  const so42=sig=>{ const g=jogos.filter(x=>(x.sigs||[]).includes(sig)); return !!g.length&&KS.includes('oreb')&&g.every(x=>x.v==='4.1'||x.v==='4.2'); };   // todos os jogos do time somados vieram do Scout 4.1 ou 4.2 (Magno, 14/12/2026)
   return {out,n:jogos.length,porTime,so42}; }
 
 /* ---------- Cartão do jogador (clique na foto: Resumo e abas dos times) ---------- */
@@ -958,8 +958,8 @@ function kt_lidHTML(j,ja,jb){
   const bloco=(tit,lA,lB,val,unid,det,hk)=>`<div class="lpBloco"><div class="lpTit">${tit}</div><div class="lpDuas">${col(sa,ca,lA,val,unid,det,hk)}${col(sb,cb,lB,val,unid,det,hk)}</div></div>`;
   const cats=[['eff','Eficiência','EF'],['pts','Pontos','PTS'],['reb','Rebotes',RB],['ast','Assistências','AST'],['blk','Tocos','TOC'],['stl','Roubos de bola','ROU']];
   const top3=(js,k)=>js.filter(p=>g(p,k)!==0).sort(ordem(k)).slice(0,3);
-  const od42=kt_modelo(j)==='4.2';   // rebote ofensivo/defensivo só no 4.2 (Magno, 14/12/2026)
-  let h=cats.map(([k,t,u])=>bloco(t,top3(ja,k),top3(jb,k),p=>g(p,k),u,(k==='reb'&&od42)?(p=>g(p,'oreb')+' ofensivos · '+g(p,'dreb')+' defensivos'):null,[k])).join('');
+  const od42=['4.1','4.2'].includes(kt_modelo(j));   // rebote ofensivo/defensivo no 4.1 e no 4.2 (Magno, 14/12/2026)
+  let h=cats.map(([k,t,u])=>bloco(t,top3(ja,k),top3(jb,k),p=>g(p,k),u,(k==='reb'&&od42)?(p=>g(p,'oreb')+(g(p,'oreb')===1?' ofensivo':' ofensivos')+' · '+g(p,'dreb')+(g(p,'dreb')===1?' defensivo':' defensivos')):null,[k])).join('');
   if(window.KTPremios){ let pr='';
     const dup=KTPremios.duplos(todos,g);
     [2,3,4,5].forEach(n=>{ const l=dup.filter(d=>d.n===n); if(!l.length) return; const tx={}; l.forEach(d=>tx[d.p.reg]=d.txt);
