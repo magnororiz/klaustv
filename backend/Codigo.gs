@@ -1282,19 +1282,20 @@ function historicoKT() {
 /* ================= ATLETAS NA TEMPORADA (abas dos times no Ao vivo) =================
  * Todos os jogos narrados de uma categoria numa temporada (ano), com os números de cada atleta por jogo.
  * O Ao vivo soma e calcula os prêmios (mesmas regras de sumula.js). Só leitura: não grava nada. */
-const KT_ATL_KS = ['pts', 'twoMade', 'twoMiss', 'threeMade', 'threeMiss', 'ftMade', 'ftMiss', 'reb', 'ast', 'stl', 'blk', 'to', 'foul', 'eff'];
+const KT_ATL_KS = ['pts', 'twoMade', 'twoMiss', 'threeMade', 'threeMiss', 'ftMade', 'ftMiss', 'reb', 'ast', 'stl', 'blk', 'to', 'foul', 'eff', 'oreb', 'dreb'];   // oreb/dreb no fim (Magno, 14/12/2026)
 function atletasKT(categoria, ano) {
   const cat = String(categoria || ''), a = String(ano || new Date().getFullYear());
-  const ck = 'akt1_' + cat.replace(/[^A-Za-z0-9]/g, '') + '_' + a; const hit = cacheGet(ck); if (hit) return hit;
+  const ck = 'akt2_' + cat.replace(/[^A-Za-z0-9]/g, '') + '_' + a; const hit = cacheGet(ck); if (hit) return hit;
   const G = [];
   lerJogos().forEach(x => {
     if (String(x.categoria || '') !== cat) return;
     const d = String(x.dataHora instanceof Date ? x.dataHora.toISOString() : x.dataHora || '').slice(0, 16);
     if (d.slice(0, 4) !== a) return;
     const m = jsonOu(x.meta, {}), st = jsonOu(x.stats, {});
-    const ps = []; ['A', 'B'].forEach(l => { const tm = m['time' + l] || {}; (tm.atletas || []).forEach(at => { if (!at.reg) return; const s = ktNum((st[l] || {})[at.reg]); ps.push([String(at.reg), l, tm.sigla || ''].concat(KT_ATL_KS.map(k => s[k]))); }); });
+    const ps = []; ['A', 'B'].forEach(l => { const tm = m['time' + l] || {}; (tm.atletas || []).forEach(at => { if (!at.reg) return; const r0 = (st[l] || {})[at.reg]; const s = ktNum(r0); s.oreb = Number(r0 && r0.oreb || 0); s.dreb = Number(r0 && r0.dreb || 0); ps.push([String(at.reg), l, tm.sigla || ''].concat(KT_ATL_KS.map(k => s[k]))); }); });
     if (!ps.some(p => p.slice(3).some((v, i) => v && KT_ATL_KS[i] !== 'eff'))) return; // jogo sem estatística
-    G.push({ id: x.id, d: d, p: ps, prem: Array.isArray(st.prem) ? st.prem : null });
+    const of = String(oficialDe(x.id) || ''), vs = String(st.versao || ''); const v = ['4.0', '4.1', '4.2'].includes(of) ? of : (['4.1', '4.2'].includes(vs) ? vs : '4.0');   // de que Scout veio o jogo
+    G.push({ id: x.id, d: d, v: v, p: ps, prem: Array.isArray(st.prem) ? st.prem : null });
   });
   const res = { ok: true, categoria: cat, ano: a, ks: KT_ATL_KS, jogos: G, agora: new Date().toISOString() };
   cachePut(ck, res, 120); return res;
