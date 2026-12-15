@@ -375,7 +375,7 @@ table.jog.apertada td.nm{font-size:11.5px;}
    ele liga o Firebase e recebe cada lance na hora; sem a marca, continua tudo igual ao 4.0 (planilha a cada 5 s).
    Se o Firebase não responder (ex.: mais de 100 pessoas ao mesmo tempo no plano grátis), a planilha segue atualizando.
    A aba Arremessos mostra os arremessos do jogo na quadra: acerto verde, erro vermelho; time A bolinha cheia, time B contorno. */
-const KT41={id:null,ref:null,dado:null,carregando:false,marcasPl:null,marcasPlT:0,filtro:{ver:'amb'}};
+const KT41={id:null,ref:null,dado:null,carregando:false,marcasPl:null,marcasPlT:0,filtro:{ver:'amb',time:null}};
 function kt41_sdk(){ if(window.firebase&&firebase.database) return Promise.resolve();
   if(KT41.carregando) return KT41.carregando; const V='10.14.1';
   const um=u=>new Promise((ok,er)=>{ const sc=document.createElement('script'); sc.src=u; sc.onload=ok; sc.onerror=er; document.head.appendChild(sc); });
@@ -415,11 +415,13 @@ async function kt41_marcasPlanilha(id){ if(KT41.marcasPlT&&Date.now()-KT41.marca
   const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(['arr','lal'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
 function kt41_marcas(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado; if(d&&d.marcas) return Object.values(d.marcas).filter(Boolean);
   if(!KT41.marcasPl||KT41.marcasPl.id!==j.id||status(j)==='vivo') kt41_marcasPlanilha(j.id); return (KT41.marcasPl&&KT41.marcasPl.id===j.id)?KT41.marcasPl.m:[]; }
-function kt41_filtro(k){ KT41.filtro.ver=k; if(KT_ULT) kt_render(KT_ULT); }
+function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta tudo: acertos e erros dos dois times (Magno, 14/12/2026)
+// escudo na quadra (Magno, 14/12/2026): mostra só aquele time, com o filtro que estiver (Acertos, Erros ou Ambos); tocar de novo no mesmo escudo volta os dois
+function kt41_time(l){ KT41.filtro.time=KT41.filtro.time===l?null:l; if(KT_ULT) kt_render(KT_ULT); }
 // quadra inteira (Magno, 25/11/2026): metade esquerda = time A (escudo dele), metade direita = time B; cada time com seus acertos e erros.
 // Filtro: Acertos · Erros · Ambos. As duas metades são a mesma meia quadra do Scout 4.1, uma virada para cada lado.
 function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
-  const ver=KT41.filtro.ver||'amb', E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
+  const ver=KT41.filtro.ver||'amb', tm=KT41.filtro.time||null, E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
   const S=40,W=15*S,Mm=14*S,cx=W/2,K=1.28,y=v=>v*S*K,cy=y(1.575),r3=6.75*S,yq=y(1.575+Math.sqrt(6.75**2-6.6**2)),x1=.9*S,x2=W-.9*S,ry3=r3*K,gw=4.9*S,gh=y(5.8),rl=1.7*S,rlY=rl,L='#e8e8e8';
   const meia=`<path d="M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0Z" fill="#fff" fill-opacity=".03"/><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}" fill="#173f86"/>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 0 ${cx+rl} ${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 1 ${cx+rl} ${gh}" stroke-dasharray="14 12"/>
@@ -428,22 +430,22 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
   // arremessos no mesmo lugar (ex.: errou, pegou o rebote e acertou): ficam lado a lado, encostados, em vez de um tampar o outro (Magno, 26/11/2026)
   const espalha=L=>{ const g=[]; L.forEach(x=>{ const y=Math.min(x.y,Mm-6), gr=g.find(c=>Math.hypot(c.x-x.x,c.y-y)<20); if(gr){ gr.m.push(x); } else g.push({x:x.x,y,m:[x]}); });
     const out=[]; g.forEach(c=>{ c.m.sort((p,q)=>(q.ok?1:0)-(p.ok?1:0)); const n=c.m.length; c.m.forEach((x,i)=>out.push(Object.assign({},x,{px:c.x+(i-(n-1)/2)*21,py:c.y}))); }); return out; };
-  const pts=l=>espalha(M.filter(x=>(x.t||'a').toUpperCase()===l&&(ver==='amb'||(ver==='ok')===!!x.ok))).map(x=>{ const c=x.ok?'#2ee66b':'#ff3b3b';
+  const pts=l=>(tm&&tm!==l)?'':espalha(M.filter(x=>(x.t||'a').toUpperCase()===l&&(ver==='amb'||(ver==='ok')===!!x.ok))).map(x=>{ const c=x.ok?'#2ee66b':'#ff3b3b';
     return `<circle cx="${x.px}" cy="${x.py}" r="10" fill="${c}" stroke="#000" stroke-opacity=".5" stroke-width="1.5"><title>${esc(nm(l))} · ${x.ok?'acerto':'erro'}${x.n?' · camisa '+esc(x.n):''}${x.z?' · '+esc(x.z):''}${x.q?' · '+(x.q<=4?x.q+'º Q':(x.q-4)+'ª PR'):''}</title></circle>`; }).join('');
   // escudos pequenos no alto da quadra, um de cada lado da linha do meio (Magno, 25/11/2026)
-  const escImg=(t,x)=>`<image href="${esc(escudo(t.sigla))}" x="${x}" y="14" width="64" height="64" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`;
-  const conta=l=>{ const s=M.filter(x=>(x.t||'a').toUpperCase()===l), a=s.length, c=s.filter(x=>x.ok).length; return `<span>${esc(nm(l))}: <b>${c} de ${a}</b> (${a?Math.round(c*100/a):0}%)</span>`; };
+  const escImg=(t,x,l)=>`<image href="${esc(escudo(t.sigla))}" x="${x}" y="14" width="64" height="64" preserveAspectRatio="xMidYMid meet" style="cursor:pointer" opacity="${tm&&tm!==l?.3:1}" onclick="kt41_time('${l}')"><title>${tm===l?'Mostrar os dois times':'Mostrar só '+esc(nm(l))}</title></image>`;
+  const conta=l=>{ const s=M.filter(x=>(x.t||'a').toUpperCase()===l), a=s.length, c=s.filter(x=>x.ok).length; return `<span${tm&&tm!==l?' style="opacity:.35"':''}>${esc(nm(l))}: <b>${c} de ${a}</b> (${a?Math.round(c*100/a):0}%)</span>`; };
   const bt=(k,t)=>`<span class="${ver===k?'on':''}" onclick="kt41_filtro('${k}')">${t}</span>`;
   // esquerda: (x,y) da meia quadra → (y, W−x) · direita: → (2·Mm−y, x)
   const quadra=`<svg viewBox="-6 -6 ${2*Mm+12} ${W+12}"><rect x="0" y="0" width="${2*Mm}" height="${W}" fill="#121212"/>
     <g transform="translate(0,${W}) rotate(-90)">${meia}</g><g transform="translate(${2*Mm},0) rotate(90)">${meia}</g>
-    ${escImg(tA,Mm-84)}${escImg(tB,Mm+20)}
+    ${escImg(tA,Mm-84,'A')}${escImg(tB,Mm+20,'B')}
     <g transform="translate(0,${W}) rotate(-90)">${pts('A')}</g><g transform="translate(${2*Mm},0) rotate(90)">${pts('B')}</g>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="0" y="0" width="${2*Mm}" height="${W}"/><line x1="${Mm}" y1="0" x2="${Mm}" y2="${W}"/><circle cx="${Mm}" cy="${W/2}" r="${1.8*S}"/></g></svg>`;
   return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO ${E42?'4.2':'4.1'}</span></div>
     <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}</div>
     <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrQ">${quadra}</div>
-    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
+    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.<br>Toque no escudo de um time para ver só os arremessos dele; <b>Ambos</b> volta os dois times.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
 </script>
 <!--ktMenu-->
 <header class="ktMenu">
