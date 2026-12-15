@@ -185,6 +185,7 @@ table.jog td.c-2p,table.jog td.c-3p,table.jog td.c-ll{font-weight:600;color:#444
 .lid .lado img{width:58px;height:58px;border-radius:8px;object-fit:cover;background:#eee;}
 .lid .lado .n{flex:1;font-weight:800;font-size:15px;}
 .lid .lado .v{font-size:32px;font-weight:900;font-family:'Oswald','Arial Narrow',Arial;}
+.lid .lado .v{display:flex;align-items:center;gap:6px;}.lid .lado.dir .v{flex-direction:row-reverse;}.lid .lado .v .rebV{margin:0;}.rebV>span{display:block;}
 .rebOD{display:block;font:700 11px Arial;opacity:.75;white-space:nowrap;line-height:1.2;}.lid .lado .v .rebOD{font-size:10px;}table.jog td .rebOD{font-size:10px;font-weight:600;}
 .lid .seg{display:grid;grid-template-columns:1fr 1fr;font-size:13px;font-weight:700;}
 .lid .seg div{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #eef0f3;}
@@ -398,6 +399,8 @@ function kt41_aplica(j){ const d=KT41.dado; if(!d||KT41.id!==j.id||!kt41_valido(
 function kt_modelo(j){ const of=String((j&&j.oficial)||''), v=String(((j&&j.stats)||{}).versao||''); return ['4.1','4.2'].includes(of)?of:of==='4.0'?'4.0':['4.1','4.2'].includes(v)?v:'4.0'; }
 /* Rebote ofensivo e defensivo (Magno, 14/12/2026): só aparece quando os números vêm do Scout 4.1 ou 4.2; jogo do 4.0 (ou soma com jogos do 4.0) fica só com o total */
 const kt_rebOD=o=>`<small class="rebOD">${+o.oreb||0} ofens. · ${+o.dreb||0} def.</small>`;
+/* líderes do topo (Magno, 14/12/2026): ofensivo e defensivo um em cima do outro, ao lado do total (depois do número à esquerda, antes à direita) */
+const kt_rebODv=o=>`<small class="rebOD rebV"><span>${+o.oreb||0} ofens.</span><span>${+o.dreb||0} def.</span></small>`;
 function kt_eh41(j){ const of=(j&&j.oficial)||''; return of?of==='4.1':((j&&j.stats)||{}).versao==='4.1'; }
 function kt41_planilha(j){ const v41=kt_eh41(j);
   if(!v41||!j||!['vivo','breve'].includes(status(j))){ if(KT41.id) kt41_desliga(); return; }   // jogo encerrado: vale a planilha (inclui edições depois do fim)
@@ -684,7 +687,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   const top3=(js,k)=>js.filter(p=>(+p[k]||0)!==0).sort(ordem(k)).slice(0,3);
   const nomeJ=p=>esc(p.apelido||kt_nome2(p.nome));
   const lider=cats.map(([k,t],idx)=>{ const a=top3(ja,k), b=top3(jb,k);
-    const lado=(p,dir)=>p?`<div class="lado ${dir?'dir':''}"><img src="${foto(p.reg)}" alt="" onclick="kt_card('${p.reg}','${p.lado}')"><div class="n"><span class="lidNm" onclick="kt_card('${p.reg}','${p.lado}')">${nomeJ(p)}</span>${(k==='eff'&&p.reg===mvp)?'<br><span class="kSel kMvp" title="MVP do jogo">MVP</span>':''}${(k==='pts'&&cestJ(p))?'<br><span class="kSel kCes" title="Cestinha do jogo">Cestinha</span>':''}</div><div class="v">${+p[k]||0}${(k==='reb'&&['4.1','4.2'].includes(kt_modelo(j)))?kt_rebOD(p):''}</div></div>`:`<div class="lado ${dir?'dir':''}" style="color:#999;">—</div>`;
+    const lado=(p,dir)=>p?`<div class="lado ${dir?'dir':''}"><img src="${foto(p.reg)}" alt="" onclick="kt_card('${p.reg}','${p.lado}')"><div class="n"><span class="lidNm" onclick="kt_card('${p.reg}','${p.lado}')">${nomeJ(p)}</span>${(k==='eff'&&p.reg===mvp)?'<br><span class="kSel kMvp" title="MVP do jogo">MVP</span>':''}${(k==='pts'&&cestJ(p))?'<br><span class="kSel kCes" title="Cestinha do jogo">Cestinha</span>':''}</div><div class="v">${+p[k]||0}${(k==='reb'&&['4.1','4.2'].includes(kt_modelo(j)))?kt_rebODv(p):''}</div></div>`:`<div class="lado ${dir?'dir':''}" style="color:#999;">—</div>`;
     // 2º e 3º lugar: clicar no nome abre o cartão do jogador, igual à foto do 1º (Magno, 20/11)
     const seg=i=>`<div>${a[i]?`<span class="lidNm" onclick="kt_card('${a[i].reg}','${a[i].lado}')">${nomeJ(a[i])}</span><span>${+a[i][k]||0}</span>`:''}</div><div class="dir">${b[i]?`<span class="lidNm" onclick="kt_card('${b[i].reg}','${b[i].lado}')">${nomeJ(b[i])}</span><span>${+b[i][k]||0}</span>`:''}</div>`;
     return (idx===3?`<div id="lidExtra" style="${kt_todosLid?'':'display:none'}">`:'')+`<div class="bloco"><div class="tit"><div class="b" style="background:${ca}"></div><img src="${escudo(sa)}" alt=""><div>${t}</div><img src="${escudo(sb)}" alt=""><div class="b" style="background:${cb}"></div></div>
