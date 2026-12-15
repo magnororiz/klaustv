@@ -212,7 +212,7 @@ table.jog td.c-2p,table.jog td.c-3p,table.jog td.c-ll{font-weight:600;color:#444
 .lpRkL b{flex:1;min-width:0;font-weight:700;line-height:1.15;cursor:pointer}
 .lpRkL em{font:700 18px 'Oswald','Arial Narrow',Arial;font-style:normal;min-width:26px;text-align:right}
 /* Box Score (Magno, 15/12/2026) */
-.bsVolta{margin:-2px 0 10px}.bsVolta span{display:inline-block;padding:6px 14px;border-radius:18px;background:#eef1f5;border:1px solid #dde2ea;color:#1e5bd8;font-weight:700;font-size:13px;cursor:pointer}
+.bsVolta{margin:-2px 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bsQs span{text-decoration:none;padding:6px 13px}.bsVolta span.bsV{display:inline-block;padding:6px 14px;border-radius:18px;background:#eef1f5;border:1px solid #dde2ea;color:#1e5bd8;font-weight:700;font-size:13px;cursor:pointer}
 .bsRola{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.bsT{min-width:900px}
 table.bsT td,table.bsT th{text-align:center;white-space:nowrap}
@@ -1095,7 +1095,7 @@ document.addEventListener('click',e=>{ const th=e.target.closest&&e.target.close
 let KT_LIDK='eff';   // aba escolhida em Líderes da partida (começa em Eficiência)
 let KT_LIDBOX=false;   // Box Score aberto dentro de Líderes (Magno, 15/12/2026)
 function kt_lidK(k){ KT_LIDK=k; KT_LIDBOX=false; if(KT_ULT) kt_render(KT_ULT); }
-function kt_lidBox(v){ KT_LIDBOX=v!==false; if(KT_ULT) kt_render(KT_ULT); const a=document.querySelector('.lpAbas'); if(a) a.scrollIntoView({block:'start'}); }
+function kt_lidBox(v){ KT_LIDBOX=v!==false; KT_BSQ=null; if(KT_ULT) kt_render(KT_ULT); const a=document.querySelector('.lpAbas'); if(a) a.scrollIntoView({block:'start'}); }
 function kt_lidHTML(j,ja,jb){
   const RB=kt_eh41(j)?'TREB':'REB';   // jogo do 4.1: rebote total = REBO + REBD, sigla TREB (Magno, 26/11/2026)
   const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, todos=ja.concat(jb), cat=j.categoria;
@@ -1161,6 +1161,19 @@ function kt_bsHTML(j,ja,jb,abas){
   const tit={}, pmR={}, minR={}; let temPM=false, temMin=false;
   ja.concat(jb).forEach(p=>{ const x=kt_extraJog(j,p); if(x.tit) tit[p.reg]=1; if(x.pm!==null){ temPM=true; pmR[p.reg]=x.pm; } if(x.min!==null){ temMin=true; minR[p.reg]=x.min; } });
   const temTit=Object.keys(tit).length>0;
+  // quarto escolhido (1º a 4º ou PR): troca os números pelos do lance a lance daquele quarto; Todos = total oficial
+  const QD=E42?kt42_quartos(j):null, qsD=QD?Object.keys(QD).map(Number).filter(x=>x>0).sort((a,b)=>a-b):[], temPRq=qsD.some(x=>x>4);
+  let BQ=KT_BSQ; if(!QD||(BQ==='pr'&&!temPRq)||(typeof BQ==='number'&&!qsD.includes(BQ))) BQ=null;
+  if(BQ!==null){ const sel=qsD.filter(x=>BQ==='pr'?x>4:x===BQ);
+    const junta=(cp,l)=>{ const o={}; sel.forEach(x=>{ const r=QD[x][cp][l]; for(const c in r){ if(cp==='st'){ const d=o[c]||(o[c]={}); for(const f in r[c]) d[f]=(d[f]||0)+r[c][f]; } else o[c]=(o[c]||0)+r[c]; } }); return o; };
+    const conv=(js,l)=>{ const st=junta('st',l), mi=junta('min',l), pq=junta('pm',l); return js.map(p=>{ const k=String(p.numero||'').trim(), s0=st[k]||{}, n=Object.assign({},p);
+      ['twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','oreb','dreb','ast','stl','blk','to','foul'].forEach(f=>n[f]=s0[f]||0);
+      n.pts=2*n.twoMade+3*n.threeMade+n.ftMade; n.reb=n.oreb+n.dreb; n.eff=n.pts+n.reb+n.ast+n.blk+n.stl-(n.twoMiss+n.threeMiss+n.ftMiss+n.to);   // mesma eficiência do Scout
+      minR[p.reg]=mi[k]||0; pmR[p.reg]=pq[k]||0; return n; }); };
+    ja=conv(ja,'A'); jb=conv(jb,'B'); temMin=true; temPM=true; }
+  const nmQ=BQ===null?'':BQ==='pr'?'Prorrogação':BQ+'º quarto';
+  const bq=(k,t)=>`<span class="q${BQ===k?' on':''}" onclick="kt_bsQ(${k===null?'':typeof k==='string'?`'${k}'`:k})">${t}</span>`;
+  const barQ=qsD.length?`<div class="arrBts bsQs">${[1,2,3,4].filter(x=>qsD.includes(x)).map(x=>bq(x,x+'º')).join('')}${temPRq?bq('pr','PR'):''}${bq(null,'Todos')}</div>`:'';
   const fr=(mk,a)=>`${mk}/${a}<small class="pc">${a?Math.round(mk*100/a):0}%</small>`;
   const aq=p=>{ const mk=g(p,'twoMade')+g(p,'threeMade'); return fr(mk,mk+g(p,'twoMiss')+g(p,'threeMiss')); };
   const ar=(p,f)=>{ const mk=g(p,f+'Made'); return fr(mk,mk+g(p,f+'Miss')); };
@@ -1178,7 +1191,7 @@ function kt_bsHTML(j,ja,jb,abas){
   const totais=js=>{ const o={}; ['pts','twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','oreb','dreb','reb','ast','stl','blk','to','foul','eff'].forEach(k=>o[k]=soma(js,k)); return o; };
   // números do time tirados do lance a lance (4.2): maior vantagem e maior sequência de pontos seguidos
   const fluxo=(()=>{ if(!E42) return null; const L=kt42_lances(j); if(!L) return null; const PT={twoMade:2,threeMade:3,ftMade:1}; const r={A:{v:0,s:0},B:{v:0,s:0}}; let run={t:null,p:0};
-    L.forEach(e=>{ const mm=String(e.placar||'').match(/(\d+)\s*x\s*(\d+)/); if(!mm) return; const d=+mm[1]-+mm[2]; if(d>r.A.v) r.A.v=d; if(-d>r.B.v) r.B.v=-d;
+    L.forEach(e=>{ if(BQ!==null){ const qe=kt42_q(e.q); if(BQ==='pr'?qe<=4:qe!==BQ) return; } const mm=String(e.placar||'').match(/(\d+)\s*x\s*(\d+)/); if(!mm) return; const d=+mm[1]-+mm[2]; if(d>r.A.v) r.A.v=d; if(-d>r.B.v) r.B.v=-d;
       const pts=e.tipo==='stat'&&+e.v>0&&PT[e.campo]?PT[e.campo]:0; if(pts&&(e.t==='A'||e.t==='B')){ run=run.t===e.t?{t:e.t,p:run.p+pts}:{t:e.t,p:pts}; if(run.p>r[e.t].s) r[e.t].s=run.p; } }); return r; })();
   const tecN=t=>((t.tecnico&&t.tecnico.nome)||KT_AP['TEC-'+t.sigla+'-'+String(cat).replace(/[^A-Za-z0-9]/g,'')]||'').trim();
   const tabela=(t,js,l)=>{ const o=totais(js), tl=js.filter(p=>tit[p.reg]).sort(porNum), bc=js.filter(p=>!tit[p.reg]).sort(porNum), pb=soma(bc,'pts');
@@ -1188,10 +1201,10 @@ function kt_bsHTML(j,ja,jb,abas){
     ${temTit?sep('Titulares')+tl.map(linha).join('')+sep('Banco')+bc.map(linha).join(''):js.slice().sort(porNum).map(linha).join('')}
     <tr class="bsTot"><td></td><td class="hm"></td><td class="l">TOTAL DA EQUIPE</td>${COLS.map(([k])=>`<td class="bs-${k}">${cel(o,k,true)}</td>`).join('')}</tr></table></div>
     <div class="bsEst"><b>Estatísticas da equipe</b>${est.map(([n,v])=>`<span>${n}: <strong>${v}</strong></span>`).join('')}</div></div>`; };
-  return `<div class="abaTopo">📋 Box Score · ${esc(D.curto[tA.sigla]||tA.sigla)} x ${esc(D.curto[tB.sigla]||tB.sigla)} · ${esc(cat)}</div><div class="lpTudo">${abas}
-    <div class="bsVolta"><span onclick="kt_lidBox(false)">← Voltar para Líderes</span></div>
+  return `<div class="abaTopo">📋 Box Score · ${esc(D.curto[tA.sigla]||tA.sigla)} x ${esc(D.curto[tB.sigla]||tB.sigla)} · ${esc(cat)}${nmQ?' · '+nmQ:''}</div><div class="lpTudo">${abas}
+    <div class="bsVolta"><span class="bsV" onclick="kt_lidBox(false)">← Voltar para Líderes</span>${barQ}</div>
     ${tabela(tA,ja,'A')}<div style="height:14px"></div>${tabela(tB,jb,'B')}</div>
-    <div class="abaNota">Box Score do jogo, com as estatísticas que o Scout marca. AQ = arremessos de quadra (2 e 3 pontos juntos), certos/tentados e a porcentagem embaixo. ${temMin?'MIN = tempo de quadra, contado pelo relógio do Scout com o quinteto inicial e as substituições (aproximado). ':''}${temPM?'+/- = saldo de pontos do time com o atleta em quadra. ':''}${temTit?'Titulares = quinteto inicial do jogo. ':''}Clique na foto ou no nome para abrir o cartão do jogador.</div>`;
+    <div class="abaNota">${BQ!==null?'<b>'+nmQ+':</b> números daquele quarto, tirados do lance a lance; correções feitas depois direto na estatística aparecem só em <b>Todos</b>. ':''}Box Score do jogo, com as estatísticas que o Scout marca. 1º a 4º: só aquele quarto; Todos: o jogo inteiro (total oficial). AQ = arremessos de quadra (2 e 3 pontos juntos), certos/tentados e a porcentagem embaixo. ${temMin?'MIN = tempo de quadra, contado pelo relógio do Scout com o quinteto inicial e as substituições (aproximado). ':''}${temPM?'+/- = saldo de pontos do time com o atleta em quadra. ':''}${temTit?'Titulares = quinteto inicial do jogo. ':''}Clique na foto ou no nome para abrir o cartão do jogador.</div>`;
 }
 /* ---------- Aba Lance a lance (Scout PRO 4.1 · Magno, 26/11/2026) ----------
    Só leitura: o mesmo lance a lance do Scout, o mais novo em cima. Ao vivo vem do Firebase; depois do jogo, da planilha (aba Lances41). */
@@ -1309,6 +1322,27 @@ function kt42_tempo(j){ const L=kt42_lances(j); if(!L||!L.length) return null; c
     else if(e.tipo==='entra'&&t){ const c=cams(String(e.txt||'').split('Entra ')[1]||'')[0]; if(c) Q[t].add(c); } });
   if(status(j)!=='vivo') conta(ck);   // jogo encerrado: o último quarto vai até 00:00
   KT42T.k=ch; KT42T.v=S; return S; }
+/* Box Score por quarto (Magno, 15/12/2026): números de cada quarto tirados do lance a lance do 4.2 (estatística, tempo de quadra e +/-) */
+const KT42Q={k:null,v:null};
+function kt42_quartos(j){ const L=kt42_lances(j); if(!L||!L.length) return null; const ch=j.id+'|'+L.length+'|'+(L[L.length-1].ts||''); if(KT42Q.k===ch) return KT42Q.v;
+  const cams=t=>(String(t||'').match(/#([^\s,·]+)/g)||[]).map(x=>x.slice(1));
+  const sec=x=>{ const r=String(x||'').match(/(\d+):(\d+)/); return r?+r[1]*60+(+r[2]):null; };
+  const C=['twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','oreb','dreb','ast','stl','blk','to','foul'], PT={twoMade:2,threeMade:3,ftMade:1};
+  const Q={A:new Set(),B:new Set()}, R={}; let q=0, ck=0, dur=600;
+  const R0=x=>R[x]||(R[x]={st:{A:{},B:{}},min:{A:{},B:{}},pm:{A:{},B:{}}});
+  const conta=dt=>{ if(dt>0&&q) ['A','B'].forEach(t=>Q[t].forEach(c=>{ const m=R0(q).min[t]; m[c]=(m[c]||0)+dt; })); };
+  L.forEach(e=>{ const qq=kt42_q(e.q); if(qq&&qq!==q){ conta(ck); q=qq; dur=q<=4?600:300; ck=dur; }
+    const r=sec(e.rel); if(r!=null&&r<=ck){ conta(ck-r); ck=r; }
+    const t=e.t==='A'||e.t==='B'?e.t:null;
+    if(e.tipo==='inicio'){ const partes=String(e.txt||'').split(' · ').slice(1); if(partes.length>=2){ Q.A=new Set(cams(partes[0])); Q.B=new Set(cams(partes.slice(1).join(' · '))); conta(dur-ck); } }
+    else if(e.tipo==='sub'&&t){ const tx=String(e.txt||''), sai=cams((tx.split('Sai ')[1]||'').split(' · Entra')[0])[0], ent=cams(tx.split('Entra ')[1]||'')[0]; if(sai) Q[t].delete(sai); if(ent) Q[t].add(ent); }
+    else if(e.tipo==='entra'&&t){ const c=cams(String(e.txt||'').split('Entra ')[1]||'')[0]; if(c) Q[t].add(c); }
+    else if(e.tipo==='stat'&&t&&q&&C.includes(e.campo)){ const v=+e.v||0, k=String(e.cam||'').trim(), st=R0(q).st[t], o=st[k]||(st[k]={}); o[e.campo]=(o[e.campo]||0)+v;
+      if(PT[e.campo]){ const pp=PT[e.campo]*v, ot=t==='A'?'B':'A', pm=R0(q).pm; Q[t].forEach(c=>pm[t][c]=(pm[t][c]||0)+pp); Q[ot].forEach(c=>pm[ot][c]=(pm[ot][c]||0)-pp); } } });
+  if(status(j)!=='vivo') conta(ck);
+  KT42Q.k=ch; KT42Q.v=R; return R; }
+let KT_BSQ=null;   // quarto escolhido no Box Score (null = Todos)
+function kt_bsQ(q){ KT_BSQ=q||null; if(KT_ULT) kt_render(KT_ULT); }
 function kt_min(s){ s=Math.round(+s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 // tempo de quadra, +/- e titular de um atleta, para o Box Score e para a janelinha (Magno, 15/12/2026)
 function kt_extraJog(j,p){ const o={min:null,pm:null,tit:false}, k=String(p.numero||'').trim(), l=p.lado==='B'?'B':'A';
