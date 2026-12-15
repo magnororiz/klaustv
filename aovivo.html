@@ -218,7 +218,7 @@ table.jog td.c-2p,table.jog td.c-3p,table.jog td.c-ll{font-weight:600;color:#444
 .lpF{width:62px;height:62px;border-radius:8px;object-fit:cover;background:#eee;cursor:pointer;flex:none;}.lp1 .lpF{width:78px;height:78px;}
 .lpCorpo{flex:1;min-width:0;}.lpCab{display:flex;align-items:flex-start;gap:8px;}.lpNm{flex:1;min-width:0;}.lpNm b{display:block;font-size:16px;font-weight:800;cursor:pointer;line-height:1.15;}.lpNm b:hover{text-decoration:underline;}.lpNm>span{display:block;font-size:12px;color:#666;font-weight:700;margin-top:2px;}.lpDet{display:block;font-size:12px;color:#444;margin-top:2px;}
 .lpTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font:800 10px Arial,sans-serif;letter-spacing:1px;color:#fff!important;vertical-align:1px;}.lpTag.lpMvp{background:#1e5bd8;}.lpTag.lpCes{background:#e8590c;}
-.lpVal{font:700 34px 'Oswald','Arial Narrow',Arial;line-height:1;text-align:center;background:rgba(0,0,0,.08);border-radius:10px;padding:5px 10px 4px;min-width:46px;}.lpI.lpOn{background:rgba(0,0,0,.12);border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}.lpVal small{display:block;font-size:10px;letter-spacing:1px;color:#777;}
+.lpVal{font:700 34px 'Oswald','Arial Narrow',Arial;line-height:1;text-align:center;background:rgba(0,0,0,.08);border-radius:10px;padding:5px 10px 4px;min-width:46px;}.lpI.lpOn{background:rgba(0,0,0,.12);border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}.lpVal small{display:block;font-size:10px;letter-spacing:1px;color:#777;}.lpValL{display:flex;align-items:center;justify-content:center;gap:6px;}.lpOD{font:700 11px Arial;opacity:.75;white-space:nowrap;line-height:1.2;text-align:left;letter-spacing:0;}.lpOD>span{display:block;}
 .lpJogo{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:7px;background:#f3f5f8;border-radius:7px;padding:4px 2px;}.lpI{text-align:center;font-size:10px;font-weight:800;color:#888;letter-spacing:.5px;}.lpI b{display:block;font:700 19px 'Oswald','Arial Narrow',Arial;color:#111;line-height:1.1;}
 .lpArr{font-size:12px;color:#555;margin-top:5px;}.lpArr b{color:#111;}
 .lpTemp{display:grid;grid-template-columns:auto repeat(6,1fr);gap:2px;align-items:center;margin-top:5px;border-top:1px dashed #dde1e7;padding-top:5px;}.lpTemp .lpI b{font-size:14px;color:#333;}.lpTt{font-size:10.5px;font-weight:800;color:#1e5bd8;text-transform:uppercase;letter-spacing:.5px;padding-right:6px;line-height:1.1;}.lpTt small{display:block;text-transform:none;letter-spacing:0;color:#888;font-weight:600;}.lpCarr{grid-column:span 6;font-size:12px;color:#888;}.lpVazio{padding:14px;color:#999;text-align:center;}
@@ -962,7 +962,9 @@ function kt_lidHTML(j,ja,jb){
   const cats=[['eff','Eficiência','EF'],['pts','Pontos','PTS'],['reb','Rebotes',RB],['ast','Assistências','AST'],['blk','Tocos','TOC'],['stl','Roubos de bola','ROU']];
   const top3=(js,k)=>js.filter(p=>g(p,k)!==0).sort(ordem(k)).slice(0,3);
   const od42=['4.1','4.2'].includes(kt_modelo(j));   // rebote ofensivo/defensivo no 4.1 e no 4.2 (Magno, 14/12/2026)
-  let h=cats.map(([k,t,u])=>bloco(t,top3(ja,k),top3(jb,k),p=>g(p,k),u,(k==='reb'&&od42)?(p=>g(p,'oreb')+(g(p,'oreb')===1?' ofensivo':' ofensivos')+' · '+g(p,'dreb')+(g(p,'dreb')===1?' defensivo':' defensivos')):null,[k])).join('');
+  // rebote ofensivo/defensivo dentro do quadro cinza, ao lado do total, um em cima do outro (Magno, 14/12/2026); a linha de baixo fica só com o total
+  const valOD=p=>`<span class="lpValL">${g(p,'reb')}<span class="lpOD"><span>${g(p,'oreb')} ofens.</span><span>${g(p,'dreb')} def.</span></span></span>`;
+  let h=cats.map(([k,t,u])=>bloco(t,top3(ja,k),top3(jb,k),(k==='reb'&&od42)?valOD:(p=>g(p,k)),u,null,[k])).join('');
   if(window.KTPremios){ let pr='';
     const dup=KTPremios.duplos(todos,g);
     [2,3,4,5].forEach(n=>{ const l=dup.filter(d=>d.n===n); if(!l.length) return; const tx={}; l.forEach(d=>tx[d.p.reg]=d.txt);
