@@ -934,7 +934,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   if(pAntes){ [...$('jogo').querySelectorAll('.placar .pts')].forEach((e,i)=>{ if(e.textContent!==pAntes[i]) e.classList.add('mudou'); }); }
 }
 /* ---------- Abas: Times, Cestinhas, Medalhas, Classificação ---------- */
-const KT_ABAS=[['res','Resumo'],['lid','Líderes da partida'],['tro','Times'],['ces','Cestinhas'],['cla','Classificação']];   // sem Medalhas e sem Prêmios (Magno, 14/12/2026)   // Prêmios: última aba, a mesma tabela da página MVPs de 2026 (Magno, 04/12/2026)
+const KT_ABAS=[['res','Resumo'],['lid','Líderes da partida'],['tro','Times'],['ces','Cestinhas']];   // aba Classificação saiu: foi para a página Classificação (Magno, 15/12/2026)   // sem Medalhas e sem Prêmios (Magno, 14/12/2026)   // Prêmios: última aba, a mesma tabela da página MVPs de 2026 (Magno, 04/12/2026)
 let KT_TMODO='jogo'; // aba Times: começa sempre em 'jogo' (Este jogo); o Klaus pode trocar para 'todos' na transmissão (Magno, 20/11)
 // depois do Resumo, Líderes e Times, uma aba para cada time do jogo (o da casa, à esquerda, primeiro); o nome troca sozinho em cada jogo
 function kt_abasDe(j){ const m=(j&&j.meta)||{}; const nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
@@ -962,7 +962,7 @@ async function kt_abaCarregar(qual){ if(KT_CARREG[qual]) return; KT_CARREG[qual]
   if(qual==='ces') KT_CES=ok; else if(qual==='his'){ KT_HIS=ok; KT_HIS_T=Date.now(); } else KT_CLA=ok;
   if(KT_ULT && KT_ABA!=='res' && KT_ABA===({ces:'ces',his:'med',cla:'cla'}[qual]||KT_ABA)) kt_render(KT_ULT); else if(KT_ULT && KT_ABA==='tro' && qual==='his') kt_render(KT_ULT); }
 // pré-carrega as abas em segundo plano logo depois de abrir o jogo (uma de cada vez, para não pesar)
-let KT_PRE=0; async function kt_preCarregar(){ if(KT_ULT) await kt_atlCarregar(KT_ULT); if(KT_PRE) return; KT_PRE=1; for(const q of ['ces','his','cla']){ await kt_abaCarregar(q); } }
+let KT_PRE=0; async function kt_preCarregar(){ if(KT_ULT) await kt_atlCarregar(KT_ULT); if(KT_PRE) return; KT_PRE=1; for(const q of ['ces','his']){ await kt_abaCarregar(q); } }
 const kt_carregando=t=>'<div class="vazio" style="padding:20px">Carregando '+t+'…</div>';
 const kt_ft=reg=>`<img class="ft" src="${(KT_FOTOS[reg])||(KT_HIS&&KT_HIS.fotos&&KT_HIS.fotos[reg])||'bola_fiba.png'}" alt="">`;
 const kt_tm=s=>`<img class="esc" src="${escudo(s)}" alt="">${esc(D.curto[s]||s||'')}`;
