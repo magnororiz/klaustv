@@ -229,7 +229,14 @@ table.bsT tr td.nm{background:#fff}table.bsT tr:nth-child(even) td.nm{background
 .bsEst{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 12px;border-top:1px solid #e4e7ec;font-size:13px;color:#333}
 .bsEst>b{background:#1e5bd8;color:#fff;padding:5px 12px;border-radius:6px;font:700 13px 'Oswald','Arial Narrow',Arial;letter-spacing:1px;text-transform:uppercase}
 .bsEst strong{font:700 16px 'Oswald','Arial Narrow',Arial;margin-left:3px}
-.bsPouco{color:#b3b8c0;cursor:help}#ktCard .ci.cPouco b{color:#b3b8c0}   /* poucos arremessos (Magno, 15/12/2026) */
+.bsPouco{color:#b3b8c0;cursor:help}
+/* nome completo das siglas ao passar o mouse ou tocar (Magno, 15/12/2026) */
+.bsTip,.ciTip{position:relative;cursor:help;outline:none}
+.bsTip:hover::after,.bsTip:focus::after,.ciTip:hover::after,.ciTip:focus::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:210px;padding:6px 9px;border-radius:7px;background:#0b1424;color:#fff;font:600 12px/1.3 Arial,sans-serif;letter-spacing:0;text-transform:none;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+.bsTip:hover::after,.bsTip:focus::after{top:100%;margin-top:4px}
+.ciTip:hover::after,.ciTip:focus::after{bottom:100%;margin-bottom:2px}
+table.bsT th.bsTip:nth-last-child(-n+4)::after{left:auto;right:0;transform:none}table.bsT th.c-num.bsTip::after{left:0;transform:none}
+.cGrid .ciTip:nth-child(4n+1)::after{left:0;transform:none}.cGrid .ciTip:nth-child(4n)::after{left:auto;right:0;transform:none}#ktCard .ci.cPouco b{color:#b3b8c0}   /* poucos arremessos (Magno, 15/12/2026) */
 #ktCard .ci b.lpValL{display:flex;justify-content:center;align-items:center;gap:5px}#ktCard .ci b.lpValL .lpOD{font:700 10.5px Arial,sans-serif;color:#555}   /* janelinha: rebote ofensivo e defensivo empilhados ao lado do total (Magno, 15/12/2026) */.lpUm{max-width:560px;margin:0 auto;}
 /*ktCabPts*/.box .cab .ord{margin-left:auto;margin-right:auto;}.box .cab .cabPts{margin-left:auto;text-align:center;line-height:1;flex:none;}.box .cab .ord+.cabPts{margin-left:0;}.cabPts b{display:block;font:700 34px 'Oswald','Arial Narrow',Arial;color:#111;}.cabPts small{font-size:10px!important;letter-spacing:1.5px;color:#777!important;font-weight:800;}@media(max-width:560px){.cabPts b{font-size:26px;}}/*fimCabPts*/
 
@@ -1042,6 +1049,7 @@ function kt_cardDesenha(){ if(!KT_CARD||!KT_ULT) return; const j=KT_ULT, m=j.met
   const selos=(ehMvp||ehCes||dupH)?`<div class="cSelos">${ehMvp?`<span class="cSel"><span class="cest mvpS" onclick="kt_mvpZoom()" title="MVP do jogo${parC?' (parcial)':''} – clique para ampliar"><span class="seloF"><img src="selo_mvp.png" alt="MVP"><canvas class="fogoSelo"></canvas></span></span>${parC?'<i>parcial</i>':''}</span>`:''}${ehCes?`<span class="cSel"><span class="cCesF" title="Cestinha do jogo${parC?' (parcial)':''} – clique para ampliar" onclick="kt_zoom('selo_ces.png','Cestinha do jogo')"><img class="cDup" src="selo_ces.png" alt="Cestinha"><canvas class="fogoLouro"></canvas></span>${parC?'<i>parcial</i>':''}</span>`:''}${dupH}</div>`:'';
   // no celular e no app: selos viram etiquetas de texto (Magno, 21/11/2026), para sobrar espaço para a foto
   const pp=parC?' <i>parcial</i>':''; const pills=(ehMvp||ehCes||ehDef||ehDes||nDup>=2)?`<div class="cPills">${ehMvp?`<span class="cPill kSel kMvp">MVP${pp}</span>`:''}${ehCes?`<span class="cPill kSel kCes">Cestinha${pp}</span>`:''}${ehDef?`<span class="cPill kSel kDef">Defensor${pp}</span>`:''}${ehDes?`<span class="cPill kSel kDes">Destaque${pp}</span>`:''}${nDup>=2?`<span class="cPill kSel kDup">${DUPN[nDup]}${pp}</span>`:''}</div>`:'';
+  const dica=h=>h.replace(/class="ci( cPouco)?" title="/g,'class="ci$1 ciTip" tabindex="0" data-tip="');   // nome completo ao passar o mouse ou tocar no item (Magno, 15/12/2026)
   let temp;
   if(R&&R.ok){ const o=(kt_atlSomar(j,R).out||{})[KT_CARD.reg]; const q=o?o.qtd:0;
     // temporada: soma dos jogos narrados (número inteiro); só a EF é a média por jogo, com vírgula (Magno, 20/11)
@@ -1052,8 +1060,8 @@ function kt_cardDesenha(){ if(!KT_CARD||!KT_ULT) return; const j=KT_ULT, m=j.met
     <div class="cTopo"><img class="cFoto" src="${foto(p.reg)}" alt="" onclick="kt_zoom(this.src,'${esc(p.nome).replace(/'/g,'')}')">
       <div class="cNm"><div class="cN">${esc(p.nome)}</div>${p.apelido?`<div class="cAp">${esc(p.apelido)}</div>`:''}
         <div class="cTm"><span class="num" style="background:${c};color:${txt(c)}">${esc(p.numero||'-')}</span><img src="${escudo(t.sigla)}" alt="">${esc(D.curto[t.sigla]||t.nome||t.sigla||'')}</div>${selos}${pills}</div></div>
-    <div class="cTit">Estatísticas do jogo<small>${esc(D.curto[(m.timeA||{}).sigla]||(m.timeA||{}).sigla||'')} x ${esc(D.curto[(m.timeB||{}).sigla]||(m.timeB||{}).sigla||'')}${dataJogo(j)?' · '+dataJogo(j).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</small></div><div class="cGrid cJogo">${doJogo}</div>
-    ${temp}</div>`; }
+    <div class="cTit">Estatísticas do jogo<small>${esc(D.curto[(m.timeA||{}).sigla]||(m.timeA||{}).sigla||'')} x ${esc(D.curto[(m.timeB||{}).sigla]||(m.timeB||{}).sigla||'')}${dataJogo(j)?' · '+dataJogo(j).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</small></div><div class="cGrid cJogo">${dica(doJogo)}</div>
+    ${dica(temp)}</div>`; }
 function kt_ordT(v){ KT_ORDT=v; if(KT_ULT) kt_render(KT_ULT); }
 function kt_timeHTML(j,l){
   const ch=kt_atlChave(j); const R=KT_ATL[ch];
@@ -1182,10 +1190,10 @@ function kt_bsHTML(j,ja,jb,abas){
   const aq=p=>{ const mk=g(p,'twoMade')+g(p,'threeMade'); return fr(mk,mk+g(p,'twoMiss')+g(p,'threeMiss')); };
   const ar=(p,f)=>{ const mk=g(p,f+'Made'); return fr(mk,mk+g(p,f+'Miss')); };
   const sg=v=>v>0?'+'+v:String(v);
-  const COLS=(temMin?[['min','MIN','Tempo de quadra (minutos:segundos), pelo relógio do Scout']]:[]).concat([['pts','PTS','Pontos']]).concat([['aq','AQ','Arremessos de quadra (2 e 3 pontos): certos/tentados e %'],['2p','2P','Cestas de 2 pontos: certas/tentadas e %'],['3p','3P','Cestas de 3 pontos: certas/tentadas e %'],['ll','LL','Lances livres: certos/tentados e %']])
+  const COLS=(temMin?[['min','MIN','Minutos em quadra (tempo de quadra, pelo relógio do Scout)']]:[]).concat([['pts','PTS','Pontos']]).concat([['aq','AQ','Arremessos de quadra (2 e 3 pontos): certos/tentados e %'],['2p','2P','Arremessos de 2 pontos: certos/tentados e %'],['3p','3P','Arremessos de 3 pontos: certos/tentados e %'],['ll','LL','Lances livres: certos/tentados e %']])
     .concat(OD?[['oreb','REBO','Rebotes ofensivos'],['dreb','REBD','Rebotes defensivos'],['reb','TREB','Total de rebotes']]:[['reb','REB','Rebotes']])
     .concat([['ast','AST','Assistências'],['stl','ROU','Roubos de bola'],['blk','TOC','Tocos'],['to','ERR','Erros (perdas de bola)'],['foul','FP','Faltas pessoais']])
-    .concat(temPM?[['pm','+/-','Saldo de pontos do time com o atleta em quadra']]:[]).concat([['eff','EF','Eficiência'],['efg','EFG%','Aproveitamento efetivo: arremessos de quadra com a bola de 3 valendo 1,5'],['ts','TS%','Aproveitamento real: pontos por arremesso, contando os lances livres']]);
+    .concat(temPM?[['pm','+/-','Mais/menos: saldo de pontos do time com o atleta em quadra']]:[]).concat([['eff','EF','Eficiência: pontos + rebotes + assistências + roubos + tocos − arremessos errados − erros'],['efg','EFG%','Aproveitamento efetivo: arremessos de quadra com a bola de 3 valendo 1,5'],['ts','TS%','Aproveitamento real: pontos por arremesso, contando os lances livres']]);
   const cel=(p,k,tot)=>k==='aq'?aq(p):k==='2p'?ar(p,'two'):k==='3p'?ar(p,'three'):k==='ll'?ar(p,'ft'):k==='pm'?(tot?'':sg(pmR[p.reg]||0)):k==='min'?(tot?'':kt_min(minR[p.reg]||0)):k==='efg'?pouco(p,kt_efgTs(p).efg,tot):k==='ts'?pouco(p,kt_efgTs(p).ts,tot):g(p,k);
   const linha=p=>{ const c=cor(p.sig), ab=`onclick="kt_card('${p.reg}','${p.lado}')" style="cursor:pointer"`;
     return `<tr><td class="c-num"><span class="num" style="background:${c};color:${txt(c)}">${esc(p.numero||'-')}</span></td><td class="hm"><img class="foto" src="${foto(p.reg)}" alt="" ${ab}></td>
@@ -1201,7 +1209,7 @@ function kt_bsHTML(j,ja,jb,abas){
   const tabela=(t,js,l)=>{ const o=totais(js), tl=js.filter(p=>tit[p.reg]).sort(porNum), bc=js.filter(p=>!tit[p.reg]).sort(porNum), pb=soma(bc,'pts');
     const est=[temTit?['Pontos do banco',pb]:null,fluxo?['Maior vantagem',fluxo[l].v]:null,fluxo?['Maior sequência de pontos',fluxo[l].s]:null,['Assistências',o.ast],['Erros',o.to]].filter(Boolean);
     return `<div class="box bsBox"><div class="cab"><img src="${escudo(t.sigla)}" alt=""><div>${esc(D.curto[t.sigla]||t.sigla)} <small>· ${esc(cat)}</small>${tecN(t)?`<div class="tec">Técnico: <b>${esc(tecN(t))}</b></div>`:''}</div><div class="cabPts"><b>${o.pts}</b><small>PONTOS</small></div></div>
-    <div class="bsRola"><table class="jog bsT"><tr><th class="c-num">Nº</th><th class="hm"></th><th class="l">JOGADOR</th>${COLS.map(([k,h,ti])=>`<th class="bs-${k}" title="${ti}">${h}</th>`).join('')}</tr>
+    <div class="bsRola"><table class="jog bsT"><tr><th class="c-num bsTip" tabindex="0" data-tip="Número da camisa">Nº</th><th class="hm"></th><th class="l">JOGADOR</th>${COLS.map(([k,h,ti])=>`<th class="bs-${k} bsTip" tabindex="0" data-tip="${ti}">${h}</th>`).join('')}</tr>
     ${temTit?sep('Titulares')+tl.map(linha).join('')+sep('Banco')+bc.map(linha).join(''):js.slice().sort(porNum).map(linha).join('')}
     <tr class="bsTot"><td></td><td class="hm"></td><td class="l">TOTAL DA EQUIPE</td>${COLS.map(([k])=>`<td class="bs-${k}">${cel(o,k,true)}</td>`).join('')}</tr></table></div>
     <div class="bsEst"><b>Estatísticas da equipe</b>${est.map(([n,v])=>`<span>${n}: <strong>${v}</strong></span>`).join('')}</div></div>`; };
