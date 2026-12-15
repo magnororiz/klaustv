@@ -76,6 +76,8 @@ body{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff;margin:0;padding
 .parcial{background:#fff;color:#111;display:flex;justify-content:center;align-items:center;gap:16px;padding:4px 10px 12px 10px;border-top:1px solid #eef0f3;}
 .parcial .pt{font-size:13px;color:#555;font-weight:700;}
 .ktBaixar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px;}.ktBaixar button{background:#1e5bd8;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:12px 18px;width:280px;max-width:46%;cursor:pointer;}.ktBaixar button:hover{background:#2b6cf0;}.ktBaixar button:disabled{opacity:.6;cursor:wait;}@media(max-width:560px){.ktBaixar button{max-width:100%;width:100%;}}
+/* Resumo (Magno, 15/12/2026): downloads à esquerda (coluna do Desempenho) e botão Box Score à direita, embaixo de "Ver todos os líderes" */
+.ktBaixar.duas{display:grid;justify-content:stretch;}.ktBaixar .kbE{display:flex;gap:10px;flex-wrap:wrap;}.ktBaixar .kbE button{flex:1 1 200px;width:auto;max-width:none;}.ktBaixar .kbD button{width:100%;max-width:none;}
 .parcial .encerr{background:#c0392b;color:#fff;font-size:14px;font-weight:800;letter-spacing:.5px;padding:5px 12px;border-radius:6px;white-space:nowrap;}
 @media(max-width:520px){.parcial{flex-wrap:wrap;gap:8px;}}
 .parcial table{border-collapse:collapse;font-size:13px;}
@@ -913,7 +915,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
      <div class="box lid">${liderP}</div>
    </div>`:'<div class="box" id="abaC">'+kt_abaHTML(j,ja,jb)+kt_horaAba({ces:'ces',med:'his',tro:'his',cla:'cla',tA:'atl',tB:'atl',lid:'atl'}[KT_ABA])+'</div>'}
    <div class="atual">${status(j)==='vivo'?'🔴 Atualizando ao vivo · ':(status(j)==='final'?'Jogo encerrado · ':'')}Atualizado às ${new Date().toLocaleTimeString('pt-BR')}</div>
-   ${status(j)!=='breve'?`<div class="ktBaixar"><button type="button" onclick="kt_baixar('pdf',this)">📄 Baixar PDF do jogo</button><button type="button" onclick="kt_baixar('img',this)">🖼️ Baixar imagem para WhatsApp</button></div>`:''}`;
+   ${status(j)!=='breve'?`<div class="ktBaixar duas"><div class="kbE"><button type="button" onclick="kt_baixar('pdf',this)">📄 Baixar PDF do jogo</button><button type="button" onclick="kt_baixar('img',this)">🖼️ Baixar imagem para WhatsApp</button></div><div class="kbD"><button type="button" onclick="kt_lidBox()">Box Score</button></div></div>`:''}`;
   $('jogo').classList.toggle('lidAberto',kt_todosLid);
   if(KT_CARD) kt_cardDesenha();
   kt_ajustaTab();
