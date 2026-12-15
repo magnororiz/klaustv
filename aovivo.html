@@ -362,29 +362,32 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .lalTm span img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%}
 .lalTm span.on{background:#1e5bd8;color:#fff;border-color:#4f86f7}
 .lalTm.um span:not(.on){opacity:.4}
-.lalN{--hw:74px;position:relative;padding:4px 6px 12px}   /* --hw = largura da caixa do horário, centrada na linha do tempo */
+.lalN{--hw:80px;position:relative;padding:4px 6px 12px}   /* --hw = largura da caixa do horário, centrada na linha do tempo */
 .lalN::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#c9d1dd}
-.lalN li{display:flex;position:relative;z-index:1;padding:5px 0;border:none;background:none;font-size:13px}
-.lalN li.ladoA{justify-content:flex-start}.lalN li.ladoB{justify-content:flex-end}.lalN li.neutro{justify-content:center}
-.lalCard{display:flex;align-items:stretch;box-sizing:border-box;width:calc(50% + var(--hw)/2 + 1px);min-height:50px;background:#fff;border:1px solid #dde2ea;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.lalN li{display:flex;position:relative;z-index:1;padding:6px 0;border:none;background:none;font-size:15px}
+.lalN li.ladoA{justify-content:flex-end;padding-right:calc(50% - var(--hw)/2 - 1px)}.lalN li.ladoB{justify-content:flex-start;padding-left:calc(50% - var(--hw)/2 - 1px)}.lalN li.neutro{justify-content:center}
+.lalCard{display:flex;align-items:stretch;box-sizing:border-box;width:var(--cw,100%);max-width:min(100%,420px);   /* teto de largura do cartão */
+min-height:64px;background:#fff;border:1px solid #dde2ea;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .ladoB .lalCard{flex-direction:row-reverse}
 .lalCard .bar{flex:0 0 6px;background:var(--c,#999)}
-.lalCard img.esc{flex:0 0 30px;width:30px;height:30px;object-fit:contain;align-self:center;margin:0 8px}
-.lalCard img.ico{flex:0 0 34px;width:34px;height:34px;object-fit:contain;align-self:center;margin-right:6px}
+.lalCard img.esc{flex:0 0 36px;width:36px;height:36px;object-fit:contain;align-self:center;margin:0 8px}
+.lalCard img.ico{flex:0 0 42px;width:42px;height:42px;object-fit:contain;align-self:center;margin-right:6px}
 .ladoB .lalCard img.ico{margin:0 6px 0 0}
-.gol .lalCard img.ico{flex-basis:40px;width:40px;height:40px}
+.gol .lalCard img.ico{flex-basis:48px;width:48px;height:48px}
 .lalNt img.ico{width:20px;height:20px;vertical-align:-5px;margin-right:4px}
-.lalCard .lalT{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 4px;line-height:1.25}
-.lalCard .lalT small{color:#667;font-size:12px}
-.lalHr{flex:0 0 var(--hw);width:var(--hw);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-left:1px solid #e4e8ef;font:700 16px 'Oswald','Arial Narrow',Arial,sans-serif;color:#0b1424;font-variant-numeric:tabular-nums}
+.lalCard .lalT{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:9px 10px 9px 4px;line-height:1.3}
+.lalCard .lalT b{font-size:16px}
+.lalCard .lalT small{color:#556;font-size:14px}
+.lalN.medir .lalCard{flex:none;width:max-content!important;max-width:none!important}.lalN.medir .lalT b,.lalN.medir .lalT small{white-space:nowrap}
+.lalHr{flex:0 0 var(--hw);width:var(--hw);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-left:1px solid #e4e8ef;font:700 20px 'Oswald','Arial Narrow',Arial,sans-serif;color:#0b1424;font-variant-numeric:tabular-nums}
 .ladoB .lalHr{border-left:none;border-right:1px solid #e4e8ef}
-.lalHr small{font:600 11px Arial,sans-serif;color:#8a93a3}
-.lalHr .pl{font-size:18px;color:#9aa3b2;white-space:nowrap}.lalHr .pl b.up{color:#0b1424;font-size:24px}
+.lalHr small{font:600 12px Arial,sans-serif;color:#8a93a3}
+.lalHr .pl{font-size:20px;color:#9aa3b2;white-space:nowrap}.lalHr .pl b.up{color:#0b1424;font-size:28px}
 .gol .lalCard{background:linear-gradient(90deg,#fff 0%,#e6fbee 100%);border-color:#9fe3b8}
 .ladoB.gol .lalCard{background:linear-gradient(270deg,#fff 0%,#e6fbee 100%)}
-.lalNt{max-width:80%;padding:3px 12px;border-radius:14px;background:#eef1f5;border:1px solid #dde2ea;color:#5a6474;font-size:12px;text-align:center}
+.lalNt{max-width:80%;padding:3px 12px;border-radius:14px;background:#eef1f5;border:1px solid #dde2ea;color:#5a6474;font-size:13px;text-align:center}
 .lalTags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.lalTag{padding:2px 8px;border-radius:10px;font:700 11px Arial,sans-serif;font-style:normal;background:#e8eef8;color:#1e3a6b}
+.lalTag{white-space:nowrap;padding:3px 9px;border-radius:10px;font:700 12px Arial,sans-serif;font-style:normal;background:#e8eef8;color:#1e3a6b}
 .lalTag.vir{background:#ff3b3b;color:#fff}.lalTag.emp{background:#ffd54f;color:#000}.lalTag.seq{background:#ff8a1a;color:#fff}
 .lalN li.lalQh{position:sticky;top:0;z-index:3;justify-content:center;padding:8px 0;background:linear-gradient(#fff 75%,rgba(255,255,255,0))}
 .lalQp{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;border-radius:8px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.18);font:700 14px 'Oswald','Arial Narrow',Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
@@ -408,7 +411,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .lalN li.novo .pl b.up{display:inline-block;animation:lalPulso .5s ease .3s 3}
 .lalQp>span.vivo{animation:lalVivo 1.4s ease-in-out infinite}
 .lalN.troca{animation:lalEnt .3s ease}
-@media (max-width:600px){.lalN{--hw:62px}.lalCard img.ico{flex-basis:28px;width:28px;height:28px;margin-right:4px}.gol .lalCard img.ico{flex-basis:32px;width:32px;height:32px}.lalCard img.esc{flex-basis:24px;width:24px;height:24px;margin:0 5px}.lalN li{font-size:12px}.lalCard .lalT small{font-size:11px}.lalHr{font-size:14px}.lalHr .pl{font-size:15px}.lalHr .pl b.up{font-size:21px}}
+@media (max-width:600px){.lalN{--hw:64px}.lalCard{min-height:56px}.lalCard img.ico{flex-basis:32px;width:32px;height:32px;margin-right:4px}.gol .lalCard img.ico{flex-basis:36px;width:36px;height:36px}.lalCard img.esc{flex-basis:26px;width:26px;height:26px;margin:0 5px}.lalN li{font-size:13px}.lalCard .lalT b{font-size:14px}.lalCard .lalT small{font-size:12px}.lalHr{font-size:16px}.lalHr .pl{font-size:16px}.lalHr .pl b.up{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.lalN,.lalN li,.lalN li .lalCard,.lalN li .pl b.up,.lalQp>span.vivo{animation:none!important}}
 .arrNum{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#334}.arrNum b{font-size:18px;color:#000}
 .arrQ{width:100%;max-width:980px}.arrQ svg{width:100%;height:auto;display:block;border-radius:8px}
@@ -1120,6 +1123,9 @@ async function kt42_carrega(id){ if(KT42.busy) return; if(KT42.id===id&&Date.now
 KT42.f=KT42.f||{q:null,t:null,jogo:null,vistos:null,troca:0};
 function kt42_lalQ(q){ KT42.f.q=q||null; KT42.f.troca=1; if(KT_ULT) kt_render(KT_ULT); }
 function kt42_lalT(t){ KT42.f.t=KT42.f.t===t?null:t; KT42.f.troca=1; if(KT_ULT) kt_render(KT_ULT); }
+// largura dos cartões = a do maior cartão (texto numa linha só), sem esticar até a borda (Magno, 15/12/2026)
+function kt42_lalLarg(){ const ul=document.querySelector('.lalN'); if(!ul) return; ul.classList.add('medir'); let mx=0;
+  ul.querySelectorAll('.lalCard').forEach(c=>{ if(c.offsetWidth>mx) mx=c.offsetWidth; }); ul.classList.remove('medir'); if(mx){ KT42.cw=mx+2; ul.style.setProperty('--cw',KT42.cw+'px'); } }
 function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), nA=D.curto[sa]||sa, nB=D.curto[sb]||sb;
   if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id);
   if(KT42.id!==j.id) return kt_carregando('o lance a lance');
@@ -1145,23 +1151,23 @@ function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.time
   const ICO={twoMade:'c2',threeMade:'c3',ftMade:'ll1',twoMiss:'e23',threeMiss:'e23',ftMiss:'ll0',oreb:'ro',dreb:'rd',ast:'ast',stl:'stl',blk:'blk',to:'to',foul:'falta'};
   const icoDe=e=>e.tipo==='stat'?(+e.v>0?ICO[e.campo]:''):({inicio:'quint',sub:'sub',quarto:'fimq'})[e.tipo]||'';   // ícones próprios do site (arquivos lal-*.webp)
   const item=e=>{ const T=(e.t||'').toUpperCase(), lado=T==='A'||T==='B'?T:'', c=T==='A'?ca:T==='B'?cb:'';
-    const df=e.tipo==='stat'&&+e.v>0&&DEF[e.campo]?DEF[e.campo]:0, pt=String(e.txt||'').split(' · '), ik=icoDe(e), cab0=pt.shift(), cab=ik?cab0.replace(/^[^\p{L}\p{N}#]+/u,''):cab0, det=pt.join(' · ')+(df?(pt.length?' · ':'')+'DEF +'+df:'');
+    const df=e.tipo==='stat'&&+e.v>0&&DEF[e.campo]?DEF[e.campo]:0, pt=String(e.txt||'').split(' · '), ik=icoDe(e), cab0=pt.shift(), cab=ik?cab0.replace(/^[^\p{L}\p{N}#]+/u,''):cab0, d1=pt[0]||'', d2=pt.slice(1).join(' · '), dfT=df?'DEF +'+df:'', det1=d2?d1:(d1&&dfT?d1+' · '+dfT:d1||dfT), det2=d2?(dfT?d2+' · '+dfT:d2):'';   // detalhe em até 2 linhas: jogador / onde (cartão mais curto)
     let cl=(lado?'lado'+lado:'neutro')+(e._pts?' gol':''); let st=c?`--c:${c};`:''; if(ani&&nAni<14){ cl+=' ent'; st+=`animation-delay:${(nAni++)*45}ms;`; } else if(!ani&&!novos.has(e.k)) cl+=' novo';
     const sty=st?` style="${st}"`:'';
-    if(!lado) return `<li class="${cl}"${sty}><span class="lalNt">${ik?`<img class="ico" src="lal-${ik}.webp" alt="">`:''}${e.rel?`<b>${esc(e.rel)}</b> · `:''}${esc(cab)}${det?' · '+esc(det):''}</span></li>`;
+    if(!lado) return `<li class="${cl}"${sty}><span class="lalNt">${ik?`<img class="ico" src="lal-${ik}.webp" alt="">`:''}${e.rel?`<b>${esc(e.rel)}</b> · `:''}${esc(cab)}${det1?' · '+esc(det1):''}${det2?' · '+esc(det2):''}</span></li>`;
     const tags=e._pts?`<span class="lalTags"><em class="lalTag ${e._tag[0]}">${esc(e._tag[1])}</em>${e._run>=6?`<em class="lalTag seq">🔥 ${e._run} a 0 seguidos</em>`:''}</span>`:'';
     const hr=e._pts?`<span class="lalHr"><small>${esc(e.rel||'')}</small><span class="pl"><b class="${T==='A'?'up':''}">${e._plc[0]}</b>-<b class="${T==='B'?'up':''}">${e._plc[1]}</b></span></span>`
       :`<span class="lalHr">${esc(e.rel||'')}${e.placar?`<small>${esc(e.placar)}</small>`:''}</span>`;
-    return `<li class="${cl}"${sty}><span class="lalCard"><i class="bar"></i><img class="esc" src="${esc(escudo(T==='A'?sa:sb))}" alt="">${ik?`<img class="ico" src="lal-${ik}.webp" alt="">`:''}<span class="lalT"><b>${esc(cab)}</b>${det?`<small>${esc(det)}</small>`:''}${tags}</span>${hr}</span></li>`; };
+    return `<li class="${cl}"${sty}><span class="lalCard"><i class="bar"></i><img class="esc" src="${esc(escudo(T==='A'?sa:sb))}" alt="">${ik?`<img class="ico" src="lal-${ik}.webp" alt="">`:''}<span class="lalT"><b>${esc(cab)}</b>${det1?`<small>${esc(det1)}</small>`:''}${det2?`<small>${esc(det2)}</small>`:''}${tags}</span>${hr}</span></li>`; };
   let li=''; [...new Set(vis.map(e=>e._q))].forEach(q=>{ const ev=vis.filter(e=>e._q===q), f=fimQ[q]||[0,0], i=iniQ[q]||[0,0], acabou=q<qMax||fim;
     li+=`<li class="lalQh"><span class="lalQp"><b>${q?NQ(q):'Antes do jogo'}</b>${q?(acabou?`<span>${q===qMax&&fim?'Fim de jogo':'Fim do quarto'}<strong>${f[0]}-${f[1]}</strong></span><small>no quarto ${f[0]-i[0]}-${f[1]-i[1]}</small>`:`<span class="vivo">● ao vivo<strong>${f[0]}-${f[1]}</strong></span>`):''}</span></li>`+ev.map(item).join(''); });
-  F.vistos=new Set(cron.map(e=>e.k)); const tr=F.troca; F.troca=0;
+  F.vistos=new Set(cron.map(e=>e.k)); const tr=F.troca; F.troca=0; setTimeout(kt42_lalLarg,0);
   const bq=(k,t)=>`<span class="q${(qt||null)===k?' on':''}" onclick="kt42_lalQ(${k===null?'':typeof k==='string'?`'${k}'`:k})">${t}</span>`;
   const bt=(l,s,n)=>`<span class="${F.t===l?'on':''}" onclick="kt42_lalT('${l}')"><img src="${esc(escudo(s))}" alt="">${esc(n)}</span>`;
   return `<div class="abaTopo">📋 Lance a lance · ${esc(nA)} x ${esc(nB)}</div>
     <div class="lalBar"><div class="arrBts">${[1,2,3,4].map(q=>bq(q,q+'º')).join('')}${temPR?bq('pr','PR'):''}${bq(null,'Todos')}</div>
     <div class="lalTm${F.t?' um':''}">${bt('A',sa,nA)}${bt('B',sb,nB)}</div></div>
-    ${li?`<ul class="lal lalN${tr?' troca':''}">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance neste filtro.</div>'}
+    ${li?`<ul class="lal lalN${tr?' troca':''}"${KT42.cw?` style="--cw:${KT42.cw}px"`:''}>${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance neste filtro.</div>'}
     <div class="abaNota">O mais novo em cima. 1º a 4º: só aquele quarto; Todos: o jogo inteiro, separado por quarto. Toque no escudo para ver só os lances daquele time (de novo, volta os dois). Nas cestas, o placar aparece grande, com quem lidera, empate, virada e sequência (6 pontos ou mais seguidos de um time só). O horário é o tempo que faltava no quarto. DEF = pontos para o Defensor do jogo (rebote defensivo +1, roubo +2, toco +2).</div>`; }
 /* Scout PRO 4.2 no Ao vivo: arremessos (local tocado na quadra) e +/- (quinteto inicial + substituições), a partir do lance a lance (Magno, 02/12/2026) */
 function kt42_lances(j){ if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id); return KT42.id===j.id?(KT42.lances||[]).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0)):null; }
