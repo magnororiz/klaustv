@@ -1026,7 +1026,7 @@ function kt_cardDesenha(){ if(!KT_CARD||!KT_ULT) return; const j=KT_ULT, m=j.met
   const doJogo=(xJ.min!==null?cel(kt_min(xJ.min),'MIN','Tempo de quadra (minutos:segundos), pelo relógio do Scout'):'')+cel(+p.pts||0,'PTS','Pontos')+aqC+sh('two','2P','Cestas de 2 pontos')+sh('three','3P','Cestas de 3 pontos')+sh('ft','LL','Lances livres')
     +(odC?`<div class="ci" title="Total de rebotes (ofensivos e defensivos)"><b class="lpValL">${+p.reb||0}<span class="lpOD"><span>${+p.oreb||0} ofens.</span><span>${+p.dreb||0} def.</span></span></b><span>TREB</span></div>`:cel(+p.reb||0,'REB','Rebotes'))   // rebote: total com ofensivo e defensivo empilhados ao lado, igual aos Líderes (Magno, 15/12/2026)
     +[['ast','AST','Assistências'],['stl','ROU','Roubos de bola'],['blk','TOC','Tocos'],['to','ERR','Erros (perdas de bola)'],['foul','FP','Faltas pessoais']].map(([k,s,d])=>cel(+p[k]||0,s,d)).join('')
-    +(xJ.pm!==null?cel(xJ.pm>0?'+'+xJ.pm:xJ.pm,'+/-','Saldo de pontos do time com o atleta em quadra'):'')+cel(+p.eff||0,'EF','Eficiência');
+    +(xJ.pm!==null?cel(xJ.pm>0?'+'+xJ.pm:xJ.pm,'+/-','Saldo de pontos do time com o atleta em quadra'):'')+cel(+p.eff||0,'EF','Eficiência')+cel(kt_efgTs(p).efg,'EFG%','Aproveitamento efetivo: arremessos de quadra com a bola de 3 valendo 1,5')+cel(kt_efgTs(p).ts,'TS%','Aproveitamento real: pontos por arremesso, contando os lances livres');
   // selos na janelinha (Magno, 20/11): MVP (maior eficiência) e Cestinha (mais pontos) do jogo, mesmo cálculo do Resumo; mudam sozinhos quando outro atleta assume a liderança
   const tdsC=jogadores(j,'A').concat(jogadores(j,'B')); const mvpC=tdsC.slice().sort(ordem('eff'))[0]; const ehMvp=!!(mvpC&&(+mvpC.eff||0)>0&&String(mvpC.reg)===KT_CARD.reg);
   const mxC=Math.max(0,...tdsC.map(x=>+x.pts||0)); const ehCes=mxC>0&&(+p.pts||0)===mxC; const parC=status(j)!=='final';
@@ -1181,8 +1181,8 @@ function kt_bsHTML(j,ja,jb,abas){
   const COLS=(temMin?[['min','MIN','Tempo de quadra (minutos:segundos), pelo relógio do Scout']]:[]).concat([['pts','PTS','Pontos']]).concat([['aq','AQ','Arremessos de quadra (2 e 3 pontos): certos/tentados e %'],['2p','2P','Cestas de 2 pontos: certas/tentadas e %'],['3p','3P','Cestas de 3 pontos: certas/tentadas e %'],['ll','LL','Lances livres: certos/tentados e %']])
     .concat(OD?[['oreb','REBO','Rebotes ofensivos'],['dreb','REBD','Rebotes defensivos'],['reb','TREB','Total de rebotes']]:[['reb','REB','Rebotes']])
     .concat([['ast','AST','Assistências'],['stl','ROU','Roubos de bola'],['blk','TOC','Tocos'],['to','ERR','Erros (perdas de bola)'],['foul','FP','Faltas pessoais']])
-    .concat(temPM?[['pm','+/-','Saldo de pontos do time com o atleta em quadra']]:[]).concat([['eff','EF','Eficiência']]);
-  const cel=(p,k,tot)=>k==='aq'?aq(p):k==='2p'?ar(p,'two'):k==='3p'?ar(p,'three'):k==='ll'?ar(p,'ft'):k==='pm'?(tot?'':sg(pmR[p.reg]||0)):k==='min'?(tot?'':kt_min(minR[p.reg]||0)):g(p,k);
+    .concat(temPM?[['pm','+/-','Saldo de pontos do time com o atleta em quadra']]:[]).concat([['eff','EF','Eficiência'],['efg','EFG%','Aproveitamento efetivo: arremessos de quadra com a bola de 3 valendo 1,5'],['ts','TS%','Aproveitamento real: pontos por arremesso, contando os lances livres']]);
+  const cel=(p,k,tot)=>k==='aq'?aq(p):k==='2p'?ar(p,'two'):k==='3p'?ar(p,'three'):k==='ll'?ar(p,'ft'):k==='pm'?(tot?'':sg(pmR[p.reg]||0)):k==='min'?(tot?'':kt_min(minR[p.reg]||0)):k==='efg'?kt_efgTs(p).efg:k==='ts'?kt_efgTs(p).ts:g(p,k);
   const linha=p=>{ const c=cor(p.sig), ab=`onclick="kt_card('${p.reg}','${p.lado}')" style="cursor:pointer"`;
     return `<tr><td class="c-num"><span class="num" style="background:${c};color:${txt(c)}">${esc(p.numero||'-')}</span></td><td class="hm"><img class="foto" src="${foto(p.reg)}" alt="" ${ab}></td>
       <td class="l nm" title="${esc(p.nome)}" ${ab}>${esc(kt_nome2(p.nome))}${p.apelido?'<span class="ap">'+esc(p.apelido)+'</span>':''}</td>${COLS.map(([k])=>`<td class="bs-${k}${k==='pm'?((pmR[p.reg]||0)>0?' pos':(pmR[p.reg]||0)<0?' neg':''):''}">${cel(p,k)}</td>`).join('')}</tr>`; };
@@ -1204,7 +1204,7 @@ function kt_bsHTML(j,ja,jb,abas){
   return `<div class="abaTopo">📋 Box Score · ${esc(D.curto[tA.sigla]||tA.sigla)} x ${esc(D.curto[tB.sigla]||tB.sigla)} · ${esc(cat)}${nmQ?' · '+nmQ:''}</div><div class="lpTudo">${abas}
     <div class="bsVolta"><span class="bsV" onclick="kt_lidBox(false)">← Voltar para Líderes</span>${barQ}</div>
     ${tabela(tA,ja,'A')}<div style="height:14px"></div>${tabela(tB,jb,'B')}</div>
-    <div class="abaNota">${BQ!==null?'<b>'+nmQ+':</b> números daquele quarto, tirados do lance a lance; correções feitas depois direto na estatística aparecem só em <b>Todos</b>. ':''}Box Score do jogo, com as estatísticas que o Scout marca. 1º a 4º: só aquele quarto; Todos: o jogo inteiro (total oficial). AQ = arremessos de quadra (2 e 3 pontos juntos), certos/tentados e a porcentagem embaixo. ${temMin?'MIN = tempo de quadra, contado pelo relógio do Scout com o quinteto inicial e as substituições (aproximado). ':''}${temPM?'+/- = saldo de pontos do time com o atleta em quadra. ':''}${temTit?'Titulares = quinteto inicial do jogo. ':''}Clique na foto ou no nome para abrir o cartão do jogador.</div>`;
+    <div class="abaNota">${BQ!==null?'<b>'+nmQ+':</b> números daquele quarto, tirados do lance a lance; correções feitas depois direto na estatística aparecem só em <b>Todos</b>. ':''}Box Score do jogo, com as estatísticas que o Scout marca. 1º a 4º: só aquele quarto; Todos: o jogo inteiro (total oficial). AQ = arremessos de quadra (2 e 3 pontos juntos), certos/tentados e a porcentagem embaixo. ${temMin?'MIN = tempo de quadra, contado pelo relógio do Scout com o quinteto inicial e as substituições (aproximado). ':''}${temPM?'+/- = saldo de pontos do time com o atleta em quadra. ':''}EFG% = aproveitamento efetivo (a bola de 3 vale 1,5 arremesso certo). TS% = aproveitamento real (pontos por arremesso, contando os lances livres). ${temTit?'Titulares = quinteto inicial do jogo. ':''}Clique na foto ou no nome para abrir o cartão do jogador.</div>`;
 }
 /* ---------- Aba Lance a lance (Scout PRO 4.1 · Magno, 26/11/2026) ----------
    Só leitura: o mesmo lance a lance do Scout, o mais novo em cima. Ao vivo vem do Firebase; depois do jogo, da planilha (aba Lances41). */
@@ -1343,6 +1343,9 @@ function kt42_quartos(j){ const L=kt42_lances(j); if(!L||!L.length) return null;
   KT42Q.k=ch; KT42Q.v=R; return R; }
 let KT_BSQ=null;   // quarto escolhido no Box Score (null = Todos)
 function kt_bsQ(q){ KT_BSQ=q||null; if(KT_ULT) kt_render(KT_ULT); }
+// aproveitamento (Magno, 15/12/2026): EFG% = (cestas de quadra + metade das de 3) ÷ arremessos de quadra; TS% = pontos ÷ (2 × (arremessos de quadra + 0,44 × lances livres tentados))
+function kt_efgTs(p){ const n=k=>+p[k]||0, fga=n('twoMade')+n('twoMiss')+n('threeMade')+n('threeMiss'), fta=n('ftMade')+n('ftMiss'), pts=2*n('twoMade')+3*n('threeMade')+n('ftMade'), den=2*(fga+0.44*fta);
+  const f=v=>v===null?'—':Math.round(v*100)+'%'; return {efg:f(fga?(n('twoMade')+n('threeMade')+0.5*n('threeMade'))/fga:null), ts:f(den?pts/den:null)}; }
 function kt_min(s){ s=Math.round(+s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 // tempo de quadra, +/- e titular de um atleta, para o Box Score e para a janelinha (Magno, 15/12/2026)
 function kt_extraJog(j,p){ const o={min:null,pm:null,tit:false}, k=String(p.numero||'').trim(), l=p.lado==='B'?'B':'A';
