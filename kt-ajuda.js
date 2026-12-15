@@ -5,9 +5,19 @@
    adm:true = só o perfil Dono vê.
    Regras: o botão "Ajuda" só aparece para quem está logado (html.ktLog), logo depois do 👤 Minha conta; os dois ficam presos na ponta direita da faixa do menu.
    Etapa 1: menu por assunto, perguntas e respostas, busca por palavra.
-   Etapa 2 (a fazer): "Minha dúvida não está aqui" envia a dúvida ao servidor (código AJ-0001…) e o servidor manda o e-mail ao Magno. */
+   Etapa 2 (Atualização 45, 14/12/2026): "Minha dúvida não está aqui" envia a dúvida ao servidor (acao enviarDuvida, com o token do login);
+   o servidor grava na aba "Ajuda" com código AJ-0001… e manda o e-mail ao Magno. */
 (function(){
   const C=window.KT_AJUDA; if(!C||window.KT_AJUDA_ON) return; window.KT_AJUDA_ON=1;
+  if(typeof window.KT_AJUDA_ENVIA!=='function') window.KT_AJUDA_ENVIA=async function(texto,pagina){
+    let tk=''; try{ tk=localStorage.getItem('klaustv_token_v1')||''; }catch(e){}
+    if(!tk) throw new Error('entre de novo com o seu login');
+    const r=await fetch('https://script.google.com/macros/s/AKfycbxJBusZKcHRLpV9_qG4Gs6_8b37Dp5lj5OSXXXdcMRNrRnrO_K1sLo3MiQQ_wEjDx-S/exec',
+      {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'enviarDuvida',token:tk,texto:texto,pagina:pagina})})
+      .then(x=>x.json()).catch(()=>null);
+    if(!r) throw new Error('sem resposta do servidor');
+    if(!r.ok) throw new Error(r.erro||'erro no servidor');
+    return {codigo:r.codigo}; };
   const logado=()=>document.documentElement.classList.contains('ktLog');
   const adm=()=>document.documentElement.classList.contains('ktDono');
   const css=`.ktAjBt{display:none;align-items:center;gap:5px;align-self:center;margin:0 4px;border:1px solid #ffd54f;background:#141414;color:#ffd54f;border-radius:99px;padding:3px 10px 3px 8px;font:700 12.5px Barlow,Arial,sans-serif;letter-spacing:.3px;cursor:pointer;white-space:nowrap;line-height:1.3}
