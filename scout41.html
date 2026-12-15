@@ -1545,6 +1545,13 @@ k41Lista(); k41Abre().then(()=>{ kt_ofPintar(); kt_pintarTrava(); kt_listarAnter
   if(K41.id&&!K41.bloq) fbCarrega();   // o Firebase carrega sempre; só manda lance com o ⭐ ligado
   if(K41.id&&KT_OFICIAL===KT_VER&&KT_JREF&&!kt_encerrado(KT_JREF)) setTimeout(kt_irScout,600);   // jogo ligado aqui: vai direto para o scout
   if(new URLSearchParams(location.search).get('editar')==='1'&&C.fim&&!C.edit){ history.replaceState(null,'','?jogo='+encodeURIComponent(K41.id)); kt_editarAnterior(); } });
+// Barra de espaço (Magno, 15/12/2026): depois de iniciado o jogo, para e solta o relógio, igual ao ▶/⏸.
+// Não vale dentro de campo de texto. O 1º início continua no ▶ (com o quinteto inicial marcado).
+function k41EhEspaco(e){ const a=e.target; return (e.code==='Space'||e.key===' ')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
+document.addEventListener('keydown',e=>{ if(!k41EhEspaco(e)) return; e.preventDefault(); e.stopPropagation(); if(e.repeat) return;
+  if(!(C.q>1||C.anda||restante(C.q,rawAgora())<DUR(C.q))) return aviso('Inicie o jogo no ▶ · depois a barra de espaço para e solta o relógio');
+  const b=document.getElementById('btPlay'); if(b) b.click(); },true);
+document.addEventListener('keyup',e=>{ if(k41EhEspaco(e)){ e.preventDefault(); e.stopPropagation(); } },true);
 </script>
 <script src="ajuda-scout41.js"></script><script src="kt-ajuda.js"></script>
 </body>
