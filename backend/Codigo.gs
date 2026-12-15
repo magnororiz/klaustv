@@ -69,6 +69,7 @@ function doPost(e) {
       case 'excluirExtra': return responder(excluirExtra(p.token, p));
       case 'statusBackup': return responder(statusBackup(p.token));
       case 'rodarBackup': return responder(rodarBackupSite(p.token));
+      case 'enviarDuvida': return responder(enviarDuvida(p.token, p.texto, p.pagina));
       case 'sair': CacheService.getScriptCache().remove('s_' + p.token); return responder({ ok: true });
       default: return responder({ ok: false, erro: 'Ação desconhecida.' });
     }
@@ -377,7 +378,7 @@ function modoTeste(token, id, ligar) {
      Se o horário do jogo for mudado no "💾 Salvar data", o rodo vale de novo para o horário novo.
    A verificação roda sozinha quando alguém abre o Ao vivo, o Scout ou a lista de jogos. */
 const HORAS_TRAVA_TESTE = 6;
-const ATUALIZACAO = 42;   // número da atualização do Apps Script · aparece no site (Magno, 02/12/2026): subir 1 a cada implantação nova
+const ATUALIZACAO = 45;   // número da atualização do Apps Script · aparece no site (Magno, 02/12/2026): subir 1 a cada implantação nova
 const MIN_ATIVO_RODO = 20;
 function horaJogo_(j) { const d = j.dataHora instanceof Date ? j.dataHora : new Date(String(j.dataHora || '').replace(' ', 'T')); return isNaN(d) ? null : d.getTime(); }
 function naJanela_(j) { const h = horaJogo_(j); return h !== null && Date.now() >= h - HORAS_TRAVA_TESTE * 3600e3; }
@@ -1345,4 +1346,45 @@ function corrigirHorariosKT() {
   const novo = v.map(l => { if (l[0] instanceof Date) { k++; return [dhTxt_(l[0], tz)]; } return [String(l[0] || '').replace(' ', 'T').slice(0, 16)]; });
   r.setNumberFormat('@'); r.setValues(novo); CacheService.getScriptCache().remove('lista');
   console.log('Fuso da planilha: ' + tz + ' | datas convertidas para texto: ' + k + ' de ' + n);
+}
+
+// ===== Balão de ajuda · E2: dúvida enviada pelo "Minha dúvida não está aqui" (Magno, 14/12/2026) =====
+// Grava na aba "Ajuda" do Banco do Site com código AJ-0001 (sequencial, único) e manda e-mail só para o Magno.
+// Só quem está logado envia; sem limite por hora; até 4.000 letras.
+const ABA_AJUDA = 'Ajuda';
+const EMAIL_AJUDA = 'magnororiz@gmail.com';
+function abaAjuda_() {
+  const ss = SpreadsheetApp.openById(PLANILHA_ID); let sh = ss.getSheetByName(ABA_AJUDA);
+  if (!sh) {
+    sh = ss.insertSheet(ABA_AJUDA);
+    sh.getRange(1, 1, 1, 10).setValues([['Código', 'Data', 'Usuário', 'Nome', 'E-mail', 'Página', 'Dúvida', 'Situação', 'Resposta', 'Respondida em']]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.getRange('A:J').setNumberFormat('@'); sh.setColumnWidth(7, 420); sh.setColumnWidth(9, 420);
+  }
+  return sh;
+}
+function textoSeguro_(t) { t = String(t || ''); return /^[=+\-@]/.test(t) ? "'" + t : t; }   // não vira fórmula na planilha
+function htmlSeguro_(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function enviarDuvida(token, texto, pagina) {
+  const u = daSessao(token); if (!u) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
+  texto = String(texto || '').trim(); pagina = String(pagina || '').trim().slice(0, 80) || '(sem página)';
+  if (texto.length < 5) return { ok: false, erro: 'Escreva a sua dúvida antes de enviar.' };
+  if (texto.length > 4000) return { ok: false, erro: 'A dúvida passou de 4.000 letras.' };
+  const sh = abaAjuda_(), n = sh.getLastRow() - 1; let maior = 0;
+  if (n > 0) sh.getRange(2, 1, n, 1).getValues().forEach(l => { const m = /^AJ-(\d+)$/.exec(String(l[0]).trim()); if (m) maior = Math.max(maior, +m[1]); });
+  const codigo = 'AJ-' + String(maior + 1).padStart(4, '0');   // o lock do doPost garante que dois envios juntos não pegam o mesmo número
+  const quando = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm');
+  const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u.email || '')) ? String(u.email) : '';
+  sh.appendRow([codigo, quando, u.usuario, textoSeguro_(u.nome), email, textoSeguro_(pagina), textoSeguro_(texto), 'Aberta', '', '']);
+  SpreadsheetApp.flush();
+  try {
+    const m = { to: EMAIL_AJUDA, name: 'Klaus TV', subject: 'Klaus TV — dúvida ' + codigo + ' (' + pagina + ')',
+      htmlBody: '<p><b>Nova dúvida pelo balão de ajuda</b></p>' +
+        '<p>Código: <b>' + codigo + '</b><br>Data: ' + quando + '<br>Página: ' + htmlSeguro_(pagina) +
+        '<br>Quem enviou: ' + htmlSeguro_(u.nome) + ' (' + htmlSeguro_(u.usuario) + ')' + (email ? '<br>E-mail: ' + htmlSeguro_(email) : '') + '</p>' +
+        '<p style="white-space:pre-wrap;border-left:3px solid #ffd54f;padding-left:10px">' + htmlSeguro_(texto) + '</p>' +
+        '<p style="color:#666">Para responder, diga ao Claude: "a resposta do ' + codigo + ' é …".</p>' };
+    if (email) m.replyTo = email;
+    MailApp.sendEmail(m);
+  } catch (err) { sh.getRange(sh.getLastRow(), 8).setValue('Aberta (e-mail não saiu: ' + err.message + ')'); }
+  return { ok: true, codigo: codigo };
 }
