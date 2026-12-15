@@ -356,16 +356,16 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .arrQ{width:100%;max-width:980px}.arrQ svg{width:100%;height:auto;display:block;border-radius:8px}
 .arrLeg{font-size:12px;color:#556;text-align:center;line-height:1.6}
 /* caixas de jogadores da aba Arremessos (Magno, 14/12/2026) */
-.arrMeio{display:flex;gap:10px;align-items:flex-start;justify-content:center;width:100%;max-width:1400px}
-.arrMeio .arrQ{flex:1 1 auto;min-width:0}
-.arrLista{flex:0 0 210px;background:#0e1f3d;border:1px solid #2c4a80;border-radius:10px;overflow:hidden;color:#e8eefc;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.arrMeio{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:center;width:100%;max-width:980px}
+.arrMeio .arrQ{order:-1;flex:0 0 100%;min-width:0}   /* quadra em cima, do tamanho de antes; caixas embaixo, cada uma sob a metade do seu time (Magno, 14/12/2026) */
+.arrLista{flex:1 1 300px;display:grid;grid-template-columns:1fr 1fr;column-gap:4px;align-content:start;background:#0e1f3d;border:1px solid #2c4a80;border-radius:10px;overflow:hidden;color:#e8eefc;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .arrLTop{display:flex;align-items:center;gap:8px;padding:7px 10px;font:700 14px 'Oswald','Arial Narrow',Arial;letter-spacing:1px;text-transform:uppercase}
 .arrLTop img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 0 2px rgba(0,0,0,.85))}
 .arrLBts{display:flex;gap:6px;padding:7px 8px;border-bottom:1px solid #2c4a80}
 .arrLBts span{flex:1;text-align:center;padding:4px 0;border-radius:14px;border:1px solid #4f86f7;background:#1c2738;color:#cfe0ff;font-weight:700;font-size:12px;cursor:pointer;user-select:none}
 .arrLBts span:hover{background:#1e5bd8;color:#fff}
 .arrJ{display:flex;align-items:center;gap:7px;padding:5px 8px;border-bottom:1px solid rgba(79,134,247,.18)}
-.arrJ:last-child{border-bottom:none}
+.arrLTop,.arrLBts,.arrJv{grid-column:1/-1}
 .arrJ.off{opacity:.4}
 .arrCam{flex:none;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px 'Oswald','Arial Narrow',Arial;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .arrNm{flex:1;min-width:0;font-weight:700;line-height:1.15;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -376,7 +376,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .arrSw i{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
 .arrSw.on{background:#2ee66b}.arrSw.on i{left:15px}
 .arrJv{padding:10px;color:#9fb3d9;text-align:center;font-size:12px}
-@media(max-width:900px){.arrMeio{flex-wrap:wrap}.arrMeio .arrQ{order:-1;flex-basis:100%}.arrLista{flex:1 1 220px}}
+@media(max-width:640px){.arrLista{flex-basis:100%;grid-template-columns:1fr}}
 /* selo do modelo de scout do jogo (Magno, 01/12/2026) */.vSelo{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:.5px;white-space:nowrap;border:1px solid}.vS40{background:#16233d;color:#9fc3ff;border-color:#3d5f99}.vS41{background:#0d3b1f;color:#7ee2a1;border-color:#2f8f55}.vS42{background:#33164a;color:#e0b3ff;border-color:#8a4bb8}
 .vivo41{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#0d3b1f;color:#7ee2a1;border:1px solid #2f8f55;font-size:11px;font-weight:700;vertical-align:middle}
 
