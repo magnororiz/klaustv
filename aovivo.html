@@ -1237,7 +1237,23 @@ function kt41_lances(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.
 function kt41_rest(q,raw,anc){ const dur=q<=4?600:300, A=(anc&&anc[q])||[[0,0]]; let i=A.length-1; while(i>0&&A[i][0]>raw) i--;
   const [r0,j0]=A[i], nx=A[i+1], jg=nx&&nx[0]>r0?j0+(raw-r0)*(nx[1]-j0)/(nx[0]-r0):j0+(raw-r0); const x=Math.max(0,Math.round(dur-jg));
   return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'); }
-function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), {log,anc}=kt41_lances(j);
+function kt_lalHTML(j){ return kt_lal42HTML(j,kt41_comoLances42(j)); }   // 4.1 com o mesmo visual do 4.2 (Magno, 15/12/2026); o desenho antigo fica abaixo, sem uso
+/* Lance a lance do Scout 4.1 no formato do 4.2 (Magno, 15/12/2026): cada lance do 4.1 vira um lance do 4.2 (quarto, horário, placar, time, ícone)
+   e passa pelo mesmo desenho do 4.2 (cartões, ícones, filtros de quarto e de time). Só muda o visual: os dados do 4.1 continuam os mesmos. */
+function kt41_comoLances42(j){ const {log,anc}=kt41_lances(j); const NQ=q=>q<=4?q+'º Q':(q-4)+'ª PR';
+  const AC=[[/^([23]) pontos convertido /,m=>m[1]==='3'?'threeMade':'twoMade'],[/^([23]) pontos perdido /,m=>m[1]==='3'?'threeMiss':'twoMiss'],
+    [/^Rebote ofensivo /,()=>'oreb'],[/^Rebote defensivo /,()=>'dreb'],[/^Assistência /,()=>'ast'],[/^Roubo de bola /,()=>'stl'],
+    [/^Turnover \(erro\) /,()=>'to'],[/^Toco /,()=>'blk'],[/^Lance livre /,(m,e)=>/^[1-9]/.test(String(e.a||''))?'ftMade':'ftMiss'],[/^\dª falta /,()=>'foul']];
+  return log.slice().reverse().map((e,i)=>{ const q=+e.q||0, nm=String(e.nm||''), a=String(e.a||''), T=e.t==='a'?'A':e.t==='b'?'B':'';
+    const o={k:'41_'+i+'_'+(e.real||0),ts:+e.real||0,q:q?NQ(q):'',rel:q?kt41_rest(q,+e.raw||0,anc):'',placar:e.pl||'',t:T,tipo:'',txt:''};
+    if(e.k==='cr'||/rel[oó]gio/i.test(nm+' '+a)){ o.tipo='relogio'; return o; }   // acerto do relógio não aparece (igual ao 4.2)
+    const ac=AC.find(([r])=>r.test(nm));
+    if(ac){ const m=nm.match(ac[0]); o.tipo='stat'; o.campo=ac[1](m,e); o.v=1; o.txt=m[0].trim()+' · '+nm.slice(m[0].length)+(a?' · '+a:''); }
+    else if(e.k==='sb'){ o.tipo='sub'; o.txt=nm+(a?' · '+a:''); }
+    else if(e.k==='qt'&&/^Fim d/.test(a)){ o.tipo='quarto'; o.txt=a; }
+    else o.txt=nm?nm+(a?' · '+a:''):a;
+    return o; }); }
+function kt_lalHTML_antigo(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), {log,anc}=kt41_lances(j);
   const NQ=q=>q<=4?q+'º Q':(q-4)+'ª PR';
   const dfL=nm=>window.KTPremios?KTPremios.defLance(nm):0;   // pontos do Defensor do jogo no lance (REBD +1 · ROU +2 · TOC +2) · Magno, 30/11/2026
   const li=log.filter(e=>!/rel[oó]gio/i.test(String(e.nm||''))).map(e=>{ const c=e.t==='a'?ca:e.t==='b'?cb:'';   // sem lances de relógio (Magno, 15/12/2026)
@@ -1265,16 +1281,16 @@ function kt42_lalT(t){ KT42.f.t=KT42.f.t===t?null:t; KT42.f.troca=1; if(KT_ULT) 
 // largura dos cartões = a do maior cartão (texto numa linha só), sem esticar até a borda (Magno, 15/12/2026)
 function kt42_lalLarg(){ const ul=document.querySelector('.lalN'); if(!ul) return; ul.classList.add('medir'); let mx=0;
   ul.querySelectorAll('.lalCard').forEach(c=>{ if(c.offsetWidth>mx) mx=c.offsetWidth; }); ul.classList.remove('medir'); if(mx){ KT42.cw=mx+2; ul.style.setProperty('--cw',KT42.cw+'px'); } }
-function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), nA=D.curto[sa]||sa, nB=D.curto[sb]||sb;
-  if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id);
-  if(KT42.id!==j.id) return kt_carregando('o lance a lance');
+function kt_lal42HTML(j,ext){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), nA=D.curto[sa]||sa, nB=D.curto[sb]||sb;   // ext = lances do 4.1 já no formato do 4.2 (Magno, 15/12/2026)
+  if(!ext){ if(KT42.id!==j.id||status(j)==='vivo') kt42_carrega(j.id);
+  if(KT42.id!==j.id) return kt_carregando('o lance a lance'); }
   const F=KT42.f; if(F.jogo!==j.id){ F.jogo=j.id; F.q=null; F.t=null; F.vistos=null; }
   const DEF={dreb:1,stl:2,blk:2}, PT={twoMade:2,threeMade:3,ftMade:1};
   const plc=s=>{ const r=String(s||'').match(/(\d+)\s*x\s*(\d+)/); return r?[+r[1],+r[2]]:null; };
   const qn=s=>{ const r=String(s||'').match(/(\d+)\s*º\s*Q/); if(r) return +r[1]; const p=String(s||'').match(/(\d+)\s*ª\s*PR/); return p?4+(+p[1]):0; };
   const NQ=q=>q<=4?q+'º quarto':(q-4)+'ª prorrogação';
   // em ordem do jogo: quem lidera, virada, empate, sequência (pontos seguidos de um time só)
-  const cron=(KT42.lances||[]).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0));
+  const cron=(ext||KT42.lances||[]).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0));
   let sA=0,sB=0,sinal=0,run={t:null,p:0}; const iniQ={},fimQ={};
   cron.forEach(e=>{ const q=qn(e.q); e._q=q; if(q&&!(q in iniQ)) iniQ[q]=[sA,sB];
     const p=plc(e.placar), pts=e.tipo==='stat'&&+e.v>0&&PT[e.campo]?PT[e.campo]:0; e._pts=0;
