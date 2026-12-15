@@ -2512,6 +2512,13 @@ window.k42RelQuarto=function(){ if(bloq()) return avisa('Este jogo está só par
   const ot=confirm('Fim do '+NQ(q)+'.\n\nVai ter prorrogação?\n\nOK = SIM (abre a prorrogação de 05:00, esperando o ▶)\nCancelar = NÃO (fim de jogo)');
   if(ot){ C.q=q+1; C.rest=DUR(C.q); grava(); desenha(); LL('quarto','⏱️ Prorrogação · '+NQ(C.q)+' (05:00)'); return avisa('⏱️ Prorrogação aberta · toque ▶ para começar'); }
   if(q>4) fecha40(5); C.fim=true; C.rest=0; grava(); desenha(); LL('fim','🏁 Fim de jogo no relógio'); avisa('🏁 Fim de jogo no relógio · para gravar, use o Finalizar jogo'); };
+// Barra de espaço (Magno, 15/12/2026): depois de iniciado o jogo, para e solta o relógio, igual ao ▶/⏸.
+// Não vale dentro de campo de texto. O 1º início continua no ▶.
+const ehEspaco=e=>{ const a=e.target; return (e.code==='Space'||e.key===' ')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); };
+document.addEventListener('keydown',e=>{ if(!ehEspaco(e)) return; e.preventDefault(); e.stopPropagation(); if(e.repeat) return; if(chave()!==CH) ler();
+  if(!(C.q>1||C.anda||C.rest<DUR(C.q))) return avisa('Inicie o jogo no ▶ · depois a barra de espaço para e solta o relógio');
+  const b=document.getElementById('k42RelPl'); if(b) b.click(); },true);
+document.addEventListener('keyup',e=>{ if(ehEspaco(e)){ e.preventDefault(); e.stopPropagation(); } },true);
 ler(); setInterval(desenha,250); desenha();
 })();
 </script>
