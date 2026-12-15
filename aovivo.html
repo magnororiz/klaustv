@@ -540,7 +540,7 @@ function kt41_planilha(j){ const v41=kt_eh41(j);
   kt41_aplica(j); }
 // arremessos: do Firebase (na hora) ou, sem ele, do lance a lance guardado na planilha (aba Lances41)
 async function kt41_marcasPlanilha(id){ if(KT41.marcasPlT&&Date.now()-KT41.marcasPlT<15000&&KT41.marcasPl&&KT41.marcasPl.id===id) return; KT41.marcasPlT=Date.now();
-  const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(r.ok&&KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('41',id,KT41.marcasPl); if(['arr','lal'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
+  const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(r.ok&&KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('41',id,KT41.marcasPl); if(['arr','lal','box'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
 function kt41_marcas(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado; if(d&&d.marcas) return Object.values(d.marcas).filter(Boolean);
   if(!KT41.marcasPl||KT41.marcasPl.id!==j.id||status(j)==='vivo') kt41_marcasPlanilha(j.id); return (KT41.marcasPl&&KT41.marcasPl.id===j.id)?KT41.marcasPl.m:[]; }
 function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta os dois times (Magno, 14/12/2026); a escolha de jogadores continua
@@ -935,7 +935,8 @@ function kt_abasDe(j){ const m=(j&&j.meta)||{}; const nm=l=>{ const t=m['time'+l
   const v42=kt_modelo(j)==='4.2'; // 4.2: aba Lance a lance (Magno, 02/12/2026)
   const v41=kt_eh41(j); // jogo do Scout 4.1 ganha a aba Arremessos depois de Líderes (Magno, 25/11/2026)
   // 4.1 (Magno, 26/11/2026): + Lance a lance e +/- depois de Arremessos; sem a aba Medalhas
-  return KT_ABAS.slice(0,2).concat(v41?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:v42?[['arr','Arremessos'],['lal','Lance a lance'],['pm','+/-']]:[],KT_ABAS.slice(2,3),[['tA',nm('A')],['tB',nm('B')]],KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
+  // 15/12/2026 (Magno): sem a aba +/- e sem as abas dos dois times; aba Box Score logo depois de Líderes
+  return KT_ABAS.slice(0,2).concat([['box','Box Score']],(v41||v42)?[['arr','Arremessos'],['lal','Lance a lance']]:[],KT_ABAS.slice(2,3),KT_ABAS.slice(3).filter(([k])=>!(v41&&k==='med'))); } // Resumo · Líderes · Times · times do jogo (Magno, 20/11)
 let KT_CONF='todos', KT_ORDMED='G', KT_ABA='res', KT_CES=null, KT_HIS=null, KT_HIS_T=0, KT_CLA=null, KT_ORDCES='4', KT_CARREG={};
 function kt_aba(k){ KT_ABA=k; if(KT_ULT) kt_render(KT_ULT); }
 // Abas guardadas no aparelho (localStorage): aparecem na hora e são atualizadas em segundo plano. Sem mensagem nem permissão.
@@ -1105,7 +1106,8 @@ document.addEventListener('click',e=>{ const th=e.target.closest&&e.target.close
 let KT_LIDK='eff';   // aba escolhida em Líderes da partida (começa em Eficiência)
 let KT_LIDBOX=false;   // Box Score aberto dentro de Líderes (Magno, 15/12/2026)
 function kt_lidK(k){ KT_LIDK=k; KT_LIDBOX=false; if(KT_ULT) kt_render(KT_ULT); }
-function kt_lidBox(v){ KT_LIDBOX=v!==false; KT_BSQ=null; if(KT_ULT) kt_render(KT_ULT); const a=document.querySelector('.lpAbas'); if(a) a.scrollIntoView({block:'start'}); }
+function kt_lidBox(v){ KT_LIDBOX=false; if(v!==false){ KT_BSQ=null; KT_ABA='box'; }   // botões Box Score dos Líderes levam para a aba Box Score (Magno, 15/12/2026)
+  if(KT_ULT) kt_render(KT_ULT); const a=document.querySelector('.lpAbas'); if(a) a.scrollIntoView({block:'start'}); }
 function kt_lidHTML(j,ja,jb){
   const RB=kt_eh41(j)?'TREB':'REB';   // jogo do 4.1: rebote total = REBO + REBD, sigla TREB (Magno, 26/11/2026)
   const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, todos=ja.concat(jb), cat=j.categoria;
@@ -1214,7 +1216,7 @@ function kt_bsHTML(j,ja,jb,abas){
     <tr class="bsTot"><td></td><td class="hm"></td><td class="l">TOTAL DA EQUIPE</td>${COLS.map(([k])=>`<td class="bs-${k}">${cel(o,k,true)}</td>`).join('')}</tr></table></div>
     <div class="bsEst"><b>Estatísticas da equipe</b>${est.map(([n,v])=>`<span>${n}: <strong>${v}</strong></span>`).join('')}</div></div>`; };
   return `<div class="abaTopo">📋 Box Score · ${esc(D.curto[tA.sigla]||tA.sigla)} x ${esc(D.curto[tB.sigla]||tB.sigla)} · ${esc(cat)}${nmQ?' · '+nmQ:''}</div><div class="lpTudo">${abas}
-    <div class="bsVolta"><span class="bsV" onclick="kt_lidBox(false)">← Voltar para Líderes</span>${barQ}</div>
+    <div class="bsVolta">${abas?'<span class="bsV" onclick="kt_lidBox(false)">← Voltar para Líderes</span>':'<span></span>'}${barQ}</div>
     ${tabela(tA,ja,'A')}<div style="height:14px"></div>${tabela(tB,jb,'B')}</div>
     <div class="abaNota">${BQ!==null?'<b>'+nmQ+':</b> números daquele quarto, tirados do lance a lance; correções feitas depois direto na estatística aparecem só em <b>Todos</b>. ':''}Box Score do jogo, com as estatísticas que o Scout marca. 1º a 4º: só aquele quarto; Todos: o jogo inteiro (total oficial). AQ = arremessos de quadra (2 e 3 pontos juntos), certos/tentados e a porcentagem embaixo. ${temMin?'MIN = tempo de quadra, contado pelo relógio do Scout com o quinteto inicial e as substituições (aproximado). ':''}${temPM?'+/- = saldo de pontos do time com o atleta em quadra. ':''}EFG% = aproveitamento efetivo (a bola de 3 vale 1,5 arremesso certo). TS% = aproveitamento real (pontos por arremesso, contando os lances livres). EFG% e TS% em cinza: o jogador tentou menos de 5% dos arremessos do time naquele período (amostra pequena). ${temTit?'Titulares = quinteto inicial do jogo. ':''}Clique na foto ou no nome para abrir o cartão do jogador.</div>`;
 }
@@ -1230,7 +1232,7 @@ function kt41_rest(q,raw,anc){ const dur=q<=4?600:300, A=(anc&&anc[q])||[[0,0]];
 function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, [ca,cb]=kt_coresTimes(sa,sb), {log,anc}=kt41_lances(j);
   const NQ=q=>q<=4?q+'º Q':(q-4)+'ª PR';
   const dfL=nm=>window.KTPremios?KTPremios.defLance(nm):0;   // pontos do Defensor do jogo no lance (REBD +1 · ROU +2 · TOC +2) · Magno, 30/11/2026
-  const li=log.map(e=>{ const c=e.t==='a'?ca:e.t==='b'?cb:'';
+  const li=log.filter(e=>!/rel[oó]gio/i.test(String(e.nm||''))).map(e=>{ const c=e.t==='a'?ca:e.t==='b'?cb:'';   // sem lances de relógio (Magno, 15/12/2026)
     return `<li class="lal-${esc(e.k||'')}"><span class="lalH">${e.q?esc(NQ(+e.q))+' · '+kt41_rest(+e.q,+e.raw||0,anc):''}${e.pl?'<br>'+esc(e.pl):''}</span><span class="lalD"${c?` style="background:${c}"`:''}></span><span class="lalT"><b>${esc(e.nm||'')}</b>${e.a?`<small>${esc(e.a)}${dfL(e.nm)?' · DEF +'+dfL(e.nm):''}</small>`:''}</span></li>`; }).join('');
   return `<div class="abaTopo">📋 Lance a lance · ${esc(D.curto[sa]||sa)} x ${esc(D.curto[sb]||sb)}</div>
     ${li?`<ul class="lal">${li}</ul>`:'<div class="vazio" style="padding:24px">Nenhum lance registrado ainda.</div>'}
@@ -1239,7 +1241,7 @@ function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB|
    Lê os lances do jogo no servidor (planilha "Klaus TV - Lance a lance 4.2"); o mais novo em cima; atualiza a cada 5 s com o jogo ao vivo. */
 const KT42={id:null,lances:null,t:0,busy:false};
 async function kt42_carrega(id){ if(KT42.busy) return; if(KT42.id===id&&Date.now()-KT42.t<5000) return; KT42.busy=true;
-  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('42',id,KT42.lances); if(['lal','arr','pm'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
+  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('42',id,KT42.lances); if(['lal','arr','pm','box'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
   finally{ KT42.busy=false; } }
 /* Dados do jogo (Arremessos, Lance a lance, +/-) baixados ao abrir o jogo e guardados no aparelho: jogo encerrado reabre na hora e atualiza em segundo plano; guarda só os 6 últimos (Magno, 15/12/2026) */
 function kt_lalGuarda(pre,id,dado){ try{ const k='ktLal'+pre+'_'; localStorage.setItem(k+id,JSON.stringify({t:Date.now(),d:dado}));
@@ -1275,7 +1277,7 @@ function kt_lal42HTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.time
     if(p){ sA=p[0]; sB=p[1]; } if(q) fimQ[q]=[sA,sB]; });
   const qs=[...new Set(cron.map(e=>e._q).filter(Boolean))].sort((a,b)=>a-b), qMax=qs.length?qs[qs.length-1]:0, temPR=qs.some(q=>q>4), fim=status(j)!=='vivo';
   const qt=F.q==='pr'&&!temPR?null:F.q;
-  const vis=cron.filter(e=>(!qt||(qt==='pr'?e._q>4:e._q===qt))&&(!F.t||(e.t||'').toUpperCase()===F.t)).reverse();
+  const vis=cron.filter(e=>e.tipo!=='relogio'&&(!qt||(qt==='pr'?e._q>4:e._q===qt))&&(!F.t||(e.t||'').toUpperCase()===F.t)).reverse();   // sem "Relógio correndo/parado" (Magno, 15/12/2026)
   const ani=F.vistos===null, novos=F.vistos||new Set(); let nAni=0;
   const ICO={twoMade:'c2',threeMade:'c3',ftMade:'ll1',twoMiss:'e23',threeMiss:'e23',ftMiss:'ll0',oreb:'ro',dreb:'rd',ast:'ast',stl:'stl',blk:'blk',to:'to',foul:'falta'};
   const icoDe=e=>e.tipo==='stat'?(+e.v>0?ICO[e.campo]:''):({inicio:'quint',sub:'sub',quarto:'fimq'})[e.tipo]||'';   // ícones próprios do site (arquivos lal-*.webp)
@@ -1459,11 +1461,12 @@ function kt_abaHTML(j,ja,jb){
   if(KT_ABA==='pre') return kt_preHTML();
   if(KT_ABA==='arr'){ if(kt_eh41(j)||kt_modelo(j)==='4.2') return kt_arrHTML(j); KT_ABA='res'; }
   if(KT_ABA==='lal'&&kt_modelo(j)==='4.2') return kt_lal42HTML(j);
-  if(KT_ABA==='pm'&&kt_modelo(j)==='4.2') return kt_pmHTML(j,ja,jb);
-  if(KT_ABA==='lal'||KT_ABA==='pm'){ if(kt_eh41(j)) return KT_ABA==='lal'?kt_lalHTML(j):kt_pmHTML(j,ja,jb); KT_ABA='res'; }
+  if(KT_ABA==='pm') KT_ABA='res';   // aba +/- saiu; o +/- segue no Box Score (Magno, 15/12/2026)
+  if(KT_ABA==='lal'){ if(kt_eh41(j)) return kt_lalHTML(j); KT_ABA='res'; }
   if(KT_ABA==='med'&&kt_eh41(j)) KT_ABA='res';   // 4.1 não tem Medalhas
   if(KT_ABA==='lid') return kt_lidHTML(j,ja,jb);
-  if(KT_ABA==='tA'||KT_ABA==='tB') return kt_timeHTML(j,KT_ABA==='tA'?'A':'B');
+  if(KT_ABA==='box') return kt_bsHTML(j,ja,jb,'');   // aba Box Score (Magno, 15/12/2026)
+  if(KT_ABA==='tA'||KT_ABA==='tB') KT_ABA='res';   // abas dos times saíram (Magno, 15/12/2026)
   const cat=j.categoria, m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB||{}).sigla, todos=ja.concat(jb);
   if(KT_ABA==='ces'){
     if(!KT_CES||!KT_NOVO.ces){ kt_abaCarregar('ces'); if(!KT_CES) return kt_carregando('os cestinhas'); }
