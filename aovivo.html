@@ -355,6 +355,28 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .arrNum{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#334}.arrNum b{font-size:18px;color:#000}
 .arrQ{width:100%;max-width:980px}.arrQ svg{width:100%;height:auto;display:block;border-radius:8px}
 .arrLeg{font-size:12px;color:#556;text-align:center;line-height:1.6}
+/* caixas de jogadores da aba Arremessos (Magno, 14/12/2026) */
+.arrMeio{display:flex;gap:10px;align-items:flex-start;justify-content:center;width:100%;max-width:1400px}
+.arrMeio .arrQ{flex:1 1 auto;min-width:0}
+.arrLista{flex:0 0 210px;background:#0e1f3d;border:1px solid #2c4a80;border-radius:10px;overflow:hidden;color:#e8eefc;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.arrLTop{display:flex;align-items:center;gap:8px;padding:7px 10px;font:700 14px 'Oswald','Arial Narrow',Arial;letter-spacing:1px;text-transform:uppercase}
+.arrLTop img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 0 2px rgba(0,0,0,.85))}
+.arrLBts{display:flex;gap:6px;padding:7px 8px;border-bottom:1px solid #2c4a80}
+.arrLBts span{flex:1;text-align:center;padding:4px 0;border-radius:14px;border:1px solid #4f86f7;background:#1c2738;color:#cfe0ff;font-weight:700;font-size:12px;cursor:pointer;user-select:none}
+.arrLBts span:hover{background:#1e5bd8;color:#fff}
+.arrJ{display:flex;align-items:center;gap:7px;padding:5px 8px;border-bottom:1px solid rgba(79,134,247,.18)}
+.arrJ:last-child{border-bottom:none}
+.arrJ.off{opacity:.4}
+.arrCam{flex:none;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px 'Oswald','Arial Narrow',Arial;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.arrNm{flex:1;min-width:0;font-weight:700;line-height:1.15;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arrNm:hover{text-decoration:underline}
+.arrNm small{display:block;font-weight:400;font-size:11px;color:#9fb3d9;overflow:hidden;text-overflow:ellipsis}
+.arrQt{flex:none;font-size:11px;color:#9fb3d9;font-weight:700}
+.arrSw{flex:none;width:30px;height:17px;border-radius:9px;background:#3a4660;position:relative;cursor:pointer;transition:background .15s}
+.arrSw i{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
+.arrSw.on{background:#2ee66b}.arrSw.on i{left:15px}
+.arrJv{padding:10px;color:#9fb3d9;text-align:center;font-size:12px}
+@media(max-width:900px){.arrMeio{flex-wrap:wrap}.arrMeio .arrQ{order:-1;flex-basis:100%}.arrLista{flex:1 1 220px}}
 /* selo do modelo de scout do jogo (Magno, 01/12/2026) */.vSelo{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:.5px;white-space:nowrap;border:1px solid}.vS40{background:#16233d;color:#9fc3ff;border-color:#3d5f99}.vS41{background:#0d3b1f;color:#7ee2a1;border-color:#2f8f55}.vS42{background:#33164a;color:#e0b3ff;border-color:#8a4bb8}
 .vivo41{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#0d3b1f;color:#7ee2a1;border:1px solid #2f8f55;font-size:11px;font-weight:700;vertical-align:middle}
 
@@ -415,13 +437,19 @@ async function kt41_marcasPlanilha(id){ if(KT41.marcasPlT&&Date.now()-KT41.marca
   const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(['arr','lal'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
 function kt41_marcas(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado; if(d&&d.marcas) return Object.values(d.marcas).filter(Boolean);
   if(!KT41.marcasPl||KT41.marcasPl.id!==j.id||status(j)==='vivo') kt41_marcasPlanilha(j.id); return (KT41.marcasPl&&KT41.marcasPl.id===j.id)?KT41.marcasPl.m:[]; }
-function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta tudo: acertos e erros dos dois times (Magno, 14/12/2026)
+function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta os dois times (Magno, 14/12/2026); a escolha de jogadores continua
 // escudo na quadra (Magno, 14/12/2026): mostra só aquele time, com o filtro que estiver (Acertos, Erros ou Ambos); tocar de novo no mesmo escudo volta os dois
 function kt41_time(l){ KT41.filtro.time=KT41.filtro.time===l?null:l; if(KT_ULT) kt_render(KT_ULT); }
+/* jogadores ao lado da quadra (Magno, 14/12/2026): cada jogador liga/desliga (chave); tocar na camisa ou no nome deixa só ele na quadra (tocar de novo volta todos); Todos / Nenhum por time */
+function kt41_jog(k){ const o=KT41.filtro.off; if(o[k]) delete o[k]; else o[k]=1; if(KT_ULT) kt_render(KT_ULT); }
+function kt41_solo(k){ const F=KT41.filtro, ks=F.chaves||[]; const so=!F.off[k]&&ks.every(x=>x===k||F.off[x]);
+  F.off={}; if(!so) ks.forEach(x=>{ if(x!==k) F.off[x]=1; }); F.time=null; if(KT_ULT) kt_render(KT_ULT); }
+function kt41_todos(l,on){ const F=KT41.filtro; (F.chaves||[]).forEach(x=>{ if(x[0]===l){ if(on) delete F.off[x]; else F.off[x]=1; } }); if(on&&F.time&&F.time!==l) F.time=null; if(KT_ULT) kt_render(KT_ULT); }
 // quadra inteira (Magno, 25/11/2026): metade esquerda = time A (escudo dele), metade direita = time B; cada time com seus acertos e erros.
 // Filtro: Acertos · Erros · Ambos. As duas metades são a mesma meia quadra do Scout 4.1, uma virada para cada lado.
 function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
-  const ver=KT41.filtro.ver||'amb', tm=KT41.filtro.time||null, E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
+  const F=KT41.filtro; if(F.jogo!==j.id){ F.jogo=j.id; F.off={}; F.time=null; F.ver=F.ver||'amb'; } F.off=F.off||{};   // outro jogo: começa tudo ligado
+  const ver=F.ver||'amb', tm=F.time||null, E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
   const S=40,W=15*S,Mm=14*S,cx=W/2,K=1.28,y=v=>v*S*K,cy=y(1.575),r3=6.75*S,yq=y(1.575+Math.sqrt(6.75**2-6.6**2)),x1=.9*S,x2=W-.9*S,ry3=r3*K,gw=4.9*S,gh=y(5.8),rl=1.7*S,rlY=rl,L='#e8e8e8';
   const meia=`<path d="M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0Z" fill="#fff" fill-opacity=".03"/><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}" fill="#173f86"/>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 0 ${cx+rl} ${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 1 ${cx+rl} ${gh}" stroke-dasharray="14 12"/>
@@ -430,8 +458,12 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
   // arremessos no mesmo lugar (ex.: errou, pegou o rebote e acertou): ficam lado a lado, encostados, em vez de um tampar o outro (Magno, 26/11/2026)
   const espalha=L=>{ const g=[]; L.forEach(x=>{ const y=Math.min(x.y,Mm-6), gr=g.find(c=>Math.hypot(c.x-x.x,c.y-y)<20); if(gr){ gr.m.push(x); } else g.push({x:x.x,y,m:[x]}); });
     const out=[]; g.forEach(c=>{ c.m.sort((p,q)=>(q.ok?1:0)-(p.ok?1:0)); const n=c.m.length; c.m.forEach((x,i)=>out.push(Object.assign({},x,{px:c.x+(i-(n-1)/2)*21,py:c.y}))); }); return out; };
-  const pts=l=>(tm&&tm!==l)?'':espalha(M.filter(x=>(x.t||'a').toUpperCase()===l&&(ver==='amb'||(ver==='ok')===!!x.ok))).map(x=>{ const c=x.ok?'#2ee66b':'#ff3b3b';
-    return `<circle cx="${x.px}" cy="${x.py}" r="10" fill="${c}" stroke="#000" stroke-opacity=".5" stroke-width="1.5"><title>${esc(nm(l))} · ${x.ok?'acerto':'erro'}${x.n?' · camisa '+esc(x.n):''}${x.z?' · '+esc(x.z):''}${x.q?' · '+(x.q<=4?x.q+'º Q':(x.q-4)+'ª PR'):''}</title></circle>`; }).join('');
+  const cam=x=>String(x.n==null?'':x.n).trim(), chave=(l,n)=>l+'|'+n;
+  const pts=l=>(tm&&tm!==l)?'':espalha(M.filter(x=>(x.t||'a').toUpperCase()===l&&!F.off[chave(l,cam(x))]&&(ver==='amb'||(ver==='ok')===!!x.ok))).map(x=>{
+    // acerto = bolinha verde · erro = X vermelho do mesmo tamanho (Magno, 14/12/2026)
+    const tt=`<title>${esc(nm(l))} · ${x.ok?'acerto':'erro'}${x.n?' · camisa '+esc(x.n):''}${x.z?' · '+esc(x.z):''}${x.q?' · '+(x.q<=4?x.q+'º Q':(x.q-4)+'ª PR'):''}</title>`;
+    return x.ok?`<circle cx="${x.px}" cy="${x.py}" r="10" fill="#2ee66b" stroke="#000" stroke-opacity=".5" stroke-width="1.5">${tt}</circle>`
+      :`<g transform="translate(${x.px} ${x.py})">${tt}<path d="M-8 -8L8 8M8 -8L-8 8" stroke="#000" stroke-opacity=".5" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="M-8 -8L8 8M8 -8L-8 8" stroke="#ff3b3b" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>`; }).join('');
   // escudos pequenos no alto da quadra, um de cada lado da linha do meio (Magno, 25/11/2026)
   const escImg=(t,x,l)=>`<image href="${esc(escudo(t.sigla))}" x="${x}" y="14" width="64" height="64" preserveAspectRatio="xMidYMid meet" style="cursor:pointer" opacity="${tm&&tm!==l?.3:1}" onclick="kt41_time('${l}')"><title>${tm===l?'Mostrar os dois times':'Mostrar só '+esc(nm(l))}</title></image>`;
   const conta=l=>{ const s=M.filter(x=>(x.t||'a').toUpperCase()===l), a=s.length, c=s.filter(x=>x.ok).length; return `<span${tm&&tm!==l?' style="opacity:.35"':''}>${esc(nm(l))}: <b>${c} de ${a}</b> (${a?Math.round(c*100/a):0}%)</span>`; };
@@ -440,12 +472,30 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
   const quadra=`<svg viewBox="-6 -6 ${2*Mm+12} ${W+12}"><rect x="0" y="0" width="${2*Mm}" height="${W}" fill="#121212"/>
     <g transform="translate(0,${W}) rotate(-90)">${meia}</g><g transform="translate(${2*Mm},0) rotate(90)">${meia}</g>
     ${escImg(tA,Mm-84,'A')}${escImg(tB,Mm+20,'B')}
-    <g transform="translate(0,${W}) rotate(-90)">${pts('A')}</g><g transform="translate(${2*Mm},0) rotate(90)">${pts('B')}</g>
+    <defs><clipPath id="arrCorte"><rect x="0" y="0" width="${2*Mm}" height="${W}"/></clipPath></defs>
+    <g clip-path="url(#arrCorte)"><g transform="translate(0,${W}) rotate(-90)">${pts('A')}</g><g transform="translate(${2*Mm},0) rotate(90)">${pts('B')}</g></g>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="0" y="0" width="${2*Mm}" height="${W}"/><line x1="${Mm}" y1="0" x2="${Mm}" y2="${W}"/><circle cx="${Mm}" cy="${W/2}" r="${1.8*S}"/></g></svg>`;
+  // caixas de jogadores, uma de cada lado da quadra (Magno, 14/12/2026): quem entrou no jogo (tem número no jogo ou arremesso marcado)
+  const [cA,cB]=kt_coresTimes(tA.sigla,tB.sigla), corT={A:cA,B:cB};
+  const STK=['pts','twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','reb','oreb','dreb','ast','stl','blk','to','foul'];
+  const rosto=l=>{ const js=jogadores(j,l), mk=M.filter(x=>(x.t||'a').toUpperCase()===l), rows={};
+    js.forEach(p=>{ const n=String(p.numero==null?'':p.numero).trim(); const jogou=STK.some(k=>+p[k])||mk.some(x=>cam(x)===n&&n!==''); if(jogou&&n!=='') rows[n]={n,nome:kt_nome2(p.nome),ap:p.apelido||''}; });
+    mk.forEach(x=>{ const n=cam(x); if(!rows[n]) rows[n]={n,nome:n?'Camisa '+n:'Sem camisa',ap:''}; });
+    return Object.values(rows).sort((a,b)=>(a.n===''?1e9:+a.n||1e8)-(b.n===''?1e9:+b.n||1e8)||String(a.n).localeCompare(String(b.n))); };
+  const RA=rosto('A'), RB=rosto('B'); F.chaves=RA.map(r=>chave('A',r.n)).concat(RB.map(r=>chave('B',r.n)));
+  const caixa=(l,t,rs)=>{ const c=corT[l], tc=txt2(c), mk=M.filter(x=>(x.t||'a').toUpperCase()===l);
+    const it=rs.map(r=>{ const k=chave(l,r.n), on=!F.off[k]&&!(tm&&tm!==l), s=mk.filter(x=>cam(x)===r.n), a=s.length, ac=s.filter(x=>x.ok).length;
+      return `<div class="arrJ${on?'':' off'}"><span class="arrCam" style="background:${c};color:${tc}" onclick="kt41_solo('${k}')" title="Ver só ${esc(r.nome)}">${esc(r.n||'–')}</span>
+        <span class="arrNm" onclick="kt41_solo('${k}')" title="Ver só ${esc(r.nome)}">${esc(r.nome)}${r.ap?`<small>${esc(r.ap)}</small>`:''}</span>
+        <span class="arrQt" title="Acertos de tentativas (2 e 3 pontos)">${ac}/${a}</span>
+        <span class="arrSw${on?' on':''}" onclick="kt41_jog('${k}')" title="${on?'Desligar':'Ligar'} este jogador"><i></i></span></div>`; }).join('');
+    return `<div class="arrLista"><div class="arrLTop" style="background:${c};color:${tc}"><img src="${esc(escudo(t.sigla))}" alt="">${esc(nm(l))}</div>
+      <div class="arrLBts"><span onclick="kt41_todos('${l}',1)">Todos</span><span onclick="kt41_todos('${l}',0)">Nenhum</span></div>
+      ${it||'<div class="arrJv">Ninguém ainda.</div>'}</div>`; };
   return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO ${E42?'4.2':'4.1'}</span></div>
     <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}</div>
-    <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrQ">${quadra}</div>
-    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">verde</b> = acerto · <b style="color:#ff3b3b">vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.<br>Toque no escudo de um time para ver só os arremessos dele; <b>Ambos</b> volta os dois times.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
+    <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrMeio">${caixa('A',tA,RA)}<div class="arrQ">${quadra}</div>${caixa('B',tB,RB)}</div>
+    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">● verde</b> = acerto · <b style="color:#ff3b3b">✕ vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.<br>Toque no escudo de um time para ver só os arremessos dele; <b>Ambos</b> volta os dois times.<br>Nas caixas: toque na camisa ou no nome para ver só aquele jogador (de novo, volta todos); a chave liga e desliga cada um.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
 </script>
 <!--ktMenu-->
 <header class="ktMenu">
