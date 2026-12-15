@@ -401,5 +401,6 @@ function kt_mapaFooter(nome){
   .then(function(r){ return r.json(); }).then(function(r){ if(!r||!r.ok||!(r.total>0)) return; if(novo){ try{ localStorage.setItem(k,hoje); }catch(e){} }
     var el=document.getElementById('ktVisitas'); if(el){ el.textContent='👁 '+Number(r.total).toLocaleString('pt-BR')+(r.total===1?' visita':' visitas'); el.style.display=''; } }).catch(function(){}); })();
 </script>
+<script src="kt-conta.js"></script>
 </body>
 </html>
