@@ -352,6 +352,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
 .arrBts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .arrBts span{padding:7px 14px;border-radius:20px;border:1px solid #2c4a80;background:#1c2738;color:#7f93bd;font-weight:700;font-size:13px;cursor:pointer;user-select:none;text-decoration:line-through}
 .arrBts span.on{background:#1e5bd8;color:#fff;border-color:#4f86f7;text-decoration:none}
+.arrBts span.q{text-decoration:none;padding:7px 11px}.arrBts i.arrSep{width:10px}   /* quartos (Magno, 14/12/2026) */
 .arrNum{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#334}.arrNum b{font-size:18px;color:#000}
 .arrQ{width:100%;max-width:980px}.arrQ svg{width:100%;height:auto;display:block;border-radius:8px}
 .arrLeg{font-size:12px;color:#556;text-align:center;line-height:1.6}
@@ -439,6 +440,8 @@ function kt41_marcas(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.
   if(!KT41.marcasPl||KT41.marcasPl.id!==j.id||status(j)==='vivo') kt41_marcasPlanilha(j.id); return (KT41.marcasPl&&KT41.marcasPl.id===j.id)?KT41.marcasPl.m:[]; }
 function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta os dois times (Magno, 14/12/2026); a escolha de jogadores continua
 // escudo na quadra (Magno, 14/12/2026): mostra só aquele time, com o filtro que estiver (Acertos, Erros ou Ambos); tocar de novo no mesmo escudo volta os dois
+// quarto (Magno, 14/12/2026): 1º a 4º, PR (todas as prorrogações) ou Todos; um por vez; placar e caixas contam só o quarto escolhido
+function kt41_qt(k){ KT41.filtro.qt=k||null; if(KT_ULT) kt_render(KT_ULT); }
 function kt41_time(l){ KT41.filtro.time=KT41.filtro.time===l?null:l; if(KT_ULT) kt_render(KT_ULT); }
 /* jogadores ao lado da quadra (Magno, 14/12/2026): cada jogador liga/desliga (chave); tocar na camisa ou no nome deixa só ele na quadra (tocar de novo volta todos); Todos / Nenhum por time */
 function kt41_jog(k){ const o=KT41.filtro.off; if(o[k]) delete o[k]; else o[k]=1; if(KT_ULT) kt_render(KT_ULT); }
@@ -448,8 +451,8 @@ function kt41_todos(l,on){ const F=KT41.filtro; (F.chaves||[]).forEach(x=>{ if(x
 // quadra inteira (Magno, 25/11/2026): metade esquerda = time A (escudo dele), metade direita = time B; cada time com seus acertos e erros.
 // Filtro: Acertos · Erros · Ambos. As duas metades são a mesma meia quadra do Scout 4.1, uma virada para cada lado.
 function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l=>{ const t=m['time'+l]||{}; return m.avulso?(t.nome||t.sigla||'Time '+l):(D.curto[t.sigla]||t.nome||t.sigla||'Time '+l); };
-  const F=KT41.filtro; if(F.jogo!==j.id){ F.jogo=j.id; F.off={}; F.time=null; F.ver=F.ver||'amb'; } F.off=F.off||{};   // outro jogo: começa tudo ligado
-  const ver=F.ver||'amb', tm=F.time||null, E42=kt_modelo(j)==='4.2', M=E42?kt42_marcas(j):kt41_marcas(j);
+  const F=KT41.filtro; if(F.jogo!==j.id){ F.jogo=j.id; F.off={}; F.time=null; F.qt=null; F.ver=F.ver||'amb'; } F.off=F.off||{};   // outro jogo: começa tudo ligado
+  const ver=F.ver||'amb', tm=F.time||null, E42=kt_modelo(j)==='4.2', M0=E42?kt42_marcas(j):kt41_marcas(j), temQ=M0.some(x=>+x.q>0), temPR=M0.some(x=>+x.q>4), qt=temQ?(F.qt==='pr'&&!temPR?null:F.qt):null, M=qt?M0.filter(x=>qt==='pr'?+x.q>4:+x.q===qt):M0;
   const S=40,W=15*S,Mm=14*S,cx=W/2,K=1.28,y=v=>v*S*K,cy=y(1.575),r3=6.75*S,yq=y(1.575+Math.sqrt(6.75**2-6.6**2)),x1=.9*S,x2=W-.9*S,ry3=r3*K,gw=4.9*S,gh=y(5.8),rl=1.7*S,rlY=rl,L='#e8e8e8';
   const meia=`<path d="M${x1} 0V${yq}A${r3} ${ry3} 0 0 0 ${x2} ${yq}V0Z" fill="#fff" fill-opacity=".03"/><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}" fill="#173f86"/>
     <g fill="none" stroke="${L}" stroke-width="3"><rect x="${cx-gw/2}" y="0" width="${gw}" height="${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 0 ${cx+rl} ${gh}"/><path d="M${cx-rl} ${gh}A${rl} ${rlY} 0 0 1 ${cx+rl} ${gh}" stroke-dasharray="14 12"/>
@@ -478,7 +481,7 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
   // caixas de jogadores, uma de cada lado da quadra (Magno, 14/12/2026): quem entrou no jogo (tem número no jogo ou arremesso marcado)
   const [cA,cB]=kt_coresTimes(tA.sigla,tB.sigla), corT={A:cA,B:cB};
   const STK=['pts','twoMade','twoMiss','threeMade','threeMiss','ftMade','ftMiss','reb','oreb','dreb','ast','stl','blk','to','foul'];
-  const rosto=l=>{ const js=jogadores(j,l), mk=M.filter(x=>(x.t||'a').toUpperCase()===l), rows={};
+  const rosto=l=>{ const js=jogadores(j,l), mk=M0.filter(x=>(x.t||'a').toUpperCase()===l), rows={};
     js.forEach(p=>{ const n=String(p.numero==null?'':p.numero).trim(); const jogou=STK.some(k=>+p[k])||mk.some(x=>cam(x)===n&&n!==''); if(jogou&&n!=='') rows[n]={n,nome:kt_nome2(p.nome),ap:p.apelido||''}; });
     mk.forEach(x=>{ const n=cam(x); if(!rows[n]) rows[n]={n,nome:n?'Camisa '+n:'Sem camisa',ap:''}; });
     return Object.values(rows).sort((a,b)=>(a.n===''?1e9:+a.n||1e8)-(b.n===''?1e9:+b.n||1e8)||String(a.n).localeCompare(String(b.n))); };
@@ -493,9 +496,9 @@ function kt_arrHTML(j){ const m=j.meta||{}, tA=m.timeA||{}, tB=m.timeB||{}, nm=l
       <div class="arrLBts"><span onclick="kt41_todos('${l}',1)">Todos</span><span onclick="kt41_todos('${l}',0)">Nenhum</span></div>
       ${it||'<div class="arrJv">Ninguém ainda.</div>'}</div>`; };
   return `<div class="abaTopo">🎯 Arremessos · ${esc(nm('A'))} x ${esc(nm('B'))} · ${esc(j.categoria||'')}<span class="vivo41">Scout PRO ${E42?'4.2':'4.1'}</span></div>
-    <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}</div>
+    <div class="arrBox"><div class="arrBts">${bt('ok','Acertos')}${bt('er','Erros')}${bt('amb','Ambos')}${temQ?'<i class="arrSep"></i>'+[1,2,3,4].map(q=>`<span class="q${qt===q?' on':''}" onclick="kt41_qt(${q})">${q}º</span>`).join('')+(temPR?`<span class="q${qt==='pr'?' on':''}" onclick="kt41_qt('pr')">PR</span>`:'')+`<span class="q${qt?'':' on'}" onclick="kt41_qt()">Todos</span>`:''}</div>
     <div class="arrNum">${conta('A')}${conta('B')}</div><div class="arrMeio">${caixa('A',tA,RA)}<div class="arrQ">${quadra}</div>${caixa('B',tB,RB)}</div>
-    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">● verde</b> = acerto · <b style="color:#ff3b3b">✕ vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.<br>Toque no escudo de um time para ver só os arremessos dele; <b>Ambos</b> volta os dois times.<br>Nas caixas: toque na camisa ou no nome para ver só aquele jogador (de novo, volta todos); a chave liga e desliga cada um.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
+    <div class="arrLeg">Esquerda: ${esc(nm('A'))} · Direita: ${esc(nm('B'))} · <b style="color:#2ee66b">● verde</b> = acerto · <b style="color:#ff3b3b">✕ vermelho</b> = erro<br>Arremessos de quadra (2 e 3 pontos). Lances livres não entram no mapa.<br>Toque no escudo de um time para ver só os arremessos dele; <b>Ambos</b> volta os dois times.${temQ?'<br>1º a 4º: só os arremessos daquele quarto (os números de cima e das caixas também); <b>Todos</b> volta o jogo inteiro.':''}<br>Nas caixas: toque na camisa ou no nome para ver só aquele jogador (de novo, volta todos); a chave liga e desliga cada um.${M.length?'':'<br>Nenhum arremesso marcado ainda.'}</div></div>`; }
 </script>
 <!--ktMenu-->
 <header class="ktMenu">
