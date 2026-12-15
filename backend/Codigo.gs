@@ -273,6 +273,7 @@ function salvarStats(token, id, stats, status, dataHora, versao) {
   const pl = placarDe(stats); const sh = abaJogos();
   sh.getRange(j.linha, 9, 1, 5).setValues([[JSON.stringify(stats || {}), status || j.status || '', pl[0], pl[1], new Date()]]);
   if (status === 'FINAL') gravarOficial(id, '');   // Finalizar jogo desliga a estatística (Magno, 01/12/2026): nada fica ligado por esquecimento
+  gravarApontador_(id, u, v);   // 📝 apontador do jogo (Magno, 15/12/2026): só para auditoria
   // trava do horário (26/11/2026): o Scout não grava mais o horário; só o "💾 Salvar data" do Montar Jogo muda
   const c = CacheService.getScriptCache(); c.remove('j_' + id); c.remove('lista');
   return { ok: true, placar: pl };
@@ -452,6 +453,7 @@ function salvarStats41(token, id, stats, status, lances) {
   const pl = placarDe(stats); const sh = abaJogos();
   sh.getRange(j.linha, 9, 1, 5).setValues([[JSON.stringify(stats), status || j.status || '', pl[0], pl[1], new Date()]]);
   if (status === 'FINAL') gravarOficial(id, '');   // Finalizar jogo desliga a estatística (Magno, 01/12/2026)
+  gravarApontador_(id, u, '4.1');   // 📝 apontador do jogo (Magno, 15/12/2026): só para auditoria
   if (lances) {
     const txt = JSON.stringify(lances); const partes = [];
     for (let i = 0; i < txt.length; i += LANCES41_PEDACO) partes.push(txt.slice(i, i + LANCES41_PEDACO));
@@ -472,6 +474,22 @@ function lances41(id) {
   const n = Number(v[2] || 0); const r = { ok: true, lances: jsonOu(v.slice(3, 3 + n).join(''), []) };
   try { c.put('l41_' + id, JSON.stringify(r), 4); } catch (e) {}
   return r;
+}
+/* ---------- 📝 APONTADOR DO JOGO (Magno, 15/12/2026) ----------
+   Quem estava logado no Scout (4.0, 4.1 ou 4.2) fica anotado UMA vez por jogo na aba Apontadores.
+   Serve só para a auditoria: nenhuma página do site mostra. */
+const ABA_APONTADORES = 'Apontadores';
+function gravarApontador_(id, u, versao) {
+  try {
+    if (!u || !id) return;
+    const c = CacheService.getScriptCache(); const k = 'ap_' + id + '_' + u.usuario;
+    if (c.get(k)) return;   // já anotado: não consulta a planilha de novo
+    const ss = SpreadsheetApp.openById(PLANILHA_ID); let sh = ss.getSheetByName(ABA_APONTADORES);
+    if (!sh) { sh = ss.insertSheet(ABA_APONTADORES); sh.getRange(1, 1, 1, 5).setValues([['jogo', 'scout', 'usuario', 'nome', 'quando']]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    const ja = sh.getLastRow() > 1 && sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().some(r => String(r[0]) === String(id) && String(r[2]) === String(u.usuario));
+    if (!ja) sh.appendRow([String(id), "'" + versao, String(u.usuario || ''), String(u.nome || ''), new Date()]);
+    c.put(k, '1', 21600);
+  } catch (e) {}   // se der algum problema aqui, os números são salvos normalmente
 }
 /* ---------- Scout PRO 4.2 · LANCE A LANCE (Magno, 29/11/2026) ----------
    Planilha própria "Klaus TV - Lance a lance 4.2" (o servidor cria sozinho na 1ª vez, na mesma pasta da planilha do site),
