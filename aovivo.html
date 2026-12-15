@@ -495,7 +495,7 @@ function kt41_planilha(j){ const v41=kt_eh41(j);
   kt41_aplica(j); }
 // arremessos: do Firebase (na hora) ou, sem ele, do lance a lance guardado na planilha (aba Lances41)
 async function kt41_marcasPlanilha(id){ if(KT41.marcasPlT&&Date.now()-KT41.marcasPlT<15000&&KT41.marcasPl&&KT41.marcasPl.id===id) return; KT41.marcasPlT=Date.now();
-  const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(['arr','lal'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
+  const r=await api({acao:'lances41',id}); const F=r.ok&&r.lances&&r.lances.foto, L=F&&F.MARCAS; KT41.marcasPl={id,m:L||[],log:(F&&F.LOG)||[],anc:(r.lances&&r.lances.C&&r.lances.C.anc)||null}; if(r.ok&&KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('41',id,KT41.marcasPl); if(['arr','lal'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); }
 function kt41_marcas(j){ const d=KT41.id===j.id&&kt41_valido(KT41.dado,j)&&KT41.dado; if(d&&d.marcas) return Object.values(d.marcas).filter(Boolean);
   if(!KT41.marcasPl||KT41.marcasPl.id!==j.id||status(j)==='vivo') kt41_marcasPlanilha(j.id); return (KT41.marcasPl&&KT41.marcasPl.id===j.id)?KT41.marcasPl.m:[]; }
 function kt41_filtro(k){ KT41.filtro.ver=k; if(k==='amb') KT41.filtro.time=null; if(KT_ULT) kt_render(KT_ULT); }   // Ambos volta os dois times (Magno, 14/12/2026); a escolha de jogadores continua
@@ -702,7 +702,7 @@ async function kt_carregar(primeira){
   const r=await api(leve?{acao:'aoVivoJogo',id:kt_atual,leve:1}:{acao:'aoVivoJogo',id:kt_atual});
   if(!r.ok||!r.jogo){ if(primeira) $('jogo').innerHTML='<div class="vazio">Não foi possível abrir o jogo agora.</div>'; return; }
   if(r.fotos) KT_FOTOS=r.fotos; if(r.apelidos) KT_AP=r.apelidos;
-  if(primeira) setTimeout(kt_preCarregar,300);
+  if(primeira){ kt_preJogo(r.jogo); setTimeout(kt_preCarregar,300); }   // Arremessos, Lance a lance e +/- baixam logo ao abrir o jogo (Magno, 15/12/2026)
   kt41_planilha(r.jogo);   // Scout 4.1: liga o Firebase (lance na hora) e usa os números dele quando estiverem mais novos
   kt_render(r.jogo);
   if(primeira) $('jogo').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1117,8 +1117,15 @@ function kt_lalHTML(j){ const m=j.meta||{}, sa=(m.timeA||{}).sigla, sb=(m.timeB|
    Lê os lances do jogo no servidor (planilha "Klaus TV - Lance a lance 4.2"); o mais novo em cima; atualiza a cada 5 s com o jogo ao vivo. */
 const KT42={id:null,lances:null,t:0,busy:false};
 async function kt42_carrega(id){ if(KT42.busy) return; if(KT42.id===id&&Date.now()-KT42.t<5000) return; KT42.busy=true;
-  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(['lal','arr','pm'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
+  try{ const r=await api({acao:'lances42',id}); if(r&&r.ok){ KT42.id=id; KT42.lances=r.lances||[]; KT42.t=Date.now(); if(KT_ULT&&KT_ULT.id===id&&status(KT_ULT)!=='vivo') kt_lalGuarda('42',id,KT42.lances); if(['lal','arr','pm'].includes(KT_ABA)&&KT_ULT&&KT_ULT.id===id) kt_render(KT_ULT); } }
   finally{ KT42.busy=false; } }
+/* Dados do jogo (Arremessos, Lance a lance, +/-) baixados ao abrir o jogo e guardados no aparelho: jogo encerrado reabre na hora e atualiza em segundo plano; guarda só os 6 últimos (Magno, 15/12/2026) */
+function kt_lalGuarda(pre,id,dado){ try{ const k='ktLal'+pre+'_'; localStorage.setItem(k+id,JSON.stringify({t:Date.now(),d:dado}));
+  Object.keys(localStorage).filter(x=>x.indexOf(k)===0).map(x=>{ let t=0; try{ t=(JSON.parse(localStorage.getItem(x))||{}).t||0; }catch(e){} return [x,t]; }).sort((a,b)=>b[1]-a[1]).slice(6).forEach(([x])=>localStorage.removeItem(x)); }catch(e){} }
+function kt_lalLe(pre,id){ try{ const x=JSON.parse(localStorage.getItem('ktLal'+pre+'_'+id)||'null'); return x&&x.d; }catch(e){ return null; } }
+function kt_preJogo(j){ try{ if(!j||!j.id) return;
+  if(kt_modelo(j)==='4.2'){ if(KT42.id!==j.id){ const g=kt_lalLe('42',j.id); if(g){ KT42.id=j.id; KT42.lances=g; KT42.t=0; } } kt42_carrega(j.id); }
+  else if(kt_eh41(j)){ if(!KT41.marcasPl||KT41.marcasPl.id!==j.id){ const g=kt_lalLe('41',j.id); if(g&&g.id===j.id) KT41.marcasPl=g; } KT41.marcasPlT=0; kt41_marcasPlanilha(j.id); } }catch(e){} }
 /* Lance a lance 4.2 com quartos, times, cestas em destaque e movimento (Magno, 15/12/2026) */
 KT42.f=KT42.f||{q:null,t:null,jogo:null,vistos:null,troca:0};
 function kt42_lalQ(q){ KT42.f.q=q||null; KT42.f.troca=1; if(KT_ULT) kt_render(KT_ULT); }
