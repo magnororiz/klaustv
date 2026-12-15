@@ -1,0 +1,38 @@
+/* Conteúdo do balão de ajuda · Scout 4.0 do site Klaus TV (14/12/2026)
+   adm:true = só o perfil Dono vê. Para acrescentar: uma linha {q:'pergunta', r:'resposta em HTML', k:'palavras para a busca'}. */
+window.KT_AJUDA={
+  titulo:'Scout 4.0',
+  pagina:'Scout 4.0',
+  assuntos:[
+  {t:'🎬 Antes do jogo',p:[
+    {q:'Como abro o jogo que vou marcar?',k:'abrir escolher jogo montado lista',r:'<p>O jogo precisa estar montado antes, na página <b>Montar Jogo</b>.</p><ol><li>No alto do Scout 4.0, abra a lista <b>🏀 Jogo montado</b>.</li><li>Escolha o jogo pela data, pela categoria e pelos times.</li></ol><p>Os jogadores de cada time aparecem nas tabelas do Time A e do Time B.</p>'},
+    {q:'Para que serve o botão ⭐ Ligar estatística?',k:'ligar estatistica estrela oficial ao vivo',r:'<p>Com ele ligado, a página <b>Estatísticas ao vivo</b> (e o app) passa a mostrar o que o Scout 4.0 marca neste jogo.</p><ol><li>Abra o jogo.</li><li>Clique em <b>⭐ Ligar estatística</b>. O botão acende.</li></ol><p>O Scout 4.0 é o padrão: se nenhum outro Scout (4.1 ou 4.2) estiver ligado, é ele que vale.</p>'},
+    {q:'Liguei a estatística. Posso desligar?',k:'desligar estatistica engano',r:'<p>Se ainda não marcou nada, clique de novo no botão ⭐ para desligar.</p><p>Se já tiver número marcado, a estatística só desliga com <b>Finalizar jogo</b>, para tudo ficar salvo na planilha.</p>'},
+    {q:'Para que serve a 🧪 Teste?',k:'teste testar zerar modo teste',r:'<p>Serve para testar antes do jogo.</p><ul><li><b>Só a 🧪:</b> as teclas funcionam, mas os números ficam só neste computador (o Ao vivo não recebe).</li><li><b>🧪 + ⭐ Ligar estatística:</b> testa tudo junto, inclusive a página Estatísticas ao vivo.</li></ul><p>Clique de novo na 🧪 para desligar: o jogo volta <b>zerado</b>, como recém-montado.</p>'},
+    {q:'O site avisou que o horário do jogo já chegou. E agora?',k:'teste horario chegou zerar apagar aviso',r:'<p>Esse aviso aparece quando você vai desligar a 🧪 Teste depois do horário do jogo.</p><p>Desligar o teste <b>zera o jogo</b>. Se o jogo de verdade já começou, os números dele também vão embora. Na dúvida, clique em <b>Cancelar</b>.</p>'}
+  ]},
+  {t:'🏀 Marcar os lances',p:[
+    {q:'Como marco um lance?',k:'marcar lance ponto cesta jogador tecla',r:'<ol><li>Clique no <b>nome do jogador</b> na tabela do time. A linha fica marcada.</li><li>Clique na tecla do lance, por exemplo <b>+2 ✔</b>.</li></ol><p>Se aparecer <b>Selecione um jogador</b>, é porque faltou o passo 1.</p>'},
+    {q:'O que quer dizer cada tecla?',k:'teclas significado reb ast stl blk to f ll',r:'<ul><li><b>+2 ✔ / +3 ✔:</b> cesta de 2 ou de 3.</li><li><b>2 ✖ / 3 ✖:</b> arremesso errado.</li><li><b>LL ✔ / LL ✖:</b> lance livre certo ou errado.</li><li><b>REB:</b> rebote.</li><li><b>AST:</b> assistência.</li><li><b>STL:</b> roubo de bola.</li><li><b>BLK:</b> toco.</li><li><b>TO:</b> erro (perdeu a bola).</li><li><b>F:</b> falta.</li></ul>'},
+    {q:'Marquei errado. Como tiro?',k:'errado tirar corrigir menos desfazer',r:'<p>Cada tecla tem a sua dupla com o sinal de menos.</p><ol><li>Clique no nome do jogador.</li><li>Clique na tecla com <b>-</b> do mesmo lance (ex.: marcou +2 ✔ sem querer → clique em <b>-2 ✔</b>).</li></ol><p>O placar e os números do jogador voltam na hora.</p>'},
+    {q:'Como troco o jeito da tela (layout 1, 2 e 3)?',k:'layout tela teclas trocar jeito',r:'<p>Nos botões <b>LAYOUT 1, 2 e 3</b>, ao lado das teclas, você escolhe como as teclas aparecem:</p><ul><li>teclas separadas para o Time A e o Time B;</li><li>ou um bloco só, para os dois times (aí clique primeiro no jogador, de qualquer time).</li></ul><p>Escolha o jeito mais confortável. Os números não mudam.</p>'}
+  ]},
+  {t:'⏱️ Placar por quarto',p:[
+    {q:'Como encerro um quarto?',k:'encerrar quarto fim travar caixinha',r:'<p>O placar do quarto em andamento se calcula sozinho.</p><ol><li>No fim do quarto, clique na caixinha <b>fim</b> do quarto (a do quarto em andamento fica destacada).</li><li>Confira o placar na mensagem e confirme.</li></ol><p>O quarto fica travado com ✓ e os pontos seguintes vão para o próximo quarto. Depois do 4º, se houver prorrogação, vão para o OT.</p>'},
+    {q:'Como corrijo o placar de um quarto?',k:'corrigir quarto placar editar caixinha lapis',r:'<ol><li>Clique no <b>✏️ editar</b> ao lado dos quartos e confirme.</li><li>Clique na caixinha do quarto e digite o número certo. Enter passa para o próximo.</li><li>Clique no <b>🔒 travar</b> para terminar.</li></ol><p>Enquanto estiver editando, o quarto em andamento não se calcula sozinho.</p>'},
+    {q:'Encerrei o quarto antes da hora. Como reabro?',k:'reabrir quarto engano voltar',r:'<ol><li>Clique no <b>✏️ editar</b> dos quartos.</li><li>Clique no ✓ do último quarto encerrado e confirme.</li><li>Clique no <b>🔒 travar</b>.</li></ol><p>Ele volta a somar os pontos marcados.</p>'}
+  ]},
+  {t:'🏁 Fim de jogo',p:[
+    {q:'Qual a diferença entre Salvar jogo e Finalizar jogo?',k:'salvar finalizar diferenca encerrar',r:'<ul><li><b>Salvar jogo:</b> grava os números na planilha agora. O jogo continua aberto.</li><li><b>Finalizar jogo:</b> encerra. O Ao vivo para de atualizar, mostra JOGO FINALIZADO e a estatística é desligada.</li></ul><p>Use o Finalizar só quando o jogo acabar de verdade.</p>'},
+    {q:'Como coloco os destaques e prêmios do jogo?',k:'destaques premios mvp adicionar premio',r:'<ol><li>Em <b>🏆 Destaques do jogo</b>, escolha o jogador de cada prêmio.</li><li>Para um prêmio novo, clique em <b>➕ Adicionar prêmio</b> e digite o nome.</li><li>Para tirar um prêmio, clique no ✕ da linha dele.</li></ol>'},
+    {q:'Como baixo o PDF ou a imagem do jogo?',k:'pdf imagem whatsapp baixar sumula',r:'<p>No fim da página:</p><ul><li><b>📄 Baixar PDF do jogo</b>: a súmula completa.</li><li><b>🖼️ Baixar imagem para WhatsApp</b>: um resumo pronto para mandar.</li></ul>'},
+    {q:'Finalizei e preciso corrigir. E agora?',k:'corrigir jogo encerrado travado editar desfazer',r:'<p>Jogo encerrado fica travado (🔒) para não mudar sem querer.</p><ol><li>Na faixa <b>🔒 JOGO ENCERRADO</b>, clique em <b>✏️ Editar</b> e confirme.</li><li>Corrija com as teclas, como no jogo.</li></ol><p>Errou na correção? <b>↩️ Desfazer alterações</b> volta tudo ao que era antes de você mexer.</p>'},
+    {q:'Como corrijo um jogo anterior?',k:'jogo anterior corrigir editar historico categoria',r:'<ol><li>Em <b>📚 Jogos anteriores</b>, escolha a categoria e o jogo.</li><li>Clique em <b>✏️ Editar</b> e confirme.</li><li>Digite os números certos nas caixinhas. PTS e EFF se refazem sozinhos.</li><li>Clique em <b>💾 Salvar alterações do jogo anterior</b>.</li></ol>'},
+    {q:'Como excluo um jogo anterior?',adm:true,k:'excluir apagar jogo anterior',r:'<ol><li>Em <b>📚 Jogos anteriores</b>, escolha o jogo e clique em <b>✏️ Editar</b>.</li><li>Clique em <b>Excluir jogo anterior</b> e confirme duas vezes.</li></ol><p>O jogo e as estatísticas saem da planilha e do Ao vivo. <b>Não dá para desfazer.</b></p>'}
+  ]},
+  {t:'💻 Dois computadores e internet',p:[
+    {q:'Como uso dois computadores no mesmo jogo?',k:'dois computadores segunda tela marcando acompanhar',r:'<p>O botão <b>✏️ Marcando / 👁️ Segunda tela</b> troca o modo:</p><ul><li><b>✏️ Marcando:</b> este computador marca o jogo.</li><li><b>👁️ Segunda tela:</b> só acompanha, sem marcar.</li></ul><p>Para a segunda tela assumir a marcação, clique no botão nela. A outra vira segunda tela sozinha.</p>'},
+    {q:'A internet caiu. Perco o que marquei?',k:'internet caiu sem conexao offline perdi',r:'<p>Não. Os números ficam guardados <b>neste computador</b> e são enviados sozinhos quando a internet voltar. Continue marcando normalmente.</p><p>Se o ginásio bloquear a internet, use a internet do celular.</p>'}
+  ]}
+  ]
+};
