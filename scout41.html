@@ -1208,10 +1208,12 @@ function k41Guarda(){ if(!K41.id||K41.zerando) return;   // 🧪 zerando: não g
 function k41Volta(o){ const f=o.foto; histVolta(JSON.stringify(f)); HI.h=[JSON.stringify(f)]; HI.i=0; desenhaUR();
   Object.assign(C,o.C,{t0:performance.now(),anda:false,trava:true}); K41.PQ=o.PQ||K41.PQ; if(o.dest) K41.dest=o.dest;
   if(o.OT) perguntaOT(); if(C.fim) aplicaTrava(); desenhaFT(); relDesenha(); cxJogo(); }
+function kt_ehAlunoSc(){ try{ return localStorage.getItem('klaustv_perfil')==='Aluno'; }catch(e){ return false; } }
 async function k41Abre(){ if(!K41.id) return;
   aviso('Abrindo o jogo…',1);
   const r=await k41Api({acao:'aoVivoJogo',id:K41.id});
   if(!r.ok||!r.jogo){ K41.bloq='Jogo não encontrado na planilha'; aviso('⚠️ '+K41.bloq+' · ficou o jogo de teste'); K41.id=''; return; }
+  if(kt_ehAlunoSc() && !((r.jogo.meta||{}).treino)){ K41.bloq='🎓 Login de aluno: só jogo treino'; aviso('🎓 Login de aluno: só dá para abrir jogo treino.'); K41.id=''; return; }   // 🎓 Magno, 17/12/2026
   const j=r.jogo, m=j.meta||{}, st=j.stats||{}, ap=r.apelidos||{}; KT_OFICIAL=j.oficial||''; KT_JREF=j; KT_TESTE=!!j.teste; KT_ZERADO=+j.zerado||0;
   if((st.A&&Object.keys(st.A).length||st.B&&Object.keys(st.B).length)&&st.versao!=='4.1'&&Object.values(st.A||{}).concat(Object.values(st.B||{})).some(s=>s&&(+s.pts||+s.reb||+s.ast||+s.foul||+s.twoMiss||+s.threeMiss||+s.ftMiss)))
     K41.bloq=st.versao==='4.2'?'Este jogo já tem números feitos no Scout 4.2 · continue nele no 4.2 (o 4.1 não grava por cima)':'Este jogo já tem números feitos no Scout 4.0 · continue nele no 4.0 (o 4.1 não grava por cima)';
@@ -1384,7 +1386,7 @@ function kt_encerrado(j){ if(!j) return false; if(j.status==='FINAL') return tru
 function kt_nomeTime(t){ return t.avulso?(t.nome||t.sigla):(K41_CURTO[t.sigla]||t.nome||t.sigla); }
 function kt_rotuloJM(j){ const d=String(j.dataHora||''); const dt=d.slice(8,10)+'/'+d.slice(5,7)+(d.length>11?' '+d.slice(11,16):'');
   const m=j.meta||{}; const a=m.timeA||{}, b=m.timeB||{};
-  return dt+' · '+(j.categoria||'')+' · '+kt_nomeTime(Object.assign({avulso:m.avulso},a))+' x '+kt_nomeTime(Object.assign({avulso:m.avulso},b))+(j.jogoFed?' · Jogo '+j.jogoFed:'')+(m.avulso?' · avulso':'')+(j.status==='FINAL'?' · finalizado':''); }
+  return dt+' · '+(j.categoria||'')+' · '+kt_nomeTime(Object.assign({avulso:m.avulso},a))+' x '+kt_nomeTime(Object.assign({avulso:m.avulso},b))+(j.jogoFed?' · Jogo '+j.jogoFed:'')+(m.treino?' · 🏋️ treino nº '+(m.treinoNum||'')+' · apontador '+(m.treinoApont||''):'')+(m.avulso?' · avulso':'')+(j.status==='FINAL'?' · finalizado':''); }
 async function kt_listarMontados(){ const sel=document.getElementById('ktSelJogo');
   const r=await k41Api({acao:'listarJogos',token:k41Tok()});
   if(!r.ok){ sel.innerHTML='<option value="">Não foi possível carregar: '+k41E(r.erro||'tente de novo')+'</option>'; return; }

@@ -37,6 +37,7 @@ function doPost(e) {
   if (p.acao === 'lances42') return responder(lances42(p.id, p.desde));
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
+    const tAl = travaAluno_(p); if (tAl) return responder(tAl);   // 🎓 login de aluno: só jogo treino (Magno, 17/12/2026)
     switch (p.acao) {
       case 'login': return responder(login(p.usuario, p.senha));
       case 'trocarSenha': return responder(trocarSenha(p.token, p.senhaAtual, p.senhaNova));
@@ -184,8 +185,9 @@ function criarUsuario(token, p) {
   if (senhaDada && !senhaValida(senhaDada)) return { ok: false, erro: 'A senha provisória precisa ter pelo menos 6 caracteres.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, erro: 'E-mail inválido.' };
   if (achar(usuario)) return { ok: false, erro: 'Já existe um usuário com esse login.' };
+  const aluno = String(p.perfil || '') === 'Aluno';   // 🎓 perfil Aluno (Magno, 17/12/2026)
   const prov = senhaDada || senhaProvisoria();
-  aba().appendRow([usuario, nome, 'Operador', '', 'SIM', 'Scout, Ao vivo, Estatísticas', email, hashSenha(prov, gerarSal()), 'SIM', '']);
+  aba().appendRow([usuario, nome, aluno ? 'Aluno' : 'Operador', '', 'SIM', aluno ? 'Scout 4.0, Scout 4.1, Scout 4.2 (só jogo treino)' : 'Scout, Ao vivo, Estatísticas', email, hashSenha(prov, gerarSal()), 'SIM', '']);
   MailApp.sendEmail({
     to: email,
     subject: 'Klaus TV — seu acesso ao site',
@@ -203,6 +205,24 @@ function excluirUsuario(token, usuario) {
   if (u.perfil === 'Dono') return { ok: false, erro: 'O usuário do Klaus não pode ser excluído.' };
   aba().deleteRow(u.linha);
   return { ok: true, msg: 'Usuário ' + u.usuario + ' excluído.' };
+}
+
+/* ---------- 🎓 LOGIN DE ALUNO e 🏋️ JOGO TREINO (Magno, 17/12/2026) ----------
+   Jogo treino: montado com times e atletas da FBERJ, marca meta.treino; funciona no Scout e no Ao vivo,
+   mas fica fora de tudo que soma números dos atletas reais (Atletas, MVP, histórico, súmulas, calendário).
+   Aluno: só lê e só grava jogo treino; não monta jogo nem mexe em cadastro. Operador e Dono seguem como antes. */
+function ehAluno_(u) { return !!u && String(u.perfil || '') === 'Aluno'; }
+function ehTreino_(j) { return !!j && !!jsonOu(j.meta, {}).treino; }
+const ACOES_ALUNO_JOGO = ['salvarStats', 'salvarStats41', 'scoutOficial', 'modoTeste', 'salvarLances42'];
+const ACOES_ALUNO_LIVRES = ['login', 'trocarSenha', 'eu', 'sair', 'listarJogos', 'aoVivoLista', 'aoVivoJogo', 'lances41', 'listarFotos', 'enviarDuvida'];
+function travaAluno_(p) {
+  const u = daSessao(p.token); if (!ehAluno_(u)) return null;
+  if (ACOES_ALUNO_LIVRES.indexOf(p.acao) >= 0) return null;
+  if (ACOES_ALUNO_JOGO.indexOf(p.acao) >= 0) {
+    const j = lerJogos().find(x => x.id === String(p.id || ''));
+    return ehTreino_(j) ? null : { ok: false, erro: '🎓 Login de aluno: só dá para marcar jogo treino.' };
+  }
+  return { ok: false, erro: '🎓 Login de aluno: esta ação é só para operadores.' };
 }
 
 /* Rode uma vez pelo editor para autorizar planilha e e-mail. */
@@ -241,7 +261,7 @@ function salvarJogo(token, j) {
   const sh = abaJogos(); const todos = lerJogos();
   const id = j.id || ('KT-' + Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyyMMddHHmmss') + '-' + Math.floor(Math.random() * 1000));
   const atual = todos.find(x => x.id === id);
-  const meta = { timeA: j.timeA, timeB: j.timeB, oficiais: j.oficiais || {}, ginasio: j.ginasio || '', mandante: j.mandante || '', jogoFed: j.jogoFed || '', dataFed: j.dataFed || '', avulso: !!j.avulso, timesFed: !!j.timesFed, catFed: j.catFed || '', atualizadoEm: new Date().toISOString() };
+  const meta = { timeA: j.timeA, timeB: j.timeB, oficiais: j.oficiais || {}, ginasio: j.ginasio || '', mandante: j.mandante || '', jogoFed: j.jogoFed || '', dataFed: j.dataFed || '', avulso: !!j.avulso, timesFed: !!j.timesFed, catFed: j.catFed || '', treino: !!j.treino, treinoNum: j.treino ? String(j.treinoNum || '') : '', treinoApont: j.treino ? String(j.treinoApont || '') : '', atualizadoEm: new Date().toISOString() };
   const dh = atual && atual.dataHora ? atual.dataHora : dhTxt_(j.dataHora); // trava: jogo já montado mantém o horário (só o "💾 Salvar data" muda)
   const linha = [id, j.categoria, dh, j.timeA.sigla || '', j.timeB.sigla || '', j.ginasio || '', j.jogoFed || '', JSON.stringify(meta),
     atual ? atual.stats : '', atual ? atual.status : '', atual ? atual.placarA : 0, atual ? atual.placarB : 0, new Date(), u.usuario];
@@ -256,6 +276,7 @@ function listarJogos(token, data) {
   if (protegerTodos_()) CacheService.getScriptCache().remove('lista');   // 🛡️ 02/12/2026
   let js = lerJogos();
   if (data) js = js.filter(x => String(x.dataHora).slice(0, 10) === data);
+  if (ehAluno_(u)) js = js.filter(x => ehTreino_(x));   // 🎓 aluno só vê jogo treino
   return { ok: true, jogos: js.map(x => ({ id: x.id, categoria: x.categoria, dataHora: x.dataHora, ginasio: x.ginasio, jogoFed: x.jogoFed, meta: jsonOu(x.meta, {}), status: x.status, placarA: x.placarA, placarB: x.placarB })) };
 }
 function excluirJogo(token, id) {
@@ -564,12 +585,13 @@ function aoVivoLista(categoria) {
   const c = CacheService.getScriptCache(); let lista = jsonOu(c.get('lista'), null);
   if (!lista) {
     lista = lerJogos().map(x => ({ id: x.id, categoria: x.categoria, dataHora: x.dataHora instanceof Date ? x.dataHora.toISOString() : String(x.dataHora),
-      timeA: x.timeA, timeB: x.timeB, placarA: Number(x.placarA || 0), placarB: Number(x.placarB || 0), status: x.status, ginasio: x.ginasio, avulso: !!jsonOu(x.meta, {}).avulso }));
+      timeA: x.timeA, timeB: x.timeB, placarA: Number(x.placarA || 0), placarB: Number(x.placarB || 0), status: x.status, ginasio: x.ginasio, avulso: !!jsonOu(x.meta, {}).avulso, treino: !!jsonOu(x.meta, {}).treino, treinoNum: jsonOu(x.meta, {}).treinoNum || '', treinoApont: jsonOu(x.meta, {}).treinoApont || '' }));
     c.put('lista', JSON.stringify(lista), 20);
     if (!c.get('rodoT')) { c.put('rodoT', '1', 300); if (protegerTodos_()) { c.remove('lista'); return aoVivoLista(categoria); } }   // 🛡️ rodo (02/12/2026)
   }
-  if (categoria === '__AV') lista = lista.filter(x => x.avulso);
-  else if (categoria) lista = lista.filter(x => x.categoria === categoria && !x.avulso);
+  if (categoria === '__TR') lista = lista.filter(x => x.treino);   // 🏋️ jogos treino (Magno, 17/12/2026)
+  else if (categoria === '__AV') lista = lista.filter(x => x.avulso && !x.treino);
+  else if (categoria) lista = lista.filter(x => x.categoria === categoria && !x.avulso && !x.treino);
   return { ok: true, jogos: lista, agora: new Date().toISOString(), atualizacao: ATUALIZACAO };
 }
 // leve = só os números do jogo, sem a lista de fotos e apelidos (o Ao vivo pede assim nas atualizações de 5 em 5 s, para gastar menos internet)
@@ -1162,7 +1184,7 @@ function dadosSumulas() {
   const pj = {}; if (sj) sj.getDataRange().getValues().slice(1).forEach(r => { if (!r[0]) return; const k = r[0] + '|' + r[1] + '|' + r[3] + '|' + r[4]; ((pj[k] = pj[k] || {})[r[2]] = pj[k][r[2]] || []).push([String(r[5]), Number(r[6] || 0)]); });
   const cest = (cat, fase, sig, adv) => { const m = pj[cat + '|' + fase + '|' + sig + '|' + adv]; if (!m || Object.keys(m).length !== 1) return null; const l = m[Object.keys(m)[0]].slice().sort((a, b) => b[1] - a[1]); if (!l.length || !l[0][1]) return null; const top = l.filter(x => x[1] === l[0][1]).map(x => nomes[cat + '|' + sig + '|' + x[0]] || x[0]); return [top.join(' / '), l[0][1]]; };
   // estatísticas do Klaus (MVP e números do time), ligadas pelo nº do jogo
-  const kt = {}; lerJogos().forEach(j => { const m = jsonOu(j.meta, {}); if (m.avulso) return; const num = String(j.jogoFed || '').split(' ')[0]; if (!num || j.status !== 'FINAL') return;
+  const kt = {}; lerJogos().forEach(j => { const m = jsonOu(j.meta, {}); if (m.avulso || m.treino) return; const num = String(j.jogoFed || '').split(' ')[0]; if (!num || j.status !== 'FINAL') return;
     const st2 = jsonOu(j.stats, {}); const atl = {}; ['A', 'B'].forEach(l => ((m['time' + l] || {}).atletas || []).forEach(a => atl[a.reg] = [a.nome, (m['time' + l] || {}).sigla]));
     let mvp = null; const time = {}; ['A', 'B'].forEach(l => { const sg = (m['time' + l] || {}).sigla; const t = { reb: 0, ast: 0, stl: 0, blk: 0, eff: 0 }; Object.keys(st2[l] || {}).forEach(reg => { const s = st2[l][reg]; ['reb', 'ast', 'stl', 'blk', 'eff'].forEach(k => t[k] += Number(s[k] || 0)); if (!mvp || Number(s.eff || 0) > mvp[1]) mvp = [(atl[reg] || [reg])[0], Number(s.eff || 0), sg]; }); time[sg] = t; });
     kt[j.categoria + '|' + num] = { id: j.id, mvp: mvp, time: time }; });
@@ -1194,7 +1216,7 @@ function dadosCalendario() {
     const catP = String(r[1]).toUpperCase().replace(/\s+/g, ''); const cat = catP === 'ADULTO' ? 'Adulto' : (catP.match(/^SUB(\d+)/) ? 'Sub-' + catP.match(/^SUB(\d+)/)[1] : r[1]);
     const num = (String(r[3]).match(/^\s*(?:jg|jogo)\.?\s*(?:n[º°o]?\.?\s*)?(\d+)/i) || [])[1]; if (num && !sum[cat + '|' + num]) sum[cat + '|' + num] = String(r[4]); });
   // jogos do Klaus (estatística): categoria|nº -> [id, status]
-  const kt = {}; lerJogos().forEach(j => { if (jsonOu(j.meta, {}).avulso) return; const num = String(j.jogoFed || '').split(' ')[0]; if (num) kt[j.categoria + '|' + num] = [j.id, j.status]; });
+  const kt = {}; lerJogos().forEach(j => { if (jsonOu(j.meta, {}).avulso || jsonOu(j.meta, {}).treino) return; const num = String(j.jogoFed || '').split(' ')[0]; if (num) kt[j.categoria + '|' + num] = [j.id, j.status]; });
   const se = ss.getSheetByName('FBERJ_Equipes'); const equipes = {}; if (se) se.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) equipes[r[0]] = r[1]; });
   // data da última alteração da planilha da própria FBERJ (Drive)
   const dFed = fedDataArquivo;
@@ -1271,6 +1293,7 @@ function historicoKT() {
   const J = {}, T = {}, G = []; let nj = 0;
   lerJogos().forEach(x => {
     const m = jsonOu(x.meta, {}), st = jsonOu(x.stats, {}), cat = String(x.categoria || '');
+    if (m.treino) return;   // 🏋️ jogo treino não soma nada para os atletas reais (Magno, 17/12/2026)
     const ps = []; ['A', 'B'].forEach(l => { const tm = m['time' + l] || {}; (tm.atletas || []).forEach(a => { if (!a.reg) return; ps.push({ reg: String(a.reg), nome: a.nome, sig: tm.sigla, l: l, s: ktNum((st[l] || {})[a.reg]) }); }); });
     if (!ps.some(p => ['pts', 'reb', 'ast', 'stl', 'blk', 'to', 'foul', 'twoMiss', 'threeMiss', 'ftMiss'].some(k => p.s[k]))) return;
     nj++; const sa0 = (m.timeA || {}).sigla, sb0 = (m.timeB || {}).sigla;
@@ -1308,6 +1331,7 @@ function atletasKT(categoria, ano) {
   const G = [];
   lerJogos().forEach(x => {
     if (String(x.categoria || '') !== cat) return;
+    if (ehTreino_(x)) return;   // 🏋️ jogo treino não soma nada para os atletas reais (Magno, 17/12/2026)
     const d = String(x.dataHora instanceof Date ? x.dataHora.toISOString() : x.dataHora || '').slice(0, 16);
     if (d.slice(0, 4) !== a) return;
     const m = jsonOu(x.meta, {}), st = jsonOu(x.stats, {});

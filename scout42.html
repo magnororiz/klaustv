@@ -1539,7 +1539,7 @@ function kt_abrev(n){ const w=String(n||'').trim().split(/\s+/); const core=w.ma
 function kt_nomeTime(t){ return t.avulso? (t.nome||t.sigla) : (KT_CURTO[t.sigla]||t.nome||t.sigla); }
 function kt_rotuloJM(j){ const d=String(j.dataHora||''); const dt=d.slice(8,10)+'/'+d.slice(5,7)+(d.length>11?' '+d.slice(11,16):'');
   const m=j.meta||{}; const a=m.timeA||{}, b=m.timeB||{};
-  return dt+' · '+(j.categoria||'')+' · '+kt_nomeTime(Object.assign({avulso:m.avulso},a))+' x '+kt_nomeTime(Object.assign({avulso:m.avulso},b))+(j.jogoFed?' · Jogo '+j.jogoFed:'')+(m.avulso?' · avulso':'')+(j.status==='FINAL'?' · finalizado':''); }
+  return dt+' · '+(j.categoria||'')+' · '+kt_nomeTime(Object.assign({avulso:m.avulso},a))+' x '+kt_nomeTime(Object.assign({avulso:m.avulso},b))+(j.jogoFed?' · Jogo '+j.jogoFed:'')+(m.treino?' · 🏋️ treino nº '+(m.treinoNum||'')+' · apontador '+(m.treinoApont||''):'')+(m.avulso?' · avulso':'')+(j.status==='FINAL'?' · finalizado':''); }
 async function kt_listarMontados(){
   const sel=document.getElementById('ktSelJogo'); const atual=sel.value;
   let r=await kt_apiSc({acao:'listarJogos'});

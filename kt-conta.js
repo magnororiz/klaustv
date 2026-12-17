@@ -1,3 +1,6 @@
+/* 🎓 Login de aluno (Magno, 17/12/2026): o aluno não vê no menu as páginas fechadas para ele (Banco de dados, Montar Jogo, Escalação, Placar, Usuários). */
+(function(){ try{ if(window.KT_ALUNO_ON||localStorage.getItem('klaustv_perfil')!=='Aluno') return; window.KT_ALUNO_ON=1; document.documentElement.classList.add('ktAluno');
+  const st=document.createElement('style'); st.textContent=['bancodados','montar-jogo','escalacao','placar','usuarios'].map(p=>'html.ktAluno a[href="'+p+'.html"]').join(',')+'{display:none!important}'; document.head.appendChild(st); }catch(e){} })();
 /* Klaus TV · 👤 Minha conta presa na ponta direita da faixa do menu (Magno, 14/12/2026)
    Para as páginas sem balão de ajuda (Início, Cestinhas, Classificação, Calendários).
    Mesmo jeito do kt-ajuda.js: o botão não some quando o menu rola para o lado. Nas páginas com balão quem faz isso é o kt-ajuda.js. */

@@ -703,7 +703,7 @@ function fmtData(d){ return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2
 function fmtHora(d){ return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
 
 function kt_init(){
-  const s=$('selCat'); s.innerHTML=D.ordem.map(c=>`<option>${c}</option>`).join('')+'<option value="__AV">Jogos avulsos</option>';
+  const s=$('selCat'); s.innerHTML=D.ordem.map(c=>`<option>${c}</option>`).join('')+'<option value="__AV">Jogos avulsos</option><option value="__TR">🏋️ Jogos treino</option>';
   const q=new URLSearchParams(location.search);
   if(q.get('jogo')){ s.value=q.get('cat')||'Sub-12'; kt_lista(q.get('jogo')); }
   else kt_abrirMaisProximo();
@@ -714,16 +714,17 @@ async function kt_abrirMaisProximo(){
   const r=await api({acao:'aoVivoLista',categoria:''});
   if(r&&r.atualizacao) window.KT_ATUAL=r.atualizacao;
   if(!r.ok||!r.jogos||!r.jogos.length){ kt_lista(); return; }
-  const agora=Date.now(); const vivos=r.jogos.filter(j=>status(j)==='vivo');
+  const agora=Date.now(); const reais=r.jogos.filter(j=>!j.treino); if(reais.length) r.jogos=reais;   // 🏋️ ao entrar, abre um jogo de verdade (treino só se não houver outro)
+  const vivos=r.jogos.filter(j=>status(j)==='vivo');
   const dist=j=>{ const d=dataJogo(j); return d?Math.abs(d.getTime()-agora):1e15; };
   const esc1=(vivos.length?vivos:r.jogos).slice().sort((a,b)=>dist(a)-dist(b))[0];
-  s.value=esc1.avulso?'__AV':esc1.categoria; if(!s.value) s.value='Sub-12';
+  s.value=esc1.treino?'__TR':(esc1.avulso?'__AV':esc1.categoria); if(!s.value) s.value='Sub-12';
   kt_lista(esc1.id);
 }
 function kt_rotulo(j){ const st=status(j), d=dataJogo(j);
   const ic={vivo:'🔴 AO VIVO',breve:'🟡 EM BREVE',final:'⚪ JOGO FINALIZADO'}[st];
   const pl=st==='breve'?'x':(j.placarA+' x '+j.placarB);
-  return ic+' · '+(D.curto[j.timeA]||j.timeA)+' '+pl+' '+(D.curto[j.timeB]||j.timeB)+(d?' · '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+fmtHora(d):''); }
+  return ic+' · '+(D.curto[j.timeA]||j.timeA)+' '+pl+' '+(D.curto[j.timeB]||j.timeB)+(d?' · '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+fmtHora(d):'')+(j.treino?' · 🏋️ Treino nº '+(j.treinoNum||'')+' · '+(j.treinoApont||''):''); }
 async function kt_lista(abrir,silencio){
   const cat=$('selCat').value, sel=$('selJogo');
   if(!silencio) sel.innerHTML='<option>Carregando jogos...</option>';
@@ -732,7 +733,7 @@ async function kt_lista(abrir,silencio){
   if(!r.ok){ if(!silencio) sel.innerHTML='<option value="">Não foi possível carregar agora</option>'; return; }
   const tempo=j=>{ const d=dataJogo(j); return d?d.getTime():0; };
   kt_jogos=r.jogos.sort((a,b)=>tempo(b)-tempo(a)); // data decrescente: os jogos mais distantes no futuro em cima, os antigos embaixo
-  if(!kt_jogos.length){ sel.innerHTML='<option value="">Nenhum jogo do '+cat+' por enquanto</option>'; $('jogo').innerHTML=''; return; }
+  if(!kt_jogos.length){ sel.innerHTML='<option value="">'+(cat==='__TR'?'Nenhum jogo treino por enquanto':cat==='__AV'?'Nenhum jogo avulso por enquanto':'Nenhum jogo do '+cat+' por enquanto')+'</option>'; $('jogo').innerHTML=''; return; }
   sel.innerHTML='<option value="">— escolha o jogo ('+kt_jogos.length+') —</option>'+kt_jogos.map(j=>`<option value="${j.id}">${esc(kt_rotulo(j))}</option>`).join('');
   if(kt_atual && kt_jogos.some(j=>j.id===kt_atual)) sel.value=kt_atual;
   if(silencio && kt_atual){ const ja=kt_jogos.find(j=>j.id===kt_atual); if(ja && status(ja)==='final' && KT_ULT_ST && KT_ULT_ST!=='final') kt_carregar(); } // acabou de ser encerrado: redesenha com JOGO ENCERRADO
@@ -909,8 +910,8 @@ function kt_render(j){ KT_ULT_ST=status(j);
      <div class="pts">${pa}</div><div class="x">X</div><div class="pts">${pb}</div>
      <div class="nome dir nomeB">${nome(sb)}</div><img src="${escudo(sb)}" alt=""><div class="barra" style="background:${cb}"></div></div>
    ${parcial}
-   <div class="faixaCinza"><span><b>Competição</b> ${m.avulso?"Jogo avulso":"CEMB 2026"} · ${esc(cat)}</span><span><b>Ginásio</b> ${esc(j.ginasio||m.ginasio||'—')}</span>
-     <span><b>Detalhes do jogo</b> ${m.jogoFed?'Jogo nº '+esc(m.jogoFed)+' · ':''}${d?fmtData(d)+' às '+fmtHora(d):''}</span><span class="vSelo vS${kt_modelo(j).replace('.','')}" title="Modelo de scout que está marcando este jogo">📡 Scout PRO ${kt_modelo(j)}</span></div>
+   <div class="faixaCinza"><span><b>Competição</b> ${m.treino?"🏋️ Jogo treino":m.avulso?"Jogo avulso":"CEMB 2026"} · ${esc(cat)}</span><span><b>Ginásio</b> ${esc(j.ginasio||m.ginasio||'—')}</span>
+     <span><b>Detalhes do jogo</b> ${m.treino?'Treino nº '+esc(m.treinoNum||'')+' · Apontador '+esc(m.treinoApont||'')+' · ':m.jogoFed?'Jogo nº '+esc(m.jogoFed)+' · ':''}${d?fmtData(d)+' às '+fmtHora(d):''}</span><span class="vSelo vS${kt_modelo(j).replace('.','')}" title="Modelo de scout que está marcando este jogo">📡 Scout PRO ${kt_modelo(j)}</span>${m.treino?'<span class="vSelo vS42" title="Jogo treino: não soma na estatística dos atletas">🏋️ Jogo treino</span>':''}</div>
    <div class="abas">${kt_abasDe(j).map(([k,n])=>`<span class="cond${KT_ABA===k?' on':''}" onclick="kt_aba('${k}')">${n}</span>`).join('')}</div>
    ${KT_ABA==='res'?`   <div class="duas">${tabela(A,ja,true)}${tabela(B,jb,false)}</div>
    <div class="resBox"><button type="button" onclick="kt_lidBox()">Box Score</button></div>
@@ -923,7 +924,7 @@ function kt_render(j){ KT_ULT_ST=status(j);
   $('jogo').classList.toggle('lidAberto',kt_todosLid);
   if(KT_CARD) kt_cardDesenha();
   kt_ajustaTab();
-  kt_seloMenu(kt_modelo(j));
+  window.KT_TREINO=!!m.treino; kt_seloMenu(kt_modelo(j));
   if(typeof kt_mapaFooter==='function') kt_mapaFooter(j.ginasio||m.ginasio||'');
   document.querySelectorAll('#jogo table.jog .c-'+KT_ORD).forEach(e=>e.classList.add('ordOn'));
   if(Object.keys(antes).length){
@@ -1812,15 +1813,19 @@ async function kt_appInstalar(){ if(!kt_appPrompt) return; kt_appPrompt.prompt()
 .ktFaixa .ktScoutM.vS40{color:#dcecff;border-color:#4db8ff;text-shadow:0 0 4px #4db8ff,0 0 10px #1e88ff;box-shadow:0 0 6px #4db8ff,0 0 14px #1e88ff,inset 0 0 6px #1e88ff;}
 .ktFaixa .ktScoutM.on{animation:ktNeon 3s ease-in-out infinite;}@keyframes ktNeon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 html.ktSeloMenu .faixaCinza .vSelo{display:none;}
+.ktFaixa .ktTreinoM{display:none;align-self:center;margin-left:auto;margin-right:6px;padding:4px 12px;border-radius:10px;border:1.5px solid #c77dff;background:#0a0614;color:#f3dcff;font:800 13px Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap;text-transform:uppercase;text-shadow:0 0 4px #c77dff,0 0 10px #a855f7;box-shadow:0 0 6px #c77dff,0 0 14px #a855f7,inset 0 0 6px #a855f7;}
+.ktFaixa .ktTreinoM.on{display:inline-flex;align-items:center;}.ktFaixa .ktTreinoM.on + .ktScoutM{margin-left:0;}
 </style><script>
 function kt_seloMenu(mod){ try{
   const nav=document.querySelector('.ktFaixa'); if(!nav) return;
   let e=nav.querySelector('.ktScoutM');
   if(!e){ e=document.createElement('span'); e.className='ktScoutM'; e.title='Modelo de scout que está marcando este jogo'; nav.appendChild(e); }
+  let tr=nav.querySelector('.ktTreinoM');   // 🏋️ selo roxo "Jogo treino" ao lado do selo do Scout (Magno, 17/12/2026)
+  if(window.KT_TREINO){ if(!tr){ tr=document.createElement('span'); tr.className='ktTreinoM'; tr.title='Jogo treino: não soma na estatística dos atletas'; tr.textContent='🏋️ Jogo treino'; nav.insertBefore(tr,e); } } else if(tr){ tr.remove(); tr=null; }
   e.className='ktScoutM on vS'+String(mod).replace('.','');
   e.textContent='★ Scout PRO '+mod+' ★';
   const cabe=nav.scrollWidth<=nav.clientWidth+1 && innerWidth>820;
-  e.classList.toggle('on',cabe);
+  e.classList.toggle('on',cabe); if(tr) tr.classList.toggle('on',cabe);
   document.documentElement.classList.toggle('ktSeloMenu',cabe);
 }catch(x){} }
 addEventListener('resize',()=>{ const e=document.querySelector('.ktFaixa .ktScoutM'); if(e){ const m=(e.textContent.match(/4\.\d/)||['4.0'])[0]; kt_seloMenu(m); } });

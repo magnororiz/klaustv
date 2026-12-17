@@ -8,10 +8,11 @@
  function fora(){ location.replace('index.html?voltar='+encodeURIComponent(pag)); }
  var tok=''; try{ tok=localStorage.getItem('klaustv_token_v1')||''; }catch(e){}
  if(!tok){ fora(); return; }
- try{ var ok=sessionStorage.getItem('kt_ok'); if(ok && ok.split('|')[0]===tok && Date.now()<+ok.split('|')[1]){ var pf=localStorage.getItem('klaustv_perfil'); if(pag==='usuarios.html' && pf!=='Dono'){ location.replace('index.html'); return; } if(pf==='Dono') d.classList.add('ktDono'); d.classList.remove('ktTravado'); return; } }catch(e){}
+ try{ var ok=sessionStorage.getItem('kt_ok'); if(ok && ok.split('|')[0]===tok && Date.now()<+ok.split('|')[1]){ var pf=localStorage.getItem('klaustv_perfil'); if(pf==='Aluno'){ location.replace('index.html'); return; } if(pag==='usuarios.html' && pf!=='Dono'){ location.replace('index.html'); return; } if(pf==='Dono') d.classList.add('ktDono'); d.classList.remove('ktTravado'); return; } }catch(e){}
  fetch('https://script.google.com/macros/s/AKfycbxJBusZKcHRLpV9_qG4Gs6_8b37Dp5lj5OSXXXdcMRNrRnrO_K1sLo3MiQQ_wEjDx-S/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'eu',token:tok})})
   .then(function(r){return r.json();}).then(function(r){
    if(r.ok && !r.usuario.trocarSenha){ try{ localStorage.setItem('klaustv_perfil',r.usuario.perfil); sessionStorage.setItem('kt_ok',tok+'|'+(Date.now()+10*60*1000)); }catch(e){}
+     if(r.usuario.perfil==='Aluno'){ location.replace('index.html'); return; }   // 🎓 aluno não abre esta página
      if(pag==='usuarios.html' && r.usuario.perfil!=='Dono'){ location.replace('index.html'); return; }
      if(r.usuario.perfil==='Dono') d.classList.add('ktDono'); d.classList.remove('ktTravado'); }
    else { try{ if(!r.ok) localStorage.removeItem('klaustv_token_v1'); }catch(e){} fora(); }

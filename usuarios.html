@@ -175,6 +175,7 @@ html.ktDono .ktFaixa a.soDono{display:flex;}
       <label>Login<input id="nvLogin" required autocapitalize="none" autocomplete="off" placeholder="ex.: joao"></label>
       <label>Senha provisória<input id="nvSenha" type="text" autocomplete="off" minlength="6" placeholder="mínimo 6 caracteres"></label>
       <label>E-mail<input id="nvEmail" type="email" required placeholder="email@exemplo.com"></label>
+      <label>Perfil<select id="nvPerfil"><option value="Operador">Operador (scout e montar jogo)</option><option value="Aluno">🎓 Aluno (só jogo treino)</option></select></label>
       <button class="bt" id="btCriar">➕ Criar e enviar</button>
     </form>
     <div class="dica">O usuário recebe por e-mail o login e a senha provisória. No primeiro acesso o site pede para ele criar a senha dele. Se deixar a senha em branco, o site cria uma automaticamente.</div>
@@ -232,7 +233,7 @@ async function kt_excluir(){
 }
 async function kt_criar(ev){
   ev.preventDefault(); $('btCriar').disabled=true; msg('msgCriar','Criando usuário e enviando e-mail...');
-  const r=await api({acao:'criarUsuario',usuario:$('nvLogin').value.trim(),senha:$('nvSenha').value,email:$('nvEmail').value.trim()});
+  const r=await api({acao:'criarUsuario',usuario:$('nvLogin').value.trim(),senha:$('nvSenha').value,email:$('nvEmail').value.trim(),perfil:$('nvPerfil').value});
   $('btCriar').disabled=false;
   if(!r.ok) return msg('msgCriar',r.erro,'erro');
   ['nvLogin','nvSenha','nvEmail'].forEach(i=>$(i).value='');
