@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /bancodados.html
+Disallow: /montar-jogo.html
+Disallow: /usuarios.html
+Disallow: /backend/
+Disallow: /ferramentas/
+
+Sitemap: https://klaustv.com/sitemap.xml
